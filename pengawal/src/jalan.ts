@@ -2,7 +2,6 @@
 // compare with the baseline, record and hand each change to `siasat`, then
 // move the baseline. Settings (minimum TLS) on their own, slower schedule.
 // A failure marks the run failed; there is no retry loop.
-import { join } from "node:path";
 import { penterjemah, pilihBahasa, type Terjemah } from "../../cli/src/bahasa.ts";
 import { semuaHalaman, zon } from "../../cli/src/cf.ts";
 import { KontrakRalat, TabirRalat, type T3Klien } from "../../cli/src/klien.ts";
@@ -14,6 +13,8 @@ import { diabai, mestiKelabu, muatDasar, tlsDiBawah, type Dasar } from "./dasar.
 import { pemberitahuKonfig, type Pemberitahu, type Tahap } from "./notify.ts";
 import { BarisanSiasat, type PelancarSiasat } from "./pelancar.ts";
 import { Stor, type Larian, type Perubahan, type StatePengawal } from "./sejarah.ts";
+import { jalankanProses, siasat } from "./siasat.ts";
+import { failBarisan, prosesBarisan } from "./triage.ts";
 
 export interface PilihanLarian {
   k: Konfig;
@@ -177,13 +178,19 @@ export async function jalanProses(env: NodeJS.ProcessEnv): Promise<number> {
     const { T3nKlien } = await import("../../cli/src/t3n.ts");
     klien = new T3nKlien(k);
   }
+  const beritahu = pemberitahuKonfig(k.notify.arahan, k.notify.had_ms, env, tulisRalat);
   const l = await larian({
-    k, env, t, klien, tulis, tulisRalat,
-    beritahu: pemberitahuKonfig(k.notify.arahan, k.notify.had_ms, env, tulisRalat),
-    pelancar: new BarisanSiasat(join(k.state, "siasat", "barisan.jsonl")),
+    k, env, t, klien, tulis, tulisRalat, beritahu,
+    pelancar: new BarisanSiasat(failBarisan(k)),
     sekarang: Date.now,
     tidur: (ms) => new Promise((r) => setTimeout(r, ms)),
   });
+  // Triage after the run (also after a skipped or failed one: the queue may hold earlier changes).
+  const tr = await prosesBarisan({
+    k, t, beritahu, sekarang: Date.now, tulisRalat,
+    siasat: (p) => siasat({ k: k.siasat, bahasa: env.TABIR_BAHASA || k.bahasa, state: k.state, env, jalankan: jalankanProses }, p),
+  });
+  if (tr.disiasat + tr.gagal + tr.lebihan > 0 || tr.baki > 0) tulis(t("siasat.ringkasan", { ...tr }));
   if (l.status === "dilangkau") {
     tulis(t("pengawal.dilangkau", { dns_minit: k.jadual.dns_minit, tetapan_jam: k.jadual.tetapan_jam }));
     return 0;
