@@ -1,0 +1,103 @@
+// State files under the state folder (never in the repo):
+//   asas/<zone id>.json   baseline per zone
+//   sejarah.jsonl         one line per detected change
+//   larian.jsonl          one line per run
+//   pengawal.json         schedule marks and alert bookkeeping
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import type { Beza, Rekod } from "./beza.ts";
+
+export interface Asas {
+  zon_id: string;
+  zon: string;
+  akaun: string;
+  dikemas: string;
+  rekod: Rekod[];
+}
+
+export interface Perubahan extends Beza {
+  masa: string;
+  larian: string;
+  akaun: string;
+  zon_id: string;
+  zon: string;
+  mesti_kelabu: boolean;
+}
+
+export interface Larian {
+  id: string;
+  mula: string;
+  tamat: string;
+  status: "asas" | "ok" | "gagal" | "dilangkau";
+  sebab?: string;
+  zon: number;
+  rekod: number;
+  perubahan: number;
+  tetapan?: { zon: number; tls_di_bawah: number };
+}
+
+export interface StatePengawal {
+  dns_terakhir?: string;
+  tetapan_terakhir?: string;
+  /** Day (YYYY-MM-DD, UTC) the repeated-failure warning was last sent. */
+  amaran_gagal_hari?: string;
+  /** Last seen minimum TLS per zone id, so a low value alerts once, not every check. */
+  tls?: Record<string, string>;
+}
+
+export class Stor {
+  readonly akar: string;
+  constructor(akar: string) {
+    this.akar = akar;
+  }
+
+  private tulisAtom(fail: string, isi: string): void {
+    mkdirSync(dirname(fail), { recursive: true, mode: 0o700 });
+    const tmp = `${fail}.${process.pid}.tmp`;
+    writeFileSync(tmp, isi, { mode: 0o600 });
+    renameSync(tmp, fail);
+  }
+
+  private tambah(fail: string, baris: unknown): void {
+    mkdirSync(dirname(fail), { recursive: true, mode: 0o700 });
+    appendFileSync(fail, JSON.stringify(baris) + "\n", { mode: 0o600 });
+  }
+
+  failAsas(zonId: string): string {
+    return join(this.akar, "asas", `${zonId}.json`);
+  }
+
+  bacaAsas(zonId: string): Asas | null {
+    const f = this.failAsas(zonId);
+    return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as Asas) : null;
+  }
+
+  tulisAsas(a: Asas): void {
+    this.tulisAtom(this.failAsas(a.zon_id), JSON.stringify(a, null, 2) + "\n");
+  }
+
+  tambahSejarah(p: Perubahan): void {
+    this.tambah(join(this.akar, "sejarah.jsonl"), p);
+  }
+
+  tambahLarian(l: Larian): void {
+    this.tambah(join(this.akar, "larian.jsonl"), l);
+  }
+
+  /** The last `n` runs, oldest first. */
+  larianAkhir(n: number): Larian[] {
+    const f = join(this.akar, "larian.jsonl");
+    if (!existsSync(f)) return [];
+    const baris = readFileSync(f, "utf8").split("\n").filter((x) => x.trim());
+    return baris.slice(-n).map((x) => JSON.parse(x) as Larian);
+  }
+
+  bacaState(): StatePengawal {
+    const f = join(this.akar, "pengawal.json");
+    return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as StatePengawal) : {};
+  }
+
+  tulisState(s: StatePengawal): void {
+    this.tulisAtom(join(this.akar, "pengawal.json"), JSON.stringify(s, null, 2) + "\n");
+  }
+}

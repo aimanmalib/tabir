@@ -74,5 +74,13 @@
   "kontrak.store_error": "The contract could not read its store.",
   "kontrak.upstream_error": "The contract could not reach Cloudflare.",
   "kontrak.upstream_not_json": "Cloudflare answered with something other than JSON ({butiran}).",
-  "kontrak.lain": "Contract error {kod}: {butiran}"
+  "kontrak.lain": "Contract error {kod}: {butiran}",
+  "pengawal.ringkasan_asas": "Baseline recorded: {zon} zones, {rekod} records. No alerts on a first run.",
+  "pengawal.ringkasan_ok": "Run done: {zon} zones, {rekod} records, {perubahan} changes.",
+  "pengawal.dilangkau": "Nothing due yet (DNS every {dns_minit} min, settings every {tetapan_jam} h).",
+  "pengawal.gagal": "Run failed and was recorded, no retry: {sebab}",
+  "pengawal.notify_gagal": "Could not send a {tahap} alert: {ralat}",
+  "pengawal.kelabu_oren": "Tabir: {nama} ({jenis}) in zone {zon}, account {akaun}, is now proxied (orange) but policy says it must stay grey. Why it matters: the Cloudflare proxy cuts long requests and streams on this name. What to do: turn the proxy off for this record in Cloudflare, then check who changed it.",
+  "pengawal.gagal_berturut": "Tabir cannot read Cloudflare through T3 since {masa}; other operations are not affected; check status.terminal3.io / TG",
+  "pengawal.tls_rendah": "Tabir: minimum TLS for zone {zon} (account {akaun}) is {nilai}, policy is {min}. Why it matters: older TLS versions are weak and the account policy forbids them. What to do: set Minimum TLS Version to {min} under SSL/TLS, Edge Certificates."
 }

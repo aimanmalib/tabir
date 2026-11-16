@@ -1,0 +1,15 @@
+{
+  "name": "@tabir/pengawal",
+  "version": "0.0.0",
+  "private": true,
+  "description": "tabir posture watcher: compares Cloudflare DNS against a baseline, read through a Terminal 3 contract.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  }
+}
