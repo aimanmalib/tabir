@@ -57,5 +57,11 @@
   "kaedah.privasi": "Zone names, IP addresses and record contents are never published, only counts.",
   "kaki.dijana": "Generated {masa}.",
   "kaki.repo": "Source code",
-  "masa.utc": "{masa} UTC"
+  "masa.utc": "{masa} UTC",
+  "jana.guna": "usage: {skrip} --sumber <sources file> [--keluar <folder>]",
+  "jana.ditolak": "Dashboard not built: {jenis} found in {medan}. Nothing was written.",
+  "jana.jenis_hos": "a hostname",
+  "jana.jenis_ip": "an IP address",
+  "jana.jenis_zon": "a zone name",
+  "jana.ralat": "Dashboard not built: {mesej}"
 }
