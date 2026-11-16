@@ -1,0 +1,44 @@
+/// tabir-cf: Cloudflare reads (and one scoped cache purge) for agents that
+/// never hold the Cloudflare token.
+///
+/// Imports only what the two functions use:
+///   - tenant-context: tenant DID, to build the `z:<tid>:<map>` names
+///   - logging:        status lines (never a secret, never a response body)
+///   - kv-store:       reads `z:<tid>:secrets` (tokens) and `z:<tid>:dasar` (purge policy)
+///   - http:           outbound calls to api.cloudflare.com; the host only lets
+///                     them through when the caller's grant lists that host
+///
+/// The host-interfaces and host-tenant packages under deps/ are vendored from
+/// the Terminal 3 reference contract (MIT), at the versions the testnet links.
+package z:tabir-cf@0.1.0;
+
+world tabir-cf {
+    import host:tenant/tenant-context@2.0.0;
+    import host:interfaces/logging@2.1.0;
+    import host:interfaces/kv-store@2.1.0;
+    import host:interfaces/http@2.1.0;
+
+    export contracts;
+}
+
+interface contracts {
+    /// Standard envelope for node-callable contracts.
+    /// `input`        JSON arguments for the function.
+    /// `user-profile` always none for tenant contracts.
+    /// `context`      node-minted dynamic context.
+    record generic-input {
+        input:        option<list<u8>>,
+        user-profile: option<list<u8>>,
+        context:      option<list<u8>>,
+    }
+
+    /// GET an allow-listed Cloudflare API path.
+    /// Input:  { akaun, laluan, query?, peranan? }
+    /// Output: { result, result_info, success, errors, custom }
+    cf-baca: func(req: generic-input) -> result<list<u8>, string>;
+
+    /// Purge 1-30 URLs from a zone listed in the tenant's purge policy.
+    /// Input:  { akaun, zon_id, url: [..], peranan? }
+    /// Output: { result, success, errors, custom }
+    cf-purge-url: func(req: generic-input) -> result<list<u8>, string>;
+}
