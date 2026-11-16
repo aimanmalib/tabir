@@ -1,0 +1,183 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { janaHalaman, muatKamusPapan } from "../src/jana.ts";
+import { jenisBocor, PapanBocor, semakData } from "../src/kawal.ts";
+import { kumpul, senaraiHari, type Sumber } from "../src/model.ts";
+
+const CONTOH = new URL("../../contoh/papan-sumber.json", import.meta.url);
+const KONFIG = { papan: { hari: 14, keluaran: "", pautan_repo: "https://github.com/example/tabir" } };
+const sumber = (): Sumber => JSON.parse(readFileSync(CONTOH, "utf8")) as Sumber;
+
+// A small frozen source, so the counts below do not depend on the bundled sample.
+function kecil(): Sumber {
+  const did = (c: string) => `did:t3n:${c.repeat(40)}`;
+  const tukar = (h: string, z: string, id: string) => ({
+    masa: `${h}T03:17:00Z`, larian: `${h}T03:17:00Z`, akaun: "utama", zon_id: "f".repeat(32), zon: z,
+    mesti_kelabu: false, jenis: "ditambah", medan: [], sebelum: null, selepas: { id },
+  });
+  const kep = (h: string, z: string, id: string, keputusan: string) => ({
+    baris: "keputusan", larian: `${h}T03:17:00Z`, zon_id: "f".repeat(32), rekod_id: id, zon: z, akaun: "utama",
+    masa_kesan: "", masa_keputusan: "", saat: 30, status: "ok", keputusan,
+  });
+  return {
+    dijana: "2026-11-16T16:20:00Z",
+    ejen: [{ peranan: "pengawal", did: did("a") }, { peranan: "siasat", did: did("b") }],
+    guna: [
+      { hari: "2026-11-15", peranan: "pengawal", ejen: did("a"), fungsi: "cf-baca", jumlah: 40, dinafikan: 0, ralat: 0 },
+      { hari: "2026-11-16", peranan: "pengawal", ejen: did("a"), fungsi: "cf-baca", jumlah: 20, dinafikan: 0, ralat: 1 },
+      { hari: "2026-11-16", peranan: "pengawal", ejen: did("a"), fungsi: "cf-purge-url", jumlah: 1, dinafikan: 1, ralat: 0 },
+      { hari: "2026-11-16", peranan: "siasat", ejen: did("b"), fungsi: "cf-baca", jumlah: 7, dinafikan: 0, ralat: 0 },
+      { hari: "2026-10-01", peranan: "siasat", ejen: did("b"), fungsi: "cf-baca", jumlah: 99, dinafikan: 3, ralat: 0 },
+    ],
+    larian: [
+      { tamat: "2026-11-16T14:17:40Z", status: "ok", zon: 5 },
+      { tamat: "2026-11-16T15:17:40Z", status: "gagal", zon: 0 },
+      { tamat: "2026-11-16T15:30:00Z", status: "dilangkau", zon: 0 },
+    ],
+    sejarah: [
+      tukar("2026-11-15", "kedai.example.test", "r1"), kep("2026-11-15", "kedai.example.test", "r1", "dijangka"),
+      tukar("2026-11-16", "kedai.example.test", "r2"), kep("2026-11-16", "kedai.example.test", "r2", "mencurigakan"),
+      tukar("2026-11-16", "blog.example.test", "r3"),
+      tukar("2026-10-01", "blog.example.test", "r4"),
+    ],
+    periksa: { masa: "2026-11-16T15:17:52Z", padanan: 0 },
+    akaun: 2,
+    kekerapan: { dns_minit: 60, tetapan_jam: 6 },
+  };
+}
+
+describe("dashboard counts", () => {
+  it("lists the window days oldest first", () => {
+    expect(senaraiHari("2026-11-16T16:20:00Z", 3)).toEqual(["2026-11-14", "2026-11-15", "2026-11-16"]);
+  });
+
+  it("sums calls per role per day inside the window only", () => {
+    const d = kumpul(kecil(), 3);
+    expect(d.guna).toEqual([{ peranan: "pengawal", sehari: [0, 40, 21] }, { peranan: "siasat", sehari: [0, 0, 7] }]);
+    expect(d.dinafikanSehari).toEqual([0, 0, 1]);
+    expect(d.dinafikan).toBe(1);
+    expect(d.ejen.map((e) => e.jumlah)).toEqual([61, 7]);
+    expect(d.ejen[0]?.did).toMatch(/^did:t3n:a{6}…a{4}$/);
+  });
+
+  it("takes zones from the last complete run and status from the last attempted one", () => {
+    const d = kumpul(kecil(), 3);
+    expect(d.zon).toBe(5);
+    expect(d.larianTerakhir).toEqual({ masa: "2026-11-16T15:17:40Z", status: "gagal" });
+  });
+
+  it("matches each change to its triage verdict; unmatched changes count as not judged", () => {
+    expect(kumpul(kecil(), 3).perubahan).toEqual({ jumlah: 3, dijangka: 1, perlu_semak: 0, mencurigakan: 1, belum: 1 });
+  });
+
+  it("keeps a missing source as null rather than zero", () => {
+    const s = { ...kecil(), guna: null, larian: null, sejarah: null, periksa: null, akaun: null };
+    const d = kumpul(s, 3);
+    expect([d.guna, d.dinafikan, d.zon, d.larianTerakhir, d.perubahan, d.akaun]).toEqual([null, null, null, null, null, null]);
+    const [en] = janaHalaman(s, KONFIG);
+    expect(en?.html).toContain(muatKamusPapan("en")["fakta.tiada"]);
+    expect(en?.html).toContain(muatKamusPapan("en")["wira.belum"]);
+  });
+});
+
+describe("leak guard", () => {
+  it("recognises hostnames, IPs and given zone names, and lets DIDs, times and counts through", () => {
+    expect(jenisBocor("shop.example.test", [])).toBe("hos");
+    expect(jenisBocor("origin 203.0.113.9", [])).toBe("ip");
+    expect(jenisBocor("2001:db8::1", [])).toBe("ip");
+    expect(jenisBocor("Kedai", ["kedai"])).toBe("zon");
+    for (const ok of ["did:t3n:fe5eaa…0f40", "2026-11-16T16:20:00.000Z", "1,012", "16 Nov", "e.g. counts"]) {
+      expect(jenisBocor(ok, []), ok).toBeNull();
+    }
+  });
+
+  it("names the field but never echoes the value", () => {
+    try {
+      semakData({ a: ["ok", "10.0.0.1"] }, []);
+      expect.unreachable();
+    } catch (e) {
+      expect(e).toBeInstanceOf(PapanBocor);
+      expect((e as Error).message).toBe("dashboard refused: ip found in data.a[1]");
+    }
+  });
+
+  it("refuses to build when a zone name reaches the page data (mutant source)", () => {
+    const s = kecil();
+    s.ejen[0]!.peranan = "kedai.example.test";
+    expect(() => janaHalaman(s, KONFIG)).toThrow(PapanBocor);
+  });
+
+  it("refuses when a zone name from the records would reach the page through any field", () => {
+    const s = kecil();
+    s.ejen[1]!.peranan = "blog"; // a word that is only part of a zone name is allowed
+    expect(() => janaHalaman(s, KONFIG)).not.toThrow();
+    s.ejen[1]!.peranan = "BLOG.EXAMPLE.TEST";
+    expect(() => janaHalaman(s, KONFIG)).toThrow(/zon found in data\.ejen\[1\]\.peranan/);
+  });
+
+  it("builds both pages from the sample with no zone name, host or IP in them", () => {
+    const s = sumber();
+    const halaman = janaHalaman(s, KONFIG);
+    expect(halaman.map((h) => h.fail)).toEqual(["index.html", "ms/index.html"]);
+    const zon = new Set((s.sejarah ?? []).map((b) => String(b.zon)));
+    expect(zon.size).toBeGreaterThan(0);
+    for (const h of halaman) {
+      for (const z of zon) expect(h.html.includes(z), `${h.fail} ${z}`).toBe(false);
+      expect(h.html).not.toMatch(/example\.test/);
+      expect(h.html).not.toMatch(/\b\d{1,3}(\.\d{1,3}){3}\b/);
+    }
+  });
+});
+
+describe("pages", () => {
+  const [en, ms] = janaHalaman(kecil(), KONFIG);
+
+  it("set the language, link to each other and load nothing from outside", () => {
+    expect(en?.html).toMatch(/<html lang="en">/);
+    expect(ms?.html).toMatch(/<html lang="ms">/);
+    expect(en?.html).toContain('href="ms/"');
+    expect(ms?.html).toContain('href="../"');
+    for (const h of [en, ms]) {
+      expect(h?.html).not.toMatch(/<script[^>]+src=|<link[^>]+stylesheet|@import|url\(\s*["']?https?:/i);
+      const luar = [...(h?.html ?? "").matchAll(/(?:href|src)="(https?:[^"]+)"/g)].map((m) => m[1]);
+      expect(luar).toEqual([KONFIG.papan.pautan_repo]);
+    }
+  });
+
+  it("take every visible sentence from the language file", () => {
+    const k = muatKamusPapan("ms");
+    expect(ms?.html).toContain(k["wira.sifar"]);
+    expect(ms?.html).toContain(k["kaedah.sebenar"]);
+    expect(en?.html).not.toContain(k["kaedah.sebenar"]);
+  });
+
+  it("show the sample notice only for sample data", () => {
+    const nota = muatKamusPapan("en")["contoh"]!;
+    expect(en?.html).not.toContain(nota);
+    expect(janaHalaman(sumber(), KONFIG)[0]?.html).toContain(nota);
+  });
+
+  it("escape text that comes from the sources", () => {
+    const s = kecil();
+    s.ejen[0]!.peranan = "<b>x</b>";
+    const [h] = janaHalaman(s, KONFIG);
+    expect(h?.html).toContain("&lt;b&gt;x&lt;/b&gt;");
+    expect(h?.html).not.toContain("<b>x</b>");
+  });
+
+  it("draw the chart as inline SVG with a text label and a table equivalent", () => {
+    expect(en?.html).toMatch(/<svg class="carta"[^>]*role="img"[^>]*aria-label="[^"]+"/);
+    expect(en?.html).toContain("<table>");
+    expect(en?.html).toMatch(/class="titik-nafi"/);
+  });
+});
+
+describe("language files", () => {
+  it("have the same keys and placeholders", () => {
+    const en = muatKamusPapan("en");
+    const ms = muatKamusPapan("ms");
+    expect(Object.keys(ms).sort()).toEqual(Object.keys(en).sort());
+    const p = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    for (const k of Object.keys(en)) expect(p(ms[k] ?? ""), k).toEqual(p(en[k] ?? ""));
+  });
+});

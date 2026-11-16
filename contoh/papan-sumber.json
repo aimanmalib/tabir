@@ -1,0 +1,678 @@
+{
+ "contoh": true,
+ "dijana": "2026-11-16T16:20:00Z",
+ "ejen": [
+  {
+   "peranan": "pengawal",
+   "did": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6"
+  },
+  {
+   "peranan": "siasat",
+   "did": "did:t3n:f0d35a9d7cc3e39cc7f7102c70507aa6b1c9cd30"
+  },
+  {
+   "peranan": "interaktif",
+   "did": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb"
+  },
+  {
+   "peranan": "deploy",
+   "did": "did:t3n:2a05910491ec31cca774d57bfc94ba761eb979b0"
+  }
+ ],
+ "guna": [
+  {
+   "hari": "2026-11-03",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-baca",
+   "jumlah": 1012,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-03",
+   "peranan": "siasat",
+   "ejen": "did:t3n:f0d35a9d7cc3e39cc7f7102c70507aa6b1c9cd30",
+   "fungsi": "cf-baca",
+   "jumlah": 44,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-03",
+   "peranan": "interaktif",
+   "ejen": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb",
+   "fungsi": "cf-baca",
+   "jumlah": 258,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-04",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-baca",
+   "jumlah": 1012,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-04",
+   "peranan": "interaktif",
+   "ejen": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb",
+   "fungsi": "cf-baca",
+   "jumlah": 269,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-05",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-baca",
+   "jumlah": 1012,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-05",
+   "peranan": "siasat",
+   "ejen": "did:t3n:f0d35a9d7cc3e39cc7f7102c70507aa6b1c9cd30",
+   "fungsi": "cf-baca",
+   "jumlah": 138,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-05",
+   "peranan": "interaktif",
+   "ejen": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb",
+   "fungsi": "cf-baca",
+   "jumlah": 272,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-06",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-baca",
+   "jumlah": 1012,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-06",
+   "peranan": "interaktif",
+   "ejen": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb",
+   "fungsi": "cf-baca",
+   "jumlah": 268,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-06",
+   "peranan": "deploy",
+   "ejen": "did:t3n:2a05910491ec31cca774d57bfc94ba761eb979b0",
+   "fungsi": "cf-purge-url",
+   "jumlah": 5,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-07",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-baca",
+   "jumlah": 1012,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-07",
+   "peranan": "siasat",
+   "ejen": "did:t3n:f0d35a9d7cc3e39cc7f7102c70507aa6b1c9cd30",
+   "fungsi": "cf-baca",
+   "jumlah": 48,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-07",
+   "peranan": "interaktif",
+   "ejen": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb",
+   "fungsi": "cf-baca",
+   "jumlah": 131,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-08",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-baca",
+   "jumlah": 1012,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-08",
+   "peranan": "siasat",
+   "ejen": "did:t3n:f0d35a9d7cc3e39cc7f7102c70507aa6b1c9cd30",
+   "fungsi": "cf-baca",
+   "jumlah": 61,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-08",
+   "peranan": "interaktif",
+   "ejen": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb",
+   "fungsi": "cf-baca",
+   "jumlah": 10,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-09",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-baca",
+   "jumlah": 1012,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-09",
+   "peranan": "siasat",
+   "ejen": "did:t3n:f0d35a9d7cc3e39cc7f7102c70507aa6b1c9cd30",
+   "fungsi": "cf-baca",
+   "jumlah": 65,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-09",
+   "peranan": "interaktif",
+   "ejen": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb",
+   "fungsi": "cf-baca",
+   "jumlah": 12,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-10",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-baca",
+   "jumlah": 1012,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-10",
+   "peranan": "interaktif",
+   "ejen": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb",
+   "fungsi": "cf-baca",
+   "jumlah": 381,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-11",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-baca",
+   "jumlah": 1012,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-11",
+   "peranan": "interaktif",
+   "ejen": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb",
+   "fungsi": "cf-baca",
+   "jumlah": 109,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-11",
+   "peranan": "deploy",
+   "ejen": "did:t3n:2a05910491ec31cca774d57bfc94ba761eb979b0",
+   "fungsi": "cf-purge-url",
+   "jumlah": 5,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-12",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-baca",
+   "jumlah": 975,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-12",
+   "peranan": "siasat",
+   "ejen": "did:t3n:f0d35a9d7cc3e39cc7f7102c70507aa6b1c9cd30",
+   "fungsi": "cf-baca",
+   "jumlah": 49,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-12",
+   "peranan": "interaktif",
+   "ejen": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb",
+   "fungsi": "cf-baca",
+   "jumlah": 163,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-13",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-baca",
+   "jumlah": 1012,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-13",
+   "peranan": "interaktif",
+   "ejen": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb",
+   "fungsi": "cf-baca",
+   "jumlah": 126,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-13",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-purge-url",
+   "jumlah": 1,
+   "dinafikan": 1,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-14",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-baca",
+   "jumlah": 1012,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-14",
+   "peranan": "siasat",
+   "ejen": "did:t3n:f0d35a9d7cc3e39cc7f7102c70507aa6b1c9cd30",
+   "fungsi": "cf-baca",
+   "jumlah": 68,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-14",
+   "peranan": "interaktif",
+   "ejen": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb",
+   "fungsi": "cf-baca",
+   "jumlah": 117,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-15",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-baca",
+   "jumlah": 1012,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-15",
+   "peranan": "siasat",
+   "ejen": "did:t3n:f0d35a9d7cc3e39cc7f7102c70507aa6b1c9cd30",
+   "fungsi": "cf-baca",
+   "jumlah": 50,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-15",
+   "peranan": "interaktif",
+   "ejen": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb",
+   "fungsi": "cf-baca",
+   "jumlah": 7,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-15",
+   "peranan": "deploy",
+   "ejen": "did:t3n:2a05910491ec31cca774d57bfc94ba761eb979b0",
+   "fungsi": "cf-purge-url",
+   "jumlah": 3,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-16",
+   "peranan": "pengawal",
+   "ejen": "did:t3n:66caa060b7db817dce3e657006cf56477c3526e6",
+   "fungsi": "cf-baca",
+   "jumlah": 1012,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-16",
+   "peranan": "siasat",
+   "ejen": "did:t3n:f0d35a9d7cc3e39cc7f7102c70507aa6b1c9cd30",
+   "fungsi": "cf-baca",
+   "jumlah": 43,
+   "dinafikan": 0,
+   "ralat": 0
+  },
+  {
+   "hari": "2026-11-16",
+   "peranan": "interaktif",
+   "ejen": "did:t3n:90123c2d03df7a2b1b8163e7b416f782d8be3bfb",
+   "fungsi": "cf-baca",
+   "jumlah": 33,
+   "dinafikan": 0,
+   "ralat": 0
+  }
+ ],
+ "larian": [
+  {
+   "tamat": "2026-11-16T13:17:48Z",
+   "status": "gagal",
+   "zon": 0
+  },
+  {
+   "tamat": "2026-11-16T14:17:48Z",
+   "status": "ok",
+   "zon": 31
+  },
+  {
+   "tamat": "2026-11-16T15:17:48Z",
+   "status": "ok",
+   "zon": 31
+  }
+ ],
+ "sejarah": [
+  {
+   "masa": "2026-11-03T03:17:00Z",
+   "larian": "2026-11-03T03:17:00Z",
+   "akaun": "utama",
+   "zon_id": "00000000000000000000000000000000",
+   "zon": "zon7.example.test",
+   "mesti_kelabu": false,
+   "jenis": "ditambah",
+   "medan": [],
+   "sebelum": null,
+   "selepas": {
+    "id": "07059018dea6934957fde18118d4c9fd"
+   }
+  },
+  {
+   "baris": "keputusan",
+   "larian": "2026-11-03T03:17:00Z",
+   "zon_id": "00000000000000000000000000000000",
+   "rekod_id": "07059018dea6934957fde18118d4c9fd",
+   "zon": "zon7.example.test",
+   "akaun": "utama",
+   "masa_kesan": "2026-11-03T03:17:00Z",
+   "masa_keputusan": "2026-11-03T03:17:00Z",
+   "saat": 40,
+   "status": "ok",
+   "keputusan": "dijangka"
+  },
+  {
+   "masa": "2026-11-05T03:17:00Z",
+   "larian": "2026-11-05T03:17:00Z",
+   "akaun": "utama",
+   "zon_id": "00000000000000000000000000000000",
+   "zon": "zon7.example.test",
+   "mesti_kelabu": false,
+   "jenis": "ditambah",
+   "medan": [],
+   "sebelum": null,
+   "selepas": {
+    "id": "f0fdc036636a98abc3bc216b598afcb1"
+   }
+  },
+  {
+   "baris": "keputusan",
+   "larian": "2026-11-05T03:17:00Z",
+   "zon_id": "00000000000000000000000000000000",
+   "rekod_id": "f0fdc036636a98abc3bc216b598afcb1",
+   "zon": "zon7.example.test",
+   "akaun": "utama",
+   "masa_kesan": "2026-11-05T03:17:00Z",
+   "masa_keputusan": "2026-11-05T03:17:00Z",
+   "saat": 40,
+   "status": "ok",
+   "keputusan": "mencurigakan"
+  },
+  {
+   "masa": "2026-11-05T04:17:00Z",
+   "larian": "2026-11-05T04:17:00Z",
+   "akaun": "utama",
+   "zon_id": "00000000000000000000000000000000",
+   "zon": "zon3.example.test",
+   "mesti_kelabu": false,
+   "jenis": "ditambah",
+   "medan": [],
+   "sebelum": null,
+   "selepas": {
+    "id": "f04c218c8dd86c8fd658ff3e3a159120"
+   }
+  },
+  {
+   "baris": "keputusan",
+   "larian": "2026-11-05T04:17:00Z",
+   "zon_id": "00000000000000000000000000000000",
+   "rekod_id": "f04c218c8dd86c8fd658ff3e3a159120",
+   "zon": "zon3.example.test",
+   "akaun": "utama",
+   "masa_kesan": "2026-11-05T04:17:00Z",
+   "masa_keputusan": "2026-11-05T04:17:00Z",
+   "saat": 40,
+   "status": "ok",
+   "keputusan": "dijangka"
+  },
+  {
+   "masa": "2026-11-07T03:17:00Z",
+   "larian": "2026-11-07T03:17:00Z",
+   "akaun": "utama",
+   "zon_id": "00000000000000000000000000000000",
+   "zon": "zon2.example.test",
+   "mesti_kelabu": false,
+   "jenis": "ditambah",
+   "medan": [],
+   "sebelum": null,
+   "selepas": {
+    "id": "129425020196dc45d161bc13bec353ec"
+   }
+  },
+  {
+   "baris": "keputusan",
+   "larian": "2026-11-07T03:17:00Z",
+   "zon_id": "00000000000000000000000000000000",
+   "rekod_id": "129425020196dc45d161bc13bec353ec",
+   "zon": "zon2.example.test",
+   "akaun": "utama",
+   "masa_kesan": "2026-11-07T03:17:00Z",
+   "masa_keputusan": "2026-11-07T03:17:00Z",
+   "saat": 40,
+   "status": "ok",
+   "keputusan": "dijangka"
+  },
+  {
+   "masa": "2026-11-08T03:17:00Z",
+   "larian": "2026-11-08T03:17:00Z",
+   "akaun": "utama",
+   "zon_id": "00000000000000000000000000000000",
+   "zon": "zon3.example.test",
+   "mesti_kelabu": false,
+   "jenis": "ditambah",
+   "medan": [],
+   "sebelum": null,
+   "selepas": {
+    "id": "1bc4bc22654527d94b8bfef90c9f4b4a"
+   }
+  },
+  {
+   "baris": "keputusan",
+   "larian": "2026-11-08T03:17:00Z",
+   "zon_id": "00000000000000000000000000000000",
+   "rekod_id": "1bc4bc22654527d94b8bfef90c9f4b4a",
+   "zon": "zon3.example.test",
+   "akaun": "utama",
+   "masa_kesan": "2026-11-08T03:17:00Z",
+   "masa_keputusan": "2026-11-08T03:17:00Z",
+   "saat": 40,
+   "status": "ok",
+   "keputusan": "dijangka"
+  },
+  {
+   "masa": "2026-11-09T03:17:00Z",
+   "larian": "2026-11-09T03:17:00Z",
+   "akaun": "utama",
+   "zon_id": "00000000000000000000000000000000",
+   "zon": "zon5.example.test",
+   "mesti_kelabu": false,
+   "jenis": "ditambah",
+   "medan": [],
+   "sebelum": null,
+   "selepas": {
+    "id": "ebcc125a877bf11d0d62c7ef218b06b0"
+   }
+  },
+  {
+   "baris": "keputusan",
+   "larian": "2026-11-09T03:17:00Z",
+   "zon_id": "00000000000000000000000000000000",
+   "rekod_id": "ebcc125a877bf11d0d62c7ef218b06b0",
+   "zon": "zon5.example.test",
+   "akaun": "utama",
+   "masa_kesan": "2026-11-09T03:17:00Z",
+   "masa_keputusan": "2026-11-09T03:17:00Z",
+   "saat": 40,
+   "status": "ok",
+   "keputusan": "perlu_semak"
+  },
+  {
+   "masa": "2026-11-12T03:17:00Z",
+   "larian": "2026-11-12T03:17:00Z",
+   "akaun": "utama",
+   "zon_id": "00000000000000000000000000000000",
+   "zon": "zon6.example.test",
+   "mesti_kelabu": false,
+   "jenis": "ditambah",
+   "medan": [],
+   "sebelum": null,
+   "selepas": {
+    "id": "01993f2e93f4b25d8afc35caaf8a1878"
+   }
+  },
+  {
+   "baris": "keputusan",
+   "larian": "2026-11-12T03:17:00Z",
+   "zon_id": "00000000000000000000000000000000",
+   "rekod_id": "01993f2e93f4b25d8afc35caaf8a1878",
+   "zon": "zon6.example.test",
+   "akaun": "utama",
+   "masa_kesan": "2026-11-12T03:17:00Z",
+   "masa_keputusan": "2026-11-12T03:17:00Z",
+   "saat": 40,
+   "status": "ok",
+   "keputusan": "dijangka"
+  },
+  {
+   "masa": "2026-11-14T03:17:00Z",
+   "larian": "2026-11-14T03:17:00Z",
+   "akaun": "utama",
+   "zon_id": "00000000000000000000000000000000",
+   "zon": "zon6.example.test",
+   "mesti_kelabu": false,
+   "jenis": "ditambah",
+   "medan": [],
+   "sebelum": null,
+   "selepas": {
+    "id": "9e5f34925bd1fd29f2987c46457271d7"
+   }
+  },
+  {
+   "baris": "keputusan",
+   "larian": "2026-11-14T03:17:00Z",
+   "zon_id": "00000000000000000000000000000000",
+   "rekod_id": "9e5f34925bd1fd29f2987c46457271d7",
+   "zon": "zon6.example.test",
+   "akaun": "utama",
+   "masa_kesan": "2026-11-14T03:17:00Z",
+   "masa_keputusan": "2026-11-14T03:17:00Z",
+   "saat": 40,
+   "status": "ok",
+   "keputusan": "dijangka"
+  },
+  {
+   "masa": "2026-11-15T03:17:00Z",
+   "larian": "2026-11-15T03:17:00Z",
+   "akaun": "utama",
+   "zon_id": "00000000000000000000000000000000",
+   "zon": "zon5.example.test",
+   "mesti_kelabu": false,
+   "jenis": "ditambah",
+   "medan": [],
+   "sebelum": null,
+   "selepas": {
+    "id": "0ab7d0132f2369bb90e466a1991f414e"
+   }
+  },
+  {
+   "baris": "keputusan",
+   "larian": "2026-11-15T03:17:00Z",
+   "zon_id": "00000000000000000000000000000000",
+   "rekod_id": "0ab7d0132f2369bb90e466a1991f414e",
+   "zon": "zon5.example.test",
+   "akaun": "utama",
+   "masa_kesan": "2026-11-15T03:17:00Z",
+   "masa_keputusan": "2026-11-15T03:17:00Z",
+   "saat": 40,
+   "status": "ok",
+   "keputusan": "dijangka"
+  },
+  {
+   "masa": "2026-11-16T03:17:00Z",
+   "larian": "2026-11-16T03:17:00Z",
+   "akaun": "utama",
+   "zon_id": "00000000000000000000000000000000",
+   "zon": "zon3.example.test",
+   "mesti_kelabu": false,
+   "jenis": "ditambah",
+   "medan": [],
+   "sebelum": null,
+   "selepas": {
+    "id": "0d20b43e313797dcb758692d3073e699"
+   }
+  }
+ ],
+ "periksa": {
+  "masa": "2026-11-16T15:17:52Z",
+  "padanan": 0
+ },
+ "akaun": 6,
+ "kekerapan": {
+  "dns_minit": 60,
+  "tetapan_jam": 6
+ }
+}
