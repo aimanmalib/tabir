@@ -1,0 +1,28 @@
+{
+  "result": [
+    {
+      "id": "ssl",
+      "value": "strict"
+    },
+    {
+      "id": "min_tls_version",
+      "value": "1.2"
+    },
+    {
+      "id": "always_use_https",
+      "value": "on"
+    },
+    {
+      "id": "security_header",
+      "value": {
+        "strict_transport_security": {
+          "enabled": true,
+          "max_age": 31536000
+        }
+      }
+    }
+  ],
+  "result_info": null,
+  "success": true,
+  "errors": []
+}

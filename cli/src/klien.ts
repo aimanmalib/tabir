@@ -1,0 +1,84 @@
+// The one seam between the CLI and Terminal 3. `t3n.ts` implements it with the
+// SDK; `olok.ts` implements it from recorded fixtures (TABIR_OLOK=1).
+
+export interface CfRespons {
+  result: unknown;
+  result_info?: { page?: number; per_page?: number; total_pages?: number; count?: number; total_count?: number } | null;
+  success: boolean;
+  errors: unknown;
+  custom?: Record<string, string>;
+}
+
+export interface BacaInput {
+  akaun: string;
+  laluan: string;
+  query?: Record<string, string>;
+  peranan?: string;
+}
+
+export interface PurgeInput {
+  akaun: string;
+  zon_id: string;
+  url: string[];
+  peranan?: string;
+}
+
+/** Shape of one Terminal 3 activity-log entry, as the CLI uses it. */
+export interface Aktiviti {
+  seq_no: number;
+  timestamp_ms: number;
+  actor: string;
+  contract: string;
+  function: string;
+  outcome: string;
+  custom?: Record<string, string>;
+}
+
+export interface Baki {
+  agen: string;
+  did: string;
+  tersedia: number;
+}
+
+export interface T3Klien {
+  /** Call `cf-baca` on the tabir-cf contract as the given agent. */
+  cfBaca(agen: string, input: BacaInput): Promise<CfRespons>;
+  /** Call `cf-purge-url` as the given agent. */
+  cfPurge(agen: string, input: PurgeInput): Promise<CfRespons>;
+  /** Org activity log since `dariMs` (tenant key). */
+  log(dariMs: number, had: number): Promise<Aktiviti[]>;
+  /** Write one value into the tenant `secrets` map (tenant key). */
+  meteraiRahsia(nama: string, nilai: string): Promise<void>;
+  /** Spendable balance of each named agent (tenant key). */
+  baki(agen: string[]): Promise<Baki[]>;
+  /** Move credits from the org to one agent (tenant key). */
+  isiDana(agen: string, jumlah: number): Promise<void>;
+}
+
+/**
+ * A named contract error. The contract returns `"<code>: <detail>"` with a
+ * stable snake_case code; the CLI translates the code through the language file.
+ */
+export class KontrakRalat extends Error {
+  readonly kod: string;
+  readonly butiran: string;
+  constructor(mesej: string) {
+    super(mesej);
+    const m = /^([a-z_]+)(?::\s*(.*))?$/s.exec(mesej.trim());
+    this.kod = m?.[1] ?? "unknown";
+    this.butiran = m?.[2] ?? "";
+  }
+}
+
+/** Errors raised by the CLI itself (bad usage, missing key, ...), keyed into the language file. */
+export class TabirRalat extends Error {
+  readonly kunci: string;
+  readonly nilai: Record<string, string | number>;
+  readonly kodKeluar: number;
+  constructor(kunci: string, nilai: Record<string, string | number> = {}, kodKeluar = 1) {
+    super(kunci);
+    this.kunci = kunci;
+    this.nilai = nilai;
+    this.kodKeluar = kodKeluar;
+  }
+}

@@ -1,0 +1,91 @@
+// Mock Terminal 3 client (TABIR_OLOK=1). Answers from redacted fixtures under
+// ujian/fikstur/olok/: fake zone names (*.example.test), documentation IPs.
+// It never opens a network connection and never stores a secret.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  KontrakRalat, TabirRalat,
+  type Aktiviti, type BacaInput, type Baki, type CfRespons, type PurgeInput, type T3Klien,
+} from "./klien.ts";
+
+export function folderFikstur(env: NodeJS.ProcessEnv = process.env): string {
+  return env.TABIR_FIKSTUR || fileURLToPath(new URL("../../ujian/fikstur/olok", import.meta.url));
+}
+
+interface AktivitiFikstur extends Omit<Aktiviti, "timestamp_ms"> {
+  umur_minit: number;
+}
+
+export class OlokKlien implements T3Klien {
+  private readonly dir: string;
+  private readonly sekarang: () => number;
+
+  constructor(dir = folderFikstur(), sekarang: () => number = Date.now) {
+    this.dir = dir;
+    this.sekarang = sekarang;
+  }
+
+  private baca<T>(...bahagian: string[]): T | undefined {
+    const fail = join(this.dir, ...bahagian);
+    return existsSync(fail) ? (JSON.parse(readFileSync(fail, "utf8")) as T) : undefined;
+  }
+
+  private semakGeran(agen: string, fungsi: string): void {
+    const geran = this.baca<Record<string, string[]>>("geran.json") ?? {};
+    if (!(geran[agen] ?? []).includes(fungsi)) {
+      throw new TabirRalat("ralat.dinafikan", { agen, fungsi });
+    }
+  }
+
+  async cfBaca(agen: string, input: BacaInput): Promise<CfRespons> {
+    this.semakGeran(agen, "cf-baca");
+    if (!existsSync(join(this.dir, "cf", input.akaun))) throw new KontrakRalat("account_not_sealed");
+    const r = this.baca<CfRespons>("cf", input.akaun, `${input.laluan}.json`);
+    if (!r) throw new KontrakRalat("upstream_not_json: HTTP 404");
+    return {
+      ...r,
+      custom: { ejen_peranan: input.peranan ?? "unspecified", fungsi: "cf-baca", akaun: input.akaun },
+    };
+  }
+
+  async cfPurge(agen: string, input: PurgeInput): Promise<CfRespons> {
+    this.semakGeran(agen, "cf-purge-url");
+    const dasar = this.baca<Record<string, string>>("dasar-purge.json") ?? {};
+    if (!(input.zon_id in dasar)) throw new KontrakRalat("zone_not_allowed");
+    if (input.url.length === 0 || input.url.length > 30) throw new KontrakRalat("url_count");
+    if (!existsSync(join(this.dir, "cf", input.akaun, "purge.json"))) throw new KontrakRalat("account_not_sealed");
+    return {
+      result: { id: input.zon_id },
+      success: true,
+      errors: [],
+      custom: { ejen_peranan: input.peranan ?? "unspecified", fungsi: "cf-purge-url", bilangan_url: String(input.url.length) },
+    };
+  }
+
+  async log(dariMs: number, had: number): Promise<Aktiviti[]> {
+    const kini = this.sekarang();
+    const senarai = this.baca<AktivitiFikstur[]>("aktiviti.json") ?? [];
+    return senarai
+      .map(({ umur_minit, ...e }) => ({ ...e, timestamp_ms: kini - umur_minit * 60_000 }))
+      .filter((e) => e.timestamp_ms >= dariMs)
+      .slice(0, had);
+  }
+
+  async meteraiRahsia(nama: string, nilai: string): Promise<void> {
+    // Nothing to store: the mock has no secrets map, and the value is dropped here.
+    void nama;
+    void nilai;
+  }
+
+  async baki(agen: string[]): Promise<Baki[]> {
+    const b = this.baca<Record<string, { did: string; tersedia: number }>>("baki.json") ?? {};
+    return agen.map((a) => ({ agen: a, did: b[a]?.did ?? "", tersedia: b[a]?.tersedia ?? 0 }));
+  }
+
+  async isiDana(agen: string, jumlah: number): Promise<void> {
+    // The mock does not move credits.
+    void agen;
+    void jumlah;
+  }
+}

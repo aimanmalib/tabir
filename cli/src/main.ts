@@ -1,0 +1,107 @@
+// Entry point: parse arguments, build the run context, dispatch, translate errors.
+import { parseArgs } from "node:util";
+import { penterjemah, pilihBahasa, type Terjemah } from "./bahasa.ts";
+import { perintahDana, perintahInit } from "./dana.ts";
+import { perintahDns, perintahPurge, perintahTetapan, perintahZon } from "./cf.ts";
+import { KontrakRalat, TabirRalat, type T3Klien } from "./klien.ts";
+import { muat, type Konfig } from "./konfig.ts";
+import type { Konteks } from "./konteks.ts";
+import { perintahGuna, perintahLog } from "./log.ts";
+import { OlokKlien } from "./olok.ts";
+import { perintahMeterai, perintahPeriksa } from "./rahsia.ts";
+import { bacaRahsiaTersembunyi } from "./tersembunyi.ts";
+
+export interface Io {
+  tulis: (teks: string) => void;
+  tulisRalat: (teks: string) => void;
+  bacaRahsia?: (gesaan: string) => Promise<string>;
+  klien?: (k: Konfig) => T3Klien;
+  sekarang?: () => number;
+}
+
+const PILIHAN = {
+  agen: { type: "string" },
+  akaun: { type: "string" },
+  json: { type: "boolean", default: false },
+  jam: { type: "string" },
+  hari: { type: "string" },
+  purge: { type: "boolean", default: false },
+  cuba: { type: "boolean", default: false },
+  bantuan: { type: "boolean", short: "h", default: false },
+  help: { type: "boolean", default: false },
+} as const;
+
+function nombor(v: string | undefined, lalai: number, nama: string): number {
+  if (v === undefined) return lalai;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n <= 0) throw new TabirRalat("ralat.nombor", { pilihan: nama, nilai: v }, 2);
+  return n;
+}
+
+async function klienLalai(k: Konfig, env: NodeJS.ProcessEnv, sekarang: () => number): Promise<T3Klien> {
+  if (env.TABIR_OLOK === "1") return new OlokKlien(undefined, sekarang);
+  const { T3nKlien } = await import("./t3n.ts");
+  return new T3nKlien(k);
+}
+
+function mesejRalat(t: Terjemah, e: unknown): { mesej: string; kod: number } {
+  if (e instanceof KontrakRalat) {
+    const kunci = `kontrak.${e.kod}`;
+    const teks = t(kunci, { butiran: e.butiran });
+    return { mesej: teks === kunci ? t("kontrak.lain", { kod: e.kod, butiran: e.butiran }) : teks, kod: 1 };
+  }
+  if (e instanceof TabirRalat) return { mesej: t(e.kunci, e.nilai), kod: e.kodKeluar };
+  return { mesej: t("ralat.tidak_dijangka", { mesej: e instanceof Error ? e.message : String(e) }), kod: 1 };
+}
+
+export async function jalan(argv: string[], env: NodeJS.ProcessEnv, io: Io): Promise<number> {
+  const t = penterjemah(pilihBahasa(env));
+  try {
+    const { values: v, positionals: p } = parseArgs({ args: argv, options: PILIHAN, allowPositionals: true, strict: true });
+    const [perintah, sub, ...lain] = p;
+    if (!perintah || v.bantuan || v.help) {
+      io.tulis(t("bantuan"));
+      return perintah || v.bantuan || v.help ? 0 : 2;
+    }
+    const k = muat(env);
+    const sekarang = io.sekarang ?? Date.now;
+    const kx: Konteks = {
+      k, t, env, json: v.json, agenBendera: v.agen, tulis: io.tulis,
+      klien: io.klien ? io.klien(k) : await klienLalai(k, env, sekarang),
+      bacaRahsia: io.bacaRahsia ?? ((g) => bacaRahsiaTersembunyi(g)),
+      sekarang,
+    };
+    const wajib = (x: string | undefined, nama: string): string => {
+      if (!x) throw new TabirRalat("ralat.argumen_tiada", { nama }, 2);
+      return x;
+    };
+    switch (perintah) {
+      case "cf":
+        switch (sub) {
+          case "zon": await perintahZon(kx, v.akaun); return 0;
+          case "dns": await perintahDns(kx, wajib(lain[0], "zon"), v.akaun); return 0;
+          case "tetapan": await perintahTetapan(kx, wajib(lain[0], "zon"), v.akaun); return 0;
+          case "purge": await perintahPurge(kx, wajib(lain[0], "zon"), lain.slice(1), v.akaun); return 0;
+          default: throw new TabirRalat("ralat.perintah_tidak_dikenali", { perintah: `cf ${sub ?? ""}`.trim() }, 2);
+        }
+      case "log": await perintahLog(kx, nombor(v.jam, k.log.jam, "--jam")); return 0;
+      case "guna": await perintahGuna(kx, nombor(v.hari, k.guna.hari, "--hari")); return 0;
+      case "rahsia":
+        if (sub !== "meterai") throw new TabirRalat("ralat.perintah_tidak_dikenali", { perintah: `rahsia ${sub ?? ""}`.trim() }, 2);
+        await perintahMeterai(kx, wajib(lain[0], "label"), v.purge);
+        return 0;
+      case "periksa-rahsia": return perintahPeriksa(kx);
+      case "dana": await perintahDana(kx, v.cuba); return 0;
+      case "init": perintahInit(kx); return 0;
+      default: throw new TabirRalat("ralat.perintah_tidak_dikenali", { perintah }, 2);
+    }
+  } catch (e) {
+    if (e instanceof TypeError && "code" in e && String(e.code).startsWith("ERR_PARSE_ARGS")) {
+      io.tulisRalat(t("ralat.argumen", { mesej: e.message }));
+      return 2;
+    }
+    const { mesej, kod } = mesejRalat(t, e);
+    io.tulisRalat(mesej);
+    return kod;
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "rangkaian": "testnet",
+  "penyewa": {
+    "did": "did:t3n:REPLACE-WITH-YOUR-ORG-DID",
+    "kunci_fail": "{konfig}/penyewa.key"
+  },
+  "kontrak": {
+    "nama": "tabir-cf",
+    "versi": "0.1.0"
+  },
+  "akaun": ["utama", "kedua"],
+  "agen": {
+    "lalai": "interaktif",
+    "folder": "{konfig}/agen",
+    "nama": ["pengawal", "siasat", "interaktif", "deploy"]
+  },
+  "state": "{state}",
+  "dana": {
+    "ambang": 50,
+    "isi": 200,
+    "amaran_peratus": 20
+  },
+  "periksa": {
+    "laluan": ["{konfig}", "{state}", "~/tabir"]
+  }
+}

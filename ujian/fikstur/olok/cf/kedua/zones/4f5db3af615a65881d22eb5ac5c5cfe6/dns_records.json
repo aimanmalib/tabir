@@ -1,0 +1,53 @@
+{
+  "result": [
+    {
+      "id": "ddd63bf2f773a30c6bdcb9968cbd7ef8",
+      "name": "gamma.example.test",
+      "type": "A",
+      "content": "192.0.2.10",
+      "proxied": true,
+      "ttl": 1
+    },
+    {
+      "id": "52c54b9cf029a9465e1531ceedce75fe",
+      "name": "gamma.example.test",
+      "type": "AAAA",
+      "content": "2001:db8::10",
+      "proxied": true,
+      "ttl": 1
+    },
+    {
+      "id": "a5711f8a6f09be579e3c83161f0114c2",
+      "name": "www.gamma.example.test",
+      "type": "CNAME",
+      "content": "gamma.example.test",
+      "proxied": true,
+      "ttl": 1
+    },
+    {
+      "id": "6f48cadb3947e2b6b0d8ba2edb3a287b",
+      "name": "live.gamma.example.test",
+      "type": "A",
+      "content": "198.51.100.7",
+      "proxied": false,
+      "ttl": 300
+    },
+    {
+      "id": "0e496a0b7927572158d687648cf1fd6e",
+      "name": "gamma.example.test",
+      "type": "TXT",
+      "content": "\"v=spf1 -all\"",
+      "proxied": false,
+      "ttl": 3600
+    }
+  ],
+  "result_info": {
+    "page": 1,
+    "per_page": 100,
+    "total_pages": 1,
+    "count": 5,
+    "total_count": 5
+  },
+  "success": true,
+  "errors": []
+}

@@ -1,0 +1,45 @@
+{
+  "rangkaian": "testnet",
+  "penyewa": {
+    "did": "",
+    "kunci_fail": "{konfig}/penyewa.key"
+  },
+  "kontrak": {
+    "nama": "tabir-cf",
+    "versi": "0.1.0"
+  },
+  "akaun": [],
+  "agen": {
+    "lalai": "interaktif",
+    "folder": "{konfig}/agen",
+    "nama": ["pengawal", "siasat", "interaktif", "deploy"]
+  },
+  "state": "{state}",
+  "cf": {
+    "per_halaman": 100,
+    "had_halaman": 50
+  },
+  "log": {
+    "jam": 24,
+    "had": 500
+  },
+  "guna": {
+    "hari": 7
+  },
+  "dana": {
+    "ambang": 50,
+    "isi": 200,
+    "amaran_peratus": 20
+  },
+  "rahsia": {
+    "cincangan_fail": "{konfig}/cincangan.json",
+    "awalan_baca": "cf_",
+    "awalan_purge": "cf_purge_"
+  },
+  "periksa": {
+    "laluan": ["{konfig}", "{state}"],
+    "abai": [".git", "node_modules", "target", "dist"],
+    "had_bait": 2000000,
+    "corak": ["(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{40}(?![A-Za-z0-9_-])", "(?<![A-Za-z0-9_-])cf[a-z]{1,4}_[A-Za-z0-9_-]{30,80}(?![A-Za-z0-9_-])"]
+  }
+}

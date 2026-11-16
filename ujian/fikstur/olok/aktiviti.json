@@ -1,0 +1,132 @@
+[
+  {
+    "seq_no": 101,
+    "umur_minit": 5,
+    "actor": "did:t3n:fe5eaacd0fe1e23b33f9d67fd98c5f30d593406f",
+    "contract": "tabir-cf",
+    "function": "cf-baca",
+    "outcome": "success",
+    "custom": {
+      "ejen_peranan": "pengawal",
+      "fungsi": "cf-baca",
+      "akaun": "utama"
+    }
+  },
+  {
+    "seq_no": 102,
+    "umur_minit": 65,
+    "actor": "did:t3n:fe5eaacd0fe1e23b33f9d67fd98c5f30d593406f",
+    "contract": "tabir-cf",
+    "function": "cf-baca",
+    "outcome": "success",
+    "custom": {
+      "ejen_peranan": "pengawal",
+      "fungsi": "cf-baca",
+      "akaun": "utama"
+    }
+  },
+  {
+    "seq_no": 103,
+    "umur_minit": 125,
+    "actor": "did:t3n:fe5eaacd0fe1e23b33f9d67fd98c5f30d593406f",
+    "contract": "tabir-cf",
+    "function": "cf-baca",
+    "outcome": "success",
+    "custom": {
+      "ejen_peranan": "pengawal",
+      "fungsi": "cf-baca",
+      "akaun": "utama"
+    }
+  },
+  {
+    "seq_no": 104,
+    "umur_minit": 185,
+    "actor": "did:t3n:fe5eaacd0fe1e23b33f9d67fd98c5f30d593406f",
+    "contract": "tabir-cf",
+    "function": "cf-baca",
+    "outcome": "success",
+    "custom": {
+      "ejen_peranan": "pengawal",
+      "fungsi": "cf-baca",
+      "akaun": "utama"
+    }
+  },
+  {
+    "seq_no": 105,
+    "umur_minit": 30,
+    "actor": "did:t3n:6ac9d1e5e85c3d522fdbb59e2e34bb9ce33db594",
+    "contract": "tabir-cf",
+    "function": "cf-baca",
+    "outcome": "success",
+    "custom": {
+      "ejen_peranan": "interaktif",
+      "fungsi": "cf-baca",
+      "akaun": "kedua"
+    }
+  },
+  {
+    "seq_no": 106,
+    "umur_minit": 70,
+    "actor": "did:t3n:23d8e37b4af7da6e849352376ac2ff1bbdf50ab0",
+    "contract": "tabir-cf",
+    "function": "cf-baca",
+    "outcome": "success",
+    "custom": {
+      "ejen_peranan": "siasat",
+      "fungsi": "cf-baca",
+      "akaun": "utama"
+    }
+  },
+  {
+    "seq_no": 107,
+    "umur_minit": 90,
+    "actor": "did:t3n:fe5eaacd0fe1e23b33f9d67fd98c5f30d593406f",
+    "contract": "tabir-cf",
+    "function": "cf-purge-url",
+    "outcome": "denied",
+    "custom": {
+      "ejen_peranan": "pengawal",
+      "fungsi": "cf-purge-url",
+      "akaun": "utama"
+    }
+  },
+  {
+    "seq_no": 108,
+    "umur_minit": 1500,
+    "actor": "did:t3n:fe5eaacd0fe1e23b33f9d67fd98c5f30d593406f",
+    "contract": "tabir-cf",
+    "function": "cf-baca",
+    "outcome": "success",
+    "custom": {
+      "ejen_peranan": "pengawal",
+      "fungsi": "cf-baca",
+      "akaun": "utama"
+    }
+  },
+  {
+    "seq_no": 109,
+    "umur_minit": 1560,
+    "actor": "did:t3n:8e66cfa1692aa2bd9bbe313eb013d599cc2a966b",
+    "contract": "tabir-cf",
+    "function": "cf-purge-url",
+    "outcome": "success",
+    "custom": {
+      "ejen_peranan": "deploy",
+      "fungsi": "cf-purge-url",
+      "akaun": "utama"
+    }
+  },
+  {
+    "seq_no": 110,
+    "umur_minit": 3000,
+    "actor": "did:t3n:fe5eaacd0fe1e23b33f9d67fd98c5f30d593406f",
+    "contract": "tabir-cf",
+    "function": "cf-baca",
+    "outcome": "error",
+    "custom": {
+      "ejen_peranan": "pengawal",
+      "fungsi": "cf-baca",
+      "akaun": "utama"
+    }
+  }
+]

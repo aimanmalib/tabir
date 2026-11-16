@@ -1,0 +1,15 @@
+{
+  "pengawal": [
+    "cf-baca"
+  ],
+  "siasat": [
+    "cf-baca"
+  ],
+  "interaktif": [
+    "cf-baca"
+  ],
+  "deploy": [
+    "cf-baca",
+    "cf-purge-url"
+  ]
+}

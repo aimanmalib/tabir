@@ -1,0 +1,18 @@
+{
+  "pengawal": {
+    "did": "did:t3n:fe5eaacd0fe1e23b33f9d67fd98c5f30d593406f",
+    "tersedia": 420
+  },
+  "siasat": {
+    "did": "did:t3n:23d8e37b4af7da6e849352376ac2ff1bbdf50ab0",
+    "tersedia": 30
+  },
+  "interaktif": {
+    "did": "did:t3n:6ac9d1e5e85c3d522fdbb59e2e34bb9ce33db594",
+    "tersedia": 180
+  },
+  "deploy": {
+    "did": "did:t3n:8e66cfa1692aa2bd9bbe313eb013d599cc2a966b",
+    "tersedia": 95
+  }
+}
