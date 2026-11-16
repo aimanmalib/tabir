@@ -1,0 +1,53 @@
+{
+  "result": [
+    {
+      "id": "7dbc9b56e2a807023049275d8502c590",
+      "name": "alpha.example.test",
+      "type": "A",
+      "content": "192.0.2.10",
+      "proxied": true,
+      "ttl": 1
+    },
+    {
+      "id": "a6c7b00d4cd2cf3d94539f521d6e7a23",
+      "name": "alpha.example.test",
+      "type": "AAAA",
+      "content": "2001:db8::10",
+      "proxied": true,
+      "ttl": 1
+    },
+    {
+      "id": "ff3f87e63eeb514271869076f20f3600",
+      "name": "www.alpha.example.test",
+      "type": "CNAME",
+      "content": "alpha.example.test",
+      "proxied": true,
+      "ttl": 1
+    },
+    {
+      "id": "1bf733075491209daabb4cbd5eae4aef",
+      "name": "live.alpha.example.test",
+      "type": "A",
+      "content": "198.51.100.7",
+      "proxied": false,
+      "ttl": 300
+    },
+    {
+      "id": "3e11a40adededf04fc9529ae5c6a8a22",
+      "name": "alpha.example.test",
+      "type": "TXT",
+      "content": "\"v=spf1 -all\"",
+      "proxied": false,
+      "ttl": 3600
+    }
+  ],
+  "result_info": {
+    "page": 1,
+    "per_page": 100,
+    "total_pages": 1,
+    "count": 5,
+    "total_count": 5
+  },
+  "success": true,
+  "errors": []
+}

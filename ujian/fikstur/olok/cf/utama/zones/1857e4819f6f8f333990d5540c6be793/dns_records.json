@@ -1,0 +1,53 @@
+{
+  "result": [
+    {
+      "id": "beb086139aaf03901541431391a16fb9",
+      "name": "beta.example.test",
+      "type": "A",
+      "content": "192.0.2.10",
+      "proxied": true,
+      "ttl": 1
+    },
+    {
+      "id": "a8985d2700731f60cb8c9fc6a77dc3d5",
+      "name": "beta.example.test",
+      "type": "AAAA",
+      "content": "2001:db8::10",
+      "proxied": true,
+      "ttl": 1
+    },
+    {
+      "id": "ce151839348d87c1f17adfc41494c5e8",
+      "name": "www.beta.example.test",
+      "type": "CNAME",
+      "content": "beta.example.test",
+      "proxied": true,
+      "ttl": 1
+    },
+    {
+      "id": "c748219b8f23ac814830a184c03aeec9",
+      "name": "live.beta.example.test",
+      "type": "A",
+      "content": "198.51.100.7",
+      "proxied": false,
+      "ttl": 300
+    },
+    {
+      "id": "627fa9c9b9500b9803e0fe2272275796",
+      "name": "beta.example.test",
+      "type": "TXT",
+      "content": "\"v=spf1 -all\"",
+      "proxied": false,
+      "ttl": 3600
+    }
+  ],
+  "result_info": {
+    "page": 1,
+    "per_page": 100,
+    "total_pages": 1,
+    "count": 5,
+    "total_count": 5
+  },
+  "success": true,
+  "errors": []
+}

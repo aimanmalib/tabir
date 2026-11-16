@@ -1,0 +1,18 @@
+{
+  "result": [
+    {
+      "id": "4f5db3af615a65881d22eb5ac5c5cfe6",
+      "name": "gamma.example.test",
+      "status": "active"
+    }
+  ],
+  "result_info": {
+    "page": 1,
+    "per_page": 100,
+    "total_pages": 1,
+    "count": 1,
+    "total_count": 1
+  },
+  "success": true,
+  "errors": []
+}

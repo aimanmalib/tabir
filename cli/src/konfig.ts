@@ -1,0 +1,76 @@
+// Configuration: defaults in cli/lalai.json, owner values in ~/.config/tabir/tabir.json.
+// Code reads values; it does not hold them.
+import { readFileSync, existsSync } from "node:fs";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export interface Konfig {
+  rangkaian: "testnet" | "sandbox" | "production";
+  penyewa: { did: string; kunci_fail: string };
+  kontrak: { nama: string; versi: string };
+  akaun: string[];
+  agen: { lalai: string; folder: string; nama: string[] };
+  state: string;
+  cf: { per_halaman: number; had_halaman: number };
+  log: { jam: number; had: number };
+  guna: { hari: number };
+  dana: { ambang: number; isi: number; amaran_peratus: number };
+  rahsia: { cincangan_fail: string; awalan_baca: string; awalan_purge: string };
+  periksa: { laluan: string[]; abai: string[]; had_bait: number; corak: string[] };
+}
+
+export const LALAI_FAIL = fileURLToPath(new URL("../lalai.json", import.meta.url));
+
+export interface Folder {
+  konfig: string;
+  state: string;
+}
+
+export function folder(env: NodeJS.ProcessEnv = process.env): Folder {
+  const rumah = env.HOME || homedir();
+  return {
+    konfig: env.TABIR_KONFIG_DIR || join(env.XDG_CONFIG_HOME || join(rumah, ".config"), "tabir"),
+    state: env.TABIR_STATE_DIR || join(env.XDG_STATE_HOME || join(rumah, ".local", "state"), "tabir"),
+  };
+}
+
+function gabung(asas: unknown, atas: unknown): unknown {
+  if (
+    asas && atas && typeof asas === "object" && typeof atas === "object" &&
+    !Array.isArray(asas) && !Array.isArray(atas)
+  ) {
+    const keluar: Record<string, unknown> = { ...(asas as Record<string, unknown>) };
+    for (const [k, v] of Object.entries(atas as Record<string, unknown>)) {
+      keluar[k] = k in keluar ? gabung(keluar[k], v) : v;
+    }
+    return keluar;
+  }
+  return atas === undefined ? asas : atas;
+}
+
+/** Expand `{konfig}`, `{state}` and a leading `~` in a configured path. */
+export function kembang(laluan: string, f: Folder, env: NodeJS.ProcessEnv = process.env): string {
+  const rumah = env.HOME || homedir();
+  let p = laluan.replaceAll("{konfig}", f.konfig).replaceAll("{state}", f.state);
+  if (p === "~" || p.startsWith("~/")) p = join(rumah, p.slice(1));
+  return resolve(p);
+}
+
+export function laluanKonfig(env: NodeJS.ProcessEnv = process.env): string {
+  return env.TABIR_KONFIG || join(folder(env).konfig, "tabir.json");
+}
+
+export function muat(env: NodeJS.ProcessEnv = process.env): Konfig {
+  const f = folder(env);
+  const lalai: unknown = JSON.parse(readFileSync(LALAI_FAIL, "utf8"));
+  const fail = laluanKonfig(env);
+  const pemilik: unknown = existsSync(fail) ? JSON.parse(readFileSync(fail, "utf8")) : {};
+  const k = gabung(lalai, pemilik) as Konfig;
+  k.penyewa.kunci_fail = kembang(k.penyewa.kunci_fail, f, env);
+  k.agen.folder = kembang(k.agen.folder, f, env);
+  k.state = kembang(k.state, f, env);
+  k.rahsia.cincangan_fail = kembang(k.rahsia.cincangan_fail, f, env);
+  k.periksa.laluan = k.periksa.laluan.map((p) => kembang(p, f, env));
+  return k;
+}

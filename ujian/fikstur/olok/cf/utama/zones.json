@@ -1,0 +1,23 @@
+{
+  "result": [
+    {
+      "id": "9ff8eacbbd51ba54e859b8287394bab6",
+      "name": "alpha.example.test",
+      "status": "active"
+    },
+    {
+      "id": "1857e4819f6f8f333990d5540c6be793",
+      "name": "beta.example.test",
+      "status": "active"
+    }
+  ],
+  "result_info": {
+    "page": 1,
+    "per_page": 100,
+    "total_pages": 1,
+    "count": 2,
+    "total_count": 2
+  },
+  "success": true,
+  "errors": []
+}
