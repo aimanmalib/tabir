@@ -1,5 +1,6 @@
 {
   "rangkaian": "testnet",
+  "bahasa": "en",
   "penyewa": {
     "did": "",
     "kunci_fail": "{konfig}/penyewa.key"
@@ -12,7 +13,12 @@
   "agen": {
     "lalai": "interaktif",
     "folder": "{konfig}/agen",
-    "nama": ["pengawal", "siasat", "interaktif", "deploy"]
+    "nama": [
+      "pengawal",
+      "siasat",
+      "interaktif",
+      "deploy"
+    ]
   },
   "state": "{state}",
   "cf": {
@@ -37,9 +43,35 @@
     "awalan_purge": "cf_purge_"
   },
   "periksa": {
-    "laluan": ["{konfig}", "{state}"],
-    "abai": [".git", "node_modules", "target", "dist"],
+    "laluan": [
+      "{konfig}",
+      "{state}"
+    ],
+    "abai": [
+      ".git",
+      "node_modules",
+      "target",
+      "dist"
+    ],
     "had_bait": 2000000,
-    "corak": ["(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{40}(?![A-Za-z0-9_-])", "(?<![A-Za-z0-9_-])cf[a-z]{1,4}_[A-Za-z0-9_-]{30,80}(?![A-Za-z0-9_-])"]
+    "corak": [
+      "(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{40}(?![A-Za-z0-9_-])",
+      "(?<![A-Za-z0-9_-])cf[a-z]{1,4}_[A-Za-z0-9_-]{30,80}(?![A-Za-z0-9_-])"
+    ]
+  },
+  "jadual": {
+    "dns_minit": 60,
+    "tetapan_jam": 6,
+    "toleransi_minit": 5
+  },
+  "pengawal": {
+    "agen": "pengawal",
+    "jeda_ms": 1500,
+    "dasar_fail": "{konfig}/dasar.json",
+    "gagal_berturut": 3
+  },
+  "notify": {
+    "arahan": "",
+    "had_ms": 30000
   }
 }

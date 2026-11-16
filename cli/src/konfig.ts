@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 
 export interface Konfig {
   rangkaian: "testnet" | "sandbox" | "production";
+  /** Language for messages sent by unattended jobs (the watcher); TABIR_BAHASA wins. */
+  bahasa: string;
   penyewa: { did: string; kunci_fail: string };
   kontrak: { nama: string; versi: string };
   akaun: string[];
@@ -18,6 +20,9 @@ export interface Konfig {
   dana: { ambang: number; isi: number; amaran_peratus: number };
   rahsia: { cincangan_fail: string; awalan_baca: string; awalan_purge: string };
   periksa: { laluan: string[]; abai: string[]; had_bait: number; corak: string[] };
+  jadual: { dns_minit: number; tetapan_jam: number; toleransi_minit: number };
+  pengawal: { agen: string; jeda_ms: number; dasar_fail: string; gagal_berturut: number };
+  notify: { arahan: string; had_ms: number };
 }
 
 export const LALAI_FAIL = fileURLToPath(new URL("../lalai.json", import.meta.url));
@@ -72,5 +77,7 @@ export function muat(env: NodeJS.ProcessEnv = process.env): Konfig {
   k.state = kembang(k.state, f, env);
   k.rahsia.cincangan_fail = kembang(k.rahsia.cincangan_fail, f, env);
   k.periksa.laluan = k.periksa.laluan.map((p) => kembang(p, f, env));
+  k.pengawal.dasar_fail = kembang(k.pengawal.dasar_fail, f, env);
+  if (k.notify.arahan) k.notify.arahan = kembang(k.notify.arahan, f, env);
   return k;
 }
