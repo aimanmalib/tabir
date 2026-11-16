@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 use tabir_cf::fungsi::{cf_baca, cf_purge_url};
 use tabir_cf::hos::{Hos, Kaedah, Permintaan, Respons};
 use tabir_cf::ralat::Ralat;
+use tabir_cf::sahkan::path_class;
 
 // Synthetic values only. The token is long enough to trip the scrubber.
 const TID: &str = "0a1b2c3d";
@@ -180,12 +181,94 @@ fn rejects_paths_outside_the_allow_list_without_calling_out() {
         format!("zones/{ZONE}/settings/Min-TLS"),
         format!("zones/{ZONE}/settings/a/b"),
         format!("zones/{ZONE}?x=1"),
+        format!("zones/{ZONE}/firewall"),
+        format!("zones/{ZONE}/rulesets"),
+        format!("zones/{ZONE}/dns_records/export"),
+        format!("zones/{ZONE}/settings/min_tls_version/y"),
     ];
     for laluan in bad {
         let m = Mock::new();
         let err = baca(&m, json!({ "akaun": "utama", "laluan": laluan })).unwrap_err();
         assert_eq!(err, Ralat::PathNotAllowed, "{laluan}");
         assert!(m.sent().is_empty());
+    }
+}
+
+/// PRD §4.2 allows exactly five path shapes. Any new arm in `path_class`
+/// must come with a change here, or one of these assertions turns red.
+#[test]
+fn allow_list_is_exactly_the_five_documented_shapes() {
+    let allowed = [
+        ("zones".to_string(), "zones"),
+        (format!("zones/{ZONE}"), "zones/{id}"),
+        (
+            format!("zones/{ZONE}/dns_records"),
+            "zones/{id}/dns_records",
+        ),
+        (format!("zones/{ZONE}/settings"), "zones/{id}/settings"),
+        (
+            format!("zones/{ZONE}/settings/min_tls_version"),
+            "zones/{id}/settings/{nama}",
+        ),
+    ];
+    for (laluan, class) in &allowed {
+        assert_eq!(path_class(laluan), Ok(*class), "{laluan}");
+    }
+
+    // Common Cloudflare API segments under a zone, and top-level resources.
+    let segments = [
+        "firewall",
+        "rulesets",
+        "analytics",
+        "workers",
+        "access",
+        "ssl",
+        "page_rules",
+        "custom_hostnames",
+        "purge_cache",
+        "filters",
+        "rate_limits",
+        "load_balancers",
+        "spectrum",
+        "logpush",
+        "logs",
+        "healthchecks",
+        "certificates",
+        "custom_certificates",
+        "origin_tls_client_auth",
+        "argo",
+        "cache",
+        "email",
+        "pagerules",
+        "subscription",
+        "available_plans",
+        "activation_check",
+        "keyless_certificates",
+        "waiting_rooms",
+        "web3",
+        "hold",
+        "snippets",
+        "zaraz",
+        "dnssec",
+        "api_gateway",
+        "bot_management",
+        "content-upload-scan",
+        "page_shield",
+        "secondary_dns",
+        "url_normalization",
+    ];
+    let mut rejected = Vec::new();
+    for seg in segments {
+        rejected.push(format!("zones/{ZONE}/{seg}"));
+        rejected.push(format!("zones/{ZONE}/{seg}/x"));
+        rejected.push(format!("zones/{ZONE}/settings/{seg}/x"));
+        rejected.push(format!("zones/{ZONE}/dns_records/{seg}"));
+        rejected.push(format!("zones/{seg}"));
+        rejected.push(seg.to_string());
+        rejected.push(format!("accounts/{ZONE}/{seg}"));
+    }
+    for laluan in &rejected {
+        assert_eq!(path_class(laluan), Err(Ralat::PathNotAllowed), "{laluan}");
     }
 }
 
