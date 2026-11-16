@@ -38,7 +38,7 @@ cargo test -j "$JOBS" --locked -q
 
 langkah "build contract component"
 cargo build -j "$JOBS" --locked --target wasm32-wasip2 --release -p tabir-cf
-wasm=target/wasm32-wasip2/release/tabir_cf.wasm
+wasm="${CARGO_TARGET_DIR:-target}/wasm32-wasip2/release/tabir_cf.wasm"
 # A component starts with "\0asm" followed by version 0x0d 0x00 and layer 0x01 0x00.
 [ "$(head -c 8 "$wasm" | od -An -tx1 | tr -d ' \n')" = "0061736d0d000100" ] || { echo "not a WASM component: $wasm"; exit 1; }
 echo "component: $wasm ($(wc -c <"$wasm") bytes)"
@@ -55,13 +55,24 @@ fi
 
 # --- Secret scan --------------------------------------------------------------
 langkah "secret scan"
+in_git=0
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 && in_git=1
 if command -v gitleaks >/dev/null 2>&1; then
-  gitleaks git --no-banner --redact .
+  if [ "$in_git" = 1 ]; then
+    gitleaks git --no-banner --redact .
+  else
+    gitleaks dir --no-banner --redact .
+  fi
 else
   # Fallback: tracked files only. Bearer tokens, Cloudflare-style tokens in
   # assignments, private keys, 32-byte hex keys.
   pola='(Bearer [A-Za-z0-9_-]{30,}|(CF|CLOUDFLARE)_[A-Z_]*(TOKEN|KEY)[[:space:]]*[=:][[:space:]]*["'"'"']?[A-Za-z0-9_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|0x[0-9a-fA-F]{64})'
-  if git ls-files -z | xargs -0 grep -nIE "$pola" -- 2>/dev/null; then
+  if [ "$in_git" = 1 ]; then
+    senarai() { git ls-files -z; }
+  else
+    senarai() { find . -path ./target -prune -o -path ./node_modules -prune -o -type f -print0; }
+  fi
+  if senarai | xargs -0 grep -nIE "$pola" -- 2>/dev/null; then
     echo "possible secret in tracked files (see above)"
     exit 1
   fi
