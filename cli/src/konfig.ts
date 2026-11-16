@@ -23,6 +23,8 @@ export interface Konfig {
   jadual: { dns_minit: number; tetapan_jam: number; toleransi_minit: number };
   pengawal: { agen: string; jeda_ms: number; dasar_fail: string; gagal_berturut: number };
   notify: { arahan: string; had_ms: number };
+  /** Public dashboard: window in days, output folder (empty = papan/keluaran), repository link. */
+  papan: { hari: number; keluaran: string; pautan_repo: string };
   siasat: KonfigSiasat;
 }
 
@@ -102,6 +104,7 @@ export function muat(env: NodeJS.ProcessEnv = process.env): Konfig {
   k.rahsia.cincangan_fail = kembang(k.rahsia.cincangan_fail, f, env);
   k.periksa.laluan = k.periksa.laluan.map((p) => kembang(p, f, env));
   k.pengawal.dasar_fail = kembang(k.pengawal.dasar_fail, f, env);
+  if (k.papan.keluaran) k.papan.keluaran = kembang(k.papan.keluaran, f, env);
   if (k.notify.arahan) k.notify.arahan = kembang(k.notify.arahan, f, env);
   if (k.siasat.arahan.includes("/")) k.siasat.arahan = kembang(k.siasat.arahan, f, env);
   k.siasat.rujukan = k.siasat.rujukan.map((p) => kembang(p, f, env));
