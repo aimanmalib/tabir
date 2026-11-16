@@ -57,5 +57,11 @@
   "kaedah.privasi": "Nama zon, alamat IP dan kandungan rekod tidak pernah diterbitkan, hanya bilangan.",
   "kaki.dijana": "Dijana {masa}.",
   "kaki.repo": "Kod sumber",
-  "masa.utc": "{masa} UTC"
+  "masa.utc": "{masa} UTC",
+  "jana.guna": "guna: {skrip} --sumber <fail sumber> [--keluar <folder>]",
+  "jana.ditolak": "Papan tidak dibina: {jenis} ditemui dalam {medan}. Tiada fail ditulis.",
+  "jana.jenis_hos": "nama hos",
+  "jana.jenis_ip": "alamat IP",
+  "jana.jenis_zon": "nama zon",
+  "jana.ralat": "Papan tidak dibina: {mesej}"
 }

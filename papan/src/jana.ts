@@ -2,9 +2,9 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { dariKamus, type Kamus } from "../../cli/src/bahasa.ts";
+import { dariKamus, pilihBahasa, type Kamus, type Terjemah } from "../../cli/src/bahasa.ts";
 import { muat, type Konfig } from "../../cli/src/konfig.ts";
-import { semakData, semakHalaman } from "./kawal.ts";
+import { PapanBocor, semakData, semakHalaman } from "./kawal.ts";
 import { bina } from "./halaman.ts";
 import { kumpul, namaZon, type Sumber } from "./model.ts";
 
@@ -12,6 +12,13 @@ const AKAR = fileURLToPath(new URL("..", import.meta.url));
 
 export function muatKamusPapan(b: "en" | "ms"): Kamus {
   return JSON.parse(readFileSync(join(AKAR, "bahasa", `${b}.json`), "utf8")) as Kamus;
+}
+
+/** Translator for the generator's own terminal messages; TABIR_BAHASA picks the language, as in the CLI. */
+export function penterjemahJana(env: NodeJS.ProcessEnv = process.env): Terjemah {
+  const en = muatKamusPapan("en");
+  const b = pilihBahasa(env);
+  return dariKamus(b === "en" ? en : muatKamusPapan(b), en);
 }
 
 export interface HalamanSiap {
@@ -56,9 +63,10 @@ export function jalanProses(argv: string[], env: NodeJS.ProcessEnv = process.env
     const i = argv.indexOf(n);
     return i >= 0 ? argv[i + 1] : undefined;
   };
+  const t = penterjemahJana(env);
   const sumber = ambil("--sumber");
   if (!sumber) {
-    process.stderr.write("usage: jana.js --sumber <sources.json> [--keluar <folder>]\n");
+    process.stderr.write(`${t("jana.guna", { skrip: "jana.js" })}\n`);
     return 2;
   }
   const k = muat(env);
@@ -69,7 +77,10 @@ export function jalanProses(argv: string[], env: NodeJS.ProcessEnv = process.env
     process.stdout.write(`${halaman.map((h) => join(keluar, h.fail)).join("\n")}\n`);
     return 0;
   } catch (e) {
-    process.stderr.write(`${e instanceof Error ? e.message : String(e)}\n`);
+    const mesej = e instanceof PapanBocor
+      ? t("jana.ditolak", { jenis: t(`jana.jenis_${e.jenis}`), medan: e.medan })
+      : t("jana.ralat", { mesej: e instanceof Error ? e.message : String(e) });
+    process.stderr.write(`${mesej}\n`);
     return 1;
   }
 }
