@@ -24,6 +24,29 @@ export interface Perubahan extends Beza {
   mesti_kelabu: boolean;
 }
 
+/** A triage outcome, appended to sejarah.jsonl after the change it judges. */
+export interface BarisKeputusan {
+  baris: "keputusan";
+  /** Change it belongs to: run id, zone id and record id. */
+  larian: string;
+  zon_id: string;
+  rekod_id: string;
+  zon: string;
+  akaun: string;
+  masa_kesan: string;
+  masa_keputusan: string;
+  saat: number;
+  status: "ok" | "gagal" | "lebihan";
+  keputusan?: string;
+  sebab?: string;
+  bukti?: string[];
+  tindakan_cadangan?: string;
+  dinaikkan?: string;
+  alat?: { nama: string; input: string }[];
+  dinafikan?: number;
+  ralat?: string;
+}
+
 export interface Larian {
   id: string;
   mula: string;
@@ -43,6 +66,8 @@ export interface StatePengawal {
   amaran_gagal_hari?: string;
   /** Last seen minimum TLS per zone id, so a low value alerts once, not every check. */
   tls?: Record<string, string>;
+  /** Triage sessions started today (UTC) and whether today's over-limit summary went out. */
+  siasat?: { hari: string; n: number; lebihan: number; amaran: boolean };
 }
 
 export class Stor {
@@ -78,6 +103,10 @@ export class Stor {
 
   tambahSejarah(p: Perubahan): void {
     this.tambah(join(this.akar, "sejarah.jsonl"), p);
+  }
+
+  tambahKeputusan(k: BarisKeputusan): void {
+    this.tambah(join(this.akar, "sejarah.jsonl"), k);
   }
 
   tambahLarian(l: Larian): void {
