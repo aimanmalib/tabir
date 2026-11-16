@@ -1,0 +1,30 @@
+# Internal notes (never public)
+/dalaman/
+/docs/hantar/
+/NEXT.md
+/02-DECISIONS.md
+/CLAUDE.md
+/CLAUDE.local.md
+/.claude/
+/PELAN-*.md
+/PASTE-*.md
+/PRD*.md
+/.autopilot/
+# Secrets and live state (they live in ~/.config/tabir and ~/.local/state/tabir, never in the repo)
+.env*
+!.env.example
+*.key
+/agen/
+/asas/
+*.jsonl
+# Build and test output
+node_modules/
+dist/
+target/
+*.wasm
+coverage/
+test-results/
+playwright-report/
+/keluaran/
+/papan/keluaran/
+/video/build/
