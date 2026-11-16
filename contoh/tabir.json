@@ -54,6 +54,9 @@
   "siasat": {
     "arahan": "claude",
     "model": "sonnet",
+    "path_tambahan": [
+      "~/.local/bin"
+    ],
     "had_sehari": 20,
     "rujukan": [
       "~/deploy/registry.json"

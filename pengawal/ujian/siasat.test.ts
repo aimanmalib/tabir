@@ -128,7 +128,10 @@ describe("one triage session", () => {
 
   it("runs pinned, in an empty folder, with the change on stdin and deploy history as data", async () => {
     const { state, repo } = sedia();
-    const k = { ...muat({ HOME: akar, TABIR_KONFIG: "/nonexistent" }).siasat, repo_domain: { "alpha.example.test": repo } };
+    const k = {
+      ...muat({ HOME: akar, TABIR_KONFIG: "/nonexistent" }).siasat,
+      repo_domain: { "alpha.example.test": repo }, path_tambahan: ["/opt/claude/bin"],
+    };
     const panggilan: { arahan: string; hujah: string[]; input: string; env: NodeJS.ProcessEnv; cwd: string }[] = [];
     const jalankan: Jalankan = async (arahan, hujah, input, o) => {
       panggilan.push({ arahan, hujah, input, env: o.env, cwd: o.cwd });
@@ -144,7 +147,9 @@ describe("one triage session", () => {
     expect(claude?.arahan).toBe("claude");
     expect(claude?.env).toMatchObject({ TABIR_AGEN: "siasat", TABIR_AGEN_KUNCI: "siasat" });
     expect(readdirSync(claude?.cwd ?? "")).toEqual([]);
-    const bin = claude?.env.PATH?.split(":")[0] ?? "";
+    const path = claude?.env.PATH?.split(":") ?? [];
+    expect(path.slice(2)).toEqual(["/opt/claude/bin", "/usr/bin", "/bin"]);
+    const bin = path[0] ?? "";
     expect(lstatSync(join(bin, "tabir")).isSymbolicLink()).toBe(true);
     expect(existsSync(readlinkSync(join(bin, "tabir")))).toBe(true);
     expect(claude?.hujah.join(" ")).toContain(`Read(/${join(repo, "deploy", "CURRENT_TAG")})`);

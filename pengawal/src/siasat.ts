@@ -276,7 +276,7 @@ export async function siasat(o: PilihanSiasat, p: Perubahan): Promise<Penilaian>
     ...o.env,
     TABIR_AGEN: o.k.agen,
     TABIR_AGEN_KUNCI: o.k.agen,
-    PATH: [sediaBin(folder), dirname(process.execPath), o.env.PATH ?? "/usr/bin:/bin"].join(":"),
+    PATH: [sediaBin(folder), dirname(process.execPath), ...o.k.path_tambahan, o.env.PATH ?? "/usr/bin:/bin"].join(":"),
   };
   const r = await o.jalankan(o.k.arahan, hujahClaude(o.k, baca), prompt, { env, cwd: kerja, hadMs: o.k.had_saat * 1000 });
   const s = bacaStrim(r.stdout);

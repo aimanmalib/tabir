@@ -78,6 +78,7 @@
     "agen": "siasat",
     "arahan": "claude",
     "model": "sonnet",
+    "path_tambahan": [],
     "hujah_tambahan": [],
     "had_sehari": 20,
     "had_saat": 300,

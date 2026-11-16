@@ -33,6 +33,8 @@ export interface KonfigSiasat {
   arahan: string;
   model: string;
   hujah_tambahan: string[];
+  /** Folders put in front of PATH for the session (cron's PATH has no Claude Code). */
+  path_tambahan: string[];
   had_sehari: number;
   had_saat: number;
   bajet_minit: number;
@@ -103,6 +105,7 @@ export function muat(env: NodeJS.ProcessEnv = process.env): Konfig {
   if (k.notify.arahan) k.notify.arahan = kembang(k.notify.arahan, f, env);
   if (k.siasat.arahan.includes("/")) k.siasat.arahan = kembang(k.siasat.arahan, f, env);
   k.siasat.rujukan = k.siasat.rujukan.map((p) => kembang(p, f, env));
+  k.siasat.path_tambahan = k.siasat.path_tambahan.map((p) => kembang(p, f, env));
   k.siasat.repo_domain = Object.fromEntries(
     Object.entries(k.siasat.repo_domain).map(([d, p]) => [d.toLowerCase(), kembang(p, f, env)]),
   );
