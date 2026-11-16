@@ -1,0 +1,132 @@
+// One static page per language. All text comes from papan/bahasa; all colour from gaya.css.
+import type { Terjemah } from "../../cli/src/bahasa.ts";
+import { esc, svgCarta } from "./carta.ts";
+import { KEPUTUSAN, type DataPapan } from "./model.ts";
+
+export interface PilihanHalaman {
+  bahasa: "en" | "ms";
+  t: Terjemah;
+  css: string;
+  /** Relative link to the same page in the other language. */
+  pautanLain: string;
+  pautanRepo: string;
+}
+
+const LOKAL = { en: "en-GB", ms: "ms-MY" } as const;
+
+export function bina(d: DataPapan, o: PilihanHalaman): string {
+  const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
+  const nombor = (n: number) => n.toLocaleString(LOKAL[o.bahasa]);
+  const masa = (iso: string) =>
+    o.t("masa.utc", { masa: iso.slice(0, 16).replace("T", " ") });
+  const labelHari = (h: string) =>
+    new Intl.DateTimeFormat(LOKAL[o.bahasa], { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(h));
+  const atauTiada = (n: number | null) => (n === null ? `<span class="tiada">${t("fakta.tiada")}</span>` : nombor(n));
+  const peranan = (p: string) => (o.t(`peranan.${p}`) === `peranan.${p}` ? esc(p) : t(`peranan.${p}`));
+
+  // Hero: the token scan result is the claim the whole page stands on.
+  const p = d.periksa;
+  const wira = !p ? t("wira.belum") : p.padanan === 0 ? t("wira.sifar") : t("wira.ada", { n: nombor(p.padanan) });
+  const keadaanWira = !p ? "belum" : p.padanan === 0 ? "sifar" : "ada";
+
+  const ejen = d.ejen.map((e, i) =>
+    `<li class="ej-${esc(e.peranan)}" style="--i:${i}"><span class="nama-ejen">${peranan(e.peranan)}</span></li>`).join("");
+
+  const tirai = `
+  <div class="tirai" aria-hidden="true">
+    <div class="tirai-ejen"><p class="tirai-tajuk">${t("tirai.ejen")}</p><ul>${ejen}</ul></div>
+    <div class="tirai-kain"><span class="meterai"></span></div>
+    <div class="tirai-cf"><p class="tirai-tajuk">${t("tirai.cf")}</p>
+      <p class="tirai-angka">${d.zon === null ? t("fakta.tiada") : t("tirai.zon", { n: nombor(d.zon) })}</p>
+      <p class="tirai-angka">${d.akaun === null ? "" : t("tirai.akaun", { n: nombor(d.akaun) })}</p></div>
+  </div>
+  <p class="tirai-kapsyen">${t("tirai.meterai")}</p>`;
+
+  const jumlahSehari = d.hari.map((_, i) => (d.guna ?? []).reduce((a, g) => a + (g.sehari[i] ?? 0), 0));
+  const maks = Math.max(0, ...jumlahSehari);
+  const carta = !d.guna
+    ? `<p class="tiada">${t("fakta.tiada")}</p>`
+    : maks === 0
+      ? `<p>${t("carta.kosong", { n: d.hari.length })}</p>`
+      : `${svgCarta(d, { label: o.t("carta.label", { n: d.hari.length, max: maks }), labelHari, dinafikan: o.t("carta.dinafikan") })}
+    <ul class="petunjuk">${d.guna.map((g) => `<li class="ej-${esc(g.peranan)}">${peranan(g.peranan)}</li>`).join("")}<li class="nafi">${t("carta.dinafikan")}</li></ul>
+    <details class="jadual-carta"><summary>${t("carta.jadual")}</summary><div class="gulung"><table>
+      <thead><tr><th scope="col">${t("carta.hari")}</th>${d.guna.map((g) => `<th scope="col">${peranan(g.peranan)}</th>`).join("")}<th scope="col">${t("carta.dinafikan")}</th><th scope="col">${t("carta.jumlah")}</th></tr></thead>
+      <tbody>${d.hari.map((h, i) => `<tr><th scope="row">${esc(labelHari(h))}</th>${d.guna!.map((g) => `<td>${nombor(g.sehari[i] ?? 0)}</td>`).join("")}<td>${nombor(d.dinafikanSehari?.[i] ?? 0)}</td><td>${nombor(jumlahSehari[i] ?? 0)}</td></tr>`).join("")}</tbody>
+    </table></div></details>`;
+
+  const larian = d.larianTerakhir;
+  const fakta = [
+    ["fakta.dinafikan", atauTiada(d.dinafikan), t("fakta.dinafikan_nota"), "nafi"],
+    ["fakta.zon", atauTiada(d.zon), t("fakta.zon_nota"), ""],
+    ["fakta.akaun", atauTiada(d.akaun), t("fakta.akaun_nota"), ""],
+    ["fakta.larian", larian ? t(`larian.${larian.status}`) : atauTiada(null), larian ? esc(masa(larian.masa)) : "", larian ? `larian-${larian.status}` : ""],
+  ].map(([k, nilai, nota, kelas]) =>
+    `<div class="fakta ${kelas}"><dt>${t(k!)}</dt><dd class="angka">${nilai}</dd><dd class="nota">${nota}</dd></div>`).join("");
+
+  const pr = d.perubahan;
+  const nHari = d.hari.length;
+  const perubahan = !pr
+    ? `<p class="tiada">${t("fakta.tiada")}</p>`
+    : pr.jumlah === 0
+      ? `<p>${t("perubahan.kosong", { hari: nHari })}</p>`
+      : `<p class="sub">${t("perubahan.sub", { n: nombor(pr.jumlah), hari: nHari })}</p>
+    <div class="pecahan" aria-hidden="true">${KEPUTUSAN.filter((k) => pr[k] > 0).map((k) => `<span class="kep-${k}" style="flex-grow:${pr[k]}"></span>`).join("")}</div>
+    <dl class="senarai-kep">${KEPUTUSAN.map((k) => `<div class="kep-${k}"><dt>${t(`keputusan.${k}`)}</dt><dd>${nombor(pr[k])}</dd></div>`).join("")}</dl>`;
+
+  const senaraiEjen = d.ejen.map((e) =>
+    `<li class="ej-${esc(e.peranan)}"><span class="nama-ejen">${peranan(e.peranan)}</span><code>${esc(e.did)}</code><span class="kiraan">${d.guna ? t("ejen.panggilan", { n: nombor(e.jumlah), hari: nHari }) : t("fakta.tiada")}</span></li>`).join("");
+
+  const lain = o.bahasa === "en" ? "ms" : "en";
+  return `<!doctype html>
+<html lang="${o.bahasa}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${t("laman.tajuk")}</title>
+<meta name="description" content="${t("laman.perihal")}">
+<meta name="color-scheme" content="light dark">
+<link rel="alternate" hreflang="${lain}" href="${esc(o.pautanLain)}">
+<script>try{var s=localStorage.getItem("tabir-tema");if(s)document.documentElement.dataset.tema=s}catch(e){}</script>
+<style>${o.css}</style>
+</head>
+<body>
+<a class="langkau" href="#angka">${t("laman.langkau")}</a>
+<header class="kepala">
+  <p class="jenama">tabir</p>
+  <nav class="alat">
+    <a href="${esc(o.pautanLain)}" hreflang="${lain}" lang="${lain}"><span class="panjang">${t("laman.bahasa_lain")}</span><span class="pendek">${t("laman.bahasa_lain_pendek")}</span></a>
+    <button type="button" id="tema" aria-label="${t("laman.tema")}" title="${t("laman.tema")}"><span class="ikon-tema" aria-hidden="true"></span></button>
+  </nav>
+</header>
+<main>
+${d.contoh ? `<p class="contoh" role="note">${t("contoh")}</p>` : ""}
+<section class="wira wira-${keadaanWira}">
+  <div class="wira-teks">
+  <h1>${wira}</h1>
+  <p class="wira-sub">${t("wira.sub", { ejen: nombor(d.ejen.length), akaun: d.akaun === null ? "?" : nombor(d.akaun) })}</p>
+  ${p ? `<p class="wira-semak">${t("wira.semak", { masa: masa(p.masa) })}</p>` : ""}
+  </div>
+  <div class="wira-lukisan">${tirai}</div>
+</section>
+<section id="angka" class="bahagian">
+  <h2>${t("carta.tajuk")}</h2>
+  <p class="sub">${t("carta.sub", { n: nHari })}</p>
+  ${carta}
+</section>
+<section class="bahagian"><dl class="grid-fakta">${fakta}</dl></section>
+<section class="bahagian"><h2>${t("perubahan.tajuk")}</h2>${perubahan}</section>
+<section class="bahagian"><h2>${t("ejen.tajuk")}</h2><p class="sub">${t("ejen.sub")}</p><ul class="senarai-ejen">${senaraiEjen}</ul></section>
+<section class="bahagian kaedah"><h2>${t("kaedah.tajuk")}</h2>
+  <p>${t("kaedah.sebenar")}</p>
+  <p>${t("kaedah.kekerapan", { dns: nombor(d.kekerapan.dns_minit), tetapan: nombor(d.kekerapan.tetapan_jam) })}</p>
+  <p>${t("kaedah.sumber")}</p>
+  <p>${t("kaedah.privasi")}</p>
+</section>
+</main>
+<footer class="kaki"><div><p>${t("kaki.dijana", { masa: masa(d.dijana) })}</p><p><a href="${esc(o.pautanRepo)}">${t("kaki.repo")}</a></p></div></footer>
+<script>document.getElementById("tema").addEventListener("click",function(){var r=document.documentElement,g=r.dataset.tema||(matchMedia("(prefers-color-scheme: dark)").matches?"gelap":"cerah"),n=g==="gelap"?"cerah":"gelap";r.dataset.tema=n;try{localStorage.setItem("tabir-tema",n)}catch(e){}});</script>
+</body>
+</html>
+`;
+}

@@ -1,0 +1,75 @@
+// Build the static dashboard: sources -> counts -> checked pages (English at the root, Malay under ms/).
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { dariKamus, type Kamus } from "../../cli/src/bahasa.ts";
+import { muat, type Konfig } from "../../cli/src/konfig.ts";
+import { semakData, semakHalaman } from "./kawal.ts";
+import { bina } from "./halaman.ts";
+import { kumpul, namaZon, type Sumber } from "./model.ts";
+
+const AKAR = fileURLToPath(new URL("..", import.meta.url));
+
+export function muatKamusPapan(b: "en" | "ms"): Kamus {
+  return JSON.parse(readFileSync(join(AKAR, "bahasa", `${b}.json`), "utf8")) as Kamus;
+}
+
+export interface HalamanSiap {
+  fail: string;
+  html: string;
+}
+
+/** Render both pages in memory. Throws PapanBocor before anything is written if a zone, host or IP would leak. */
+export function janaHalaman(s: Sumber, k: Pick<Konfig, "papan">): HalamanSiap[] {
+  const zon = namaZon(s);
+  const data = kumpul(s, k.papan.hari);
+  semakData(data, zon);
+  const css = readFileSync(join(AKAR, "src", "gaya.css"), "utf8");
+  const en = muatKamusPapan("en");
+  const halaman: HalamanSiap[] = [];
+  for (const b of ["en", "ms"] as const) {
+    const kamus = b === "en" ? en : muatKamusPapan("ms");
+    semakData(kamus, zon, `bahasa/${b}`);
+    const fail = b === "en" ? "index.html" : "ms/index.html";
+    const html = bina(data, {
+      bahasa: b, t: dariKamus(kamus, en), css,
+      pautanLain: b === "en" ? "ms/" : "../", pautanRepo: k.papan.pautan_repo,
+    });
+    semakHalaman(html, zon, fail);
+    halaman.push({ fail, html });
+  }
+  return halaman;
+}
+
+export function tulis(halaman: HalamanSiap[], keluar: string): void {
+  for (const h of halaman) {
+    const f = join(keluar, h.fail);
+    mkdirSync(dirname(f), { recursive: true });
+    writeFileSync(`${f}.tmp`, h.html);
+    renameSync(`${f}.tmp`, f);
+  }
+}
+
+/** `node papan/jana.js --sumber <file.json> [--keluar <folder>]`. Returns an exit code. */
+export function jalanProses(argv: string[], env: NodeJS.ProcessEnv = process.env): number {
+  const ambil = (n: string) => {
+    const i = argv.indexOf(n);
+    return i >= 0 ? argv[i + 1] : undefined;
+  };
+  const sumber = ambil("--sumber");
+  if (!sumber) {
+    process.stderr.write("usage: jana.js --sumber <sources.json> [--keluar <folder>]\n");
+    return 2;
+  }
+  const k = muat(env);
+  const keluar = resolve(ambil("--keluar") || k.papan.keluaran || join(AKAR, "keluaran"));
+  try {
+    const halaman = janaHalaman(JSON.parse(readFileSync(sumber, "utf8")) as Sumber, k);
+    tulis(halaman, keluar);
+    process.stdout.write(`${halaman.map((h) => join(keluar, h.fail)).join("\n")}\n`);
+    return 0;
+  } catch (e) {
+    process.stderr.write(`${e instanceof Error ? e.message : String(e)}\n`);
+    return 1;
+  }
+}
