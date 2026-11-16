@@ -24,7 +24,11 @@ export type Terjemah = (kunci: string, nilai?: Record<string, string | number>) 
 
 export function penterjemah(b: Bahasa = pilihBahasa()): Terjemah {
   const kamus = muatKamus(b);
-  const sandaran = b === "en" ? kamus : muatKamus("en");
+  return dariKamus(kamus, b === "en" ? kamus : muatKamus("en"));
+}
+
+/** A translator over a loaded dictionary, falling back to `sandaran` and then the key. */
+export function dariKamus(kamus: Kamus, sandaran: Kamus = kamus): Terjemah {
   return (kunci, nilai = {}) => {
     const teks = kamus[kunci] ?? sandaran[kunci] ?? kunci;
     return teks.replace(/\{(\w+)\}/g, (m, n: string) => (n in nilai ? String(nilai[n]) : m));

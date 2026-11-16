@@ -70,6 +70,11 @@
     "dasar_fail": "{konfig}/dasar.json",
     "gagal_berturut": 3
   },
+  "papan": {
+    "hari": 14,
+    "keluaran": "",
+    "pautan_repo": "https://github.com/aimanmalib/tabir"
+  },
   "notify": {
     "arahan": "",
     "had_ms": 30000
