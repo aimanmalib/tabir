@@ -1,5 +1,6 @@
 {
   "rangkaian": "testnet",
+  "bahasa": "ms",
   "penyewa": {
     "did": "did:t3n:REPLACE-WITH-YOUR-ORG-DID",
     "kunci_fail": "{konfig}/penyewa.key"
@@ -8,11 +9,19 @@
     "nama": "tabir-cf",
     "versi": "0.1.0"
   },
-  "akaun": ["utama", "kedua"],
+  "akaun": [
+    "utama",
+    "kedua"
+  ],
   "agen": {
     "lalai": "interaktif",
     "folder": "{konfig}/agen",
-    "nama": ["pengawal", "siasat", "interaktif", "deploy"]
+    "nama": [
+      "pengawal",
+      "siasat",
+      "interaktif",
+      "deploy"
+    ]
   },
   "state": "{state}",
   "dana": {
@@ -21,6 +30,25 @@
     "amaran_peratus": 20
   },
   "periksa": {
-    "laluan": ["{konfig}", "{state}", "~/tabir"]
+    "laluan": [
+      "{konfig}",
+      "{state}",
+      "~/tabir"
+    ]
+  },
+  "jadual": {
+    "dns_minit": 60,
+    "tetapan_jam": 6,
+    "toleransi_minit": 5
+  },
+  "pengawal": {
+    "agen": "pengawal",
+    "jeda_ms": 1500,
+    "dasar_fail": "{konfig}/dasar.json",
+    "gagal_berturut": 3
+  },
+  "notify": {
+    "arahan": "~/bin/notify.sh",
+    "had_ms": 30000
   }
 }

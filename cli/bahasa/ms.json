@@ -74,5 +74,13 @@
   "kontrak.store_error": "Kontrak tidak dapat membaca stornya.",
   "kontrak.upstream_error": "Kontrak tidak dapat mencapai Cloudflare.",
   "kontrak.upstream_not_json": "Cloudflare menjawab dengan sesuatu yang bukan JSON ({butiran}).",
-  "kontrak.lain": "Ralat kontrak {kod}: {butiran}"
+  "kontrak.lain": "Ralat kontrak {kod}: {butiran}",
+  "pengawal.ringkasan_asas": "Garis asas direkod: {zon} zon, {rekod} rekod. Tiada amaran pada larian pertama.",
+  "pengawal.ringkasan_ok": "Larian selesai: {zon} zon, {rekod} rekod, {perubahan} perubahan.",
+  "pengawal.dilangkau": "Belum tiba masa (DNS setiap {dns_minit} min, tetapan setiap {tetapan_jam} jam).",
+  "pengawal.gagal": "Larian gagal dan direkod, tiada cubaan semula: {sebab}",
+  "pengawal.notify_gagal": "Amaran {tahap} tidak dapat dihantar: {ralat}",
+  "pengawal.kelabu_oren": "Tabir: {nama} ({jenis}) dalam zon {zon}, akaun {akaun}, kini diproksi (oren) sedangkan dasar mewajibkan kelabu. Kenapa penting: proksi Cloudflare memutuskan permintaan panjang dan strim pada nama ini. Apa perlu dibuat: matikan proksi rekod ini di Cloudflare, kemudian semak siapa yang mengubahnya.",
+  "pengawal.gagal_berturut": "Tabir tidak dapat membaca Cloudflare melalui T3 sejak {masa}; operasi lain tidak terjejas; semak status.terminal3.io / TG",
+  "pengawal.tls_rendah": "Tabir: TLS minimum zon {zon} (akaun {akaun}) ialah {nilai}, dasar {min}. Kenapa penting: versi TLS lama lemah dan dasar akaun ini melarangnya. Apa perlu dibuat: tetapkan Minimum TLS Version kepada {min} di SSL/TLS, Edge Certificates."
 }

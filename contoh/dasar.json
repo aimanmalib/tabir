@@ -1,0 +1,9 @@
+{
+  "mesti_kelabu": ["live.alpha.example.test", "live.beta.example.test", "*.grey.example.test"],
+  "tls_min": {
+    "utama": "1.2"
+  },
+  "abai": [
+    { "nama": "_acme-challenge.*", "jenis": "TXT" }
+  ]
+}
