@@ -1,6 +1,9 @@
-import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
-import { janaHalaman, muatKamusPapan } from "../src/jana.ts";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { margKiri, svgCarta } from "../src/carta.ts";
+import { jalanProses, janaHalaman, muatKamusPapan } from "../src/jana.ts";
 import { jenisBocor, PapanBocor, semakData } from "../src/kawal.ts";
 import { kumpul, senaraiHari, type Sumber } from "../src/model.ts";
 
@@ -169,6 +172,77 @@ describe("pages", () => {
     expect(en?.html).toMatch(/<svg class="carta"[^>]*role="img"[^>]*aria-label="[^"]+"/);
     expect(en?.html).toContain("<table>");
     expect(en?.html).toMatch(/class="titik-nafi"/);
+  });
+});
+
+describe("layout guards", () => {
+  const css = readFileSync(new URL("../src/gaya.css", import.meta.url), "utf8");
+
+  it("give the run status the smaller text style, and never break a big value inside a word", () => {
+    const [h] = janaHalaman(kecil(), KONFIG);
+    const k = muatKamusPapan("en");
+    const status = Object.keys(k).filter((x) => x.startsWith("larian.")).map((x) => k[x]);
+    const m = h?.html.match(/<dd class="angka teks">([^<]+)<\/dd>/);
+    expect(status).toContain(m?.[1]);
+    expect(h?.html).toMatch(/<dd class="angka">\d/);
+    expect(css).toMatch(/\.fakta \.angka \{[^}]*overflow-wrap: normal/);
+    expect(css).toMatch(/\.fakta \.angka\.teks \{[^}]*font-size:/);
+  });
+
+  it("keep the axis labels clear of the first bar however many digits they have", () => {
+    for (const n of [7, 40, 1000, 20000, 500000]) {
+      const s = kecil();
+      s.guna = [{ ...s.guna![0]!, hari: "2026-11-16", jumlah: n }];
+      const d = kumpul(s, 14);
+      const svg = svgCarta(d, { label: "x", labelHari: (x) => x, dinafikan: "x" });
+      const kiri = margKiri(n);
+      const label = [...svg.matchAll(/<text class="nilai-paksi" x="([\d.]+)" text-anchor="end"[^>]*>(\d+)</g)];
+      expect(label.length).toBe(2);
+      for (const [, x, teks] of label) {
+        expect(Number(x)).toBeLessThan(kiri);
+        expect(Number(x) - teks!.length * 16).toBeGreaterThanOrEqual(0);
+      }
+      const bar = [...svg.matchAll(/<rect [^>]* x="([\d.]+)"/g)].map((m) => Number(m[1]));
+      expect(Math.min(...bar)).toBeGreaterThan(kiri);
+    }
+  });
+});
+
+describe("generator messages", () => {
+  const tangkap = (argv: string[], env: NodeJS.ProcessEnv) => {
+    const ralat: string[] = [];
+    const spy = vi.spyOn(process.stderr, "write").mockImplementation((c) => (ralat.push(String(c)), true));
+    try {
+      return { rc: jalanProses(argv, env), ralat: ralat.join("") };
+    } finally {
+      spy.mockRestore();
+    }
+  };
+
+  it("come from the language file in the chosen language", () => {
+    const ms = muatKamusPapan("ms");
+    const r = tangkap([], { TABIR_BAHASA: "ms" });
+    expect(r.rc).toBe(2);
+    expect(r.ralat).toBe(`${ms["jana.guna"]!.replace("{skrip}", "jana.js")}\n`);
+  });
+
+  it("explain a refused build in words and write nothing", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "tabir-papan-"));
+    try {
+      const s = kecil();
+      s.ejen[0]!.peranan = "10.2.3.4";
+      writeFileSync(join(tmp, "s.json"), JSON.stringify(s));
+      const env = { HOME: tmp, TABIR_KONFIG: join(tmp, "tiada.json"), TABIR_BAHASA: "en" };
+      const r = tangkap(["--sumber", join(tmp, "s.json"), "--keluar", join(tmp, "out")], env);
+      const en = muatKamusPapan("en");
+      expect(r.rc).toBe(1);
+      expect(r.ralat).toContain(en["jana.jenis_ip"]);
+      expect(r.ralat.startsWith(en["jana.ditolak"]!.split("{")[0]!)).toBe(true);
+      expect(r.ralat).not.toContain("10.2.3.4");
+      expect(existsSync(join(tmp, "out"))).toBe(false);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });
 

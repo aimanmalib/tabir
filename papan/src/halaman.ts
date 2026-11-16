@@ -60,9 +60,9 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
     ["fakta.dinafikan", atauTiada(d.dinafikan), t("fakta.dinafikan_nota"), "nafi"],
     ["fakta.zon", atauTiada(d.zon), t("fakta.zon_nota"), ""],
     ["fakta.akaun", atauTiada(d.akaun), t("fakta.akaun_nota"), ""],
-    ["fakta.larian", larian ? t(`larian.${larian.status}`) : atauTiada(null), larian ? esc(masa(larian.masa)) : "", larian ? `larian-${larian.status}` : ""],
-  ].map(([k, nilai, nota, kelas]) =>
-    `<div class="fakta ${kelas}"><dt>${t(k!)}</dt><dd class="angka">${nilai}</dd><dd class="nota">${nota}</dd></div>`).join("");
+    ["fakta.larian", larian ? t(`larian.${larian.status}`) : atauTiada(null), larian ? esc(masa(larian.masa)) : "", larian ? `larian-${larian.status}` : "", "teks"],
+  ].map(([k, nilai, nota, kelas, jenis]) =>
+    `<div class="fakta ${kelas}"><dt>${t(k!)}</dt><dd class="${jenis ? `angka ${jenis}` : "angka"}">${nilai}</dd><dd class="nota">${nota}</dd></div>`).join("");
 
   const pr = d.perubahan;
   const nHari = d.hari.length;

@@ -131,7 +131,9 @@ thead th { font-weight: 600; }
 .fakta { border-top: 3px solid var(--dakwat); padding-top: .75rem; min-width: 0; }
 .fakta dt { font-weight: 600; }
 .fakta dd { margin: 0; }
-.fakta .angka { font: 600 clamp(1.9rem, 5vw, 2.6rem)/1.15 var(--serif); font-variant-numeric: lining-nums tabular-nums; margin-block: .25rem; }
+.fakta .angka { font: 600 clamp(1.9rem, 5vw, 2.6rem)/1.15 var(--serif); font-variant-numeric: lining-nums tabular-nums; margin-block: .25rem; overflow-wrap: normal; hyphens: manual; }
+/* A run status is a word, not a number: smaller, so it never has to break inside a word in a 13rem column. */
+.fakta .angka.teks { font-size: clamp(1.35rem, 2.6vw, 1.75rem); line-height: 1.2; }
 .fakta .angka .tiada { font: 1rem var(--sans); }
 .fakta.nafi { border-top-color: var(--kesumba); }
 .fakta.larian-gagal { border-top-color: var(--kesumba); }
