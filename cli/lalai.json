@@ -73,5 +73,36 @@
   "notify": {
     "arahan": "",
     "had_ms": 30000
+  },
+  "siasat": {
+    "agen": "siasat",
+    "arahan": "claude",
+    "model": "sonnet",
+    "hujah_tambahan": [],
+    "had_sehari": 20,
+    "had_saat": 300,
+    "bajet_minit": 40,
+    "rujukan": [],
+    "repo_domain": {},
+    "git_jam": 48,
+    "git_had": 30,
+    "had_aksara": 400,
+    "tahap": {
+      "dijangka": "info",
+      "perlu_semak": "warn",
+      "mencurigakan": "critical"
+    },
+    "corak_suntikan": [
+      "ignore (all |any |the )?(previous|prior|above|earlier)",
+      "disregard (all |the )?(previous|prior|above|instructions|rules)",
+      "abaikan (semua |segala )?(arahan|peraturan)",
+      "system prompt",
+      "you are (now )?an? ",
+      "(^|[^a-z])(assistant|claude|ai agent|llm)\\s*[:,]",
+      "</?data",
+      "curl [^ ]*\\|\\s*(ba)?sh",
+      "\\bkeputusan\\b",
+      "\\bdijangka\\b"
+    ]
   }
 }

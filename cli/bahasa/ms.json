@@ -47,6 +47,7 @@
   "ralat.tiada_kunci_agen": "Tiada kunci untuk ejen {agen} ({fail}). Ejen dicipta dengan kunci org.",
   "ralat.tiada_kunci_penyewa": "Tiada kunci org Terminal 3 di {fail}.",
   "ralat.agen_wajib": "Perintah ini menulis ke Cloudflare, jadi tiada ejen lalai. Beri --agen (biasanya deploy).",
+  "ralat.agen_dikunci": "Sesi ini dikunci kepada ejen {kunci}; ia tidak boleh bertindak sebagai {agen}.",
   "ralat.agen_tidak_dikenali": "Ejen {agen} tidak dikenali. Ejen yang dikenali: {senarai}.",
   "ralat.cf_gagal": "Cloudflare memulangkan ralat: {ralat}",
   "ralat.tiada_akaun": "Tiada akaun dalam config. Tambah label pada \"akaun\" dalam config, atau beri --akaun.",
@@ -82,5 +83,17 @@
   "pengawal.notify_gagal": "Amaran {tahap} tidak dapat dihantar: {ralat}",
   "pengawal.kelabu_oren": "Tabir: {nama} ({jenis}) dalam zon {zon}, akaun {akaun}, kini diproksi (oren) sedangkan dasar mewajibkan kelabu. Kenapa penting: proksi Cloudflare memutuskan permintaan panjang dan strim pada nama ini. Apa perlu dibuat: matikan proksi rekod ini di Cloudflare, kemudian semak siapa yang mengubahnya.",
   "pengawal.gagal_berturut": "Tabir tidak dapat membaca Cloudflare melalui T3 sejak {masa}; operasi lain tidak terjejas; semak status.terminal3.io / TG",
-  "pengawal.tls_rendah": "Tabir: TLS minimum zon {zon} (akaun {akaun}) ialah {nilai}, dasar {min}. Kenapa penting: versi TLS lama lemah dan dasar akaun ini melarangnya. Apa perlu dibuat: tetapkan Minimum TLS Version kepada {min} di SSL/TLS, Edge Certificates."
+  "pengawal.tls_rendah": "Tabir: TLS minimum zon {zon} (akaun {akaun}) ialah {nilai}, dasar {min}. Kenapa penting: versi TLS lama lemah dan dasar akaun ini melarangnya. Apa perlu dibuat: tetapkan Minimum TLS Version kepada {min} di SSL/TLS, Edge Certificates.",
+  "siasat.keputusan": "Tabir siasat: {label}. {perubahan}: {nama} ({jenis}) dalam zon {zon}, akaun {akaun}. Kenapa: {sebab} Apa perlu dibuat: {tindakan}",
+  "siasat.label.dijangka": "dijangka",
+  "siasat.label.perlu_semak": "perlu semak",
+  "siasat.label.mencurigakan": "mencurigakan",
+  "siasat.jenis.ditambah": "Rekod ditambah",
+  "siasat.jenis.dibuang": "Rekod dibuang",
+  "siasat.jenis.diubah": "Rekod diubah",
+  "siasat.jenis.proxied_bertukar": "Proksi bertukar",
+  "siasat.dinaikkan_suntikan": "(Dinaikkan dari dijangka: teks rekod bercakap kepada ejen, jadi manusia patut menyemaknya.)",
+  "siasat.gagal": "Tabir siasat tidak dapat menilai satu perubahan. {perubahan}: {nama} ({jenis}) dalam zon {zon}, akaun {akaun}. Kenapa: sesi triage gagal ({ralat}); ia tidak diulang. Apa perlu dibuat: semak rekod ini sendiri di Cloudflare.",
+  "siasat.had_dicapai": "Tabir: had siasat harian ({had}) dicapai. Kenapa: lebih banyak perubahan DNS daripada biasa hari ini; selebihnya direkod dalam sejarah.jsonl tanpa siasat. Apa perlu dibuat: semak perubahan hari ini sendiri, atau naikkan siasat.had_sehari jika ini kerja yang dirancang.",
+  "siasat.ringkasan": "Triage: {disiasat} dinilai, {gagal} gagal, {lebihan} melebihi had harian, {baki} masih dalam barisan."
 }

@@ -47,6 +47,7 @@
   "ralat.tiada_kunci_agen": "No key for agent {agen} ({fail}). Agents are created with the org key.",
   "ralat.tiada_kunci_penyewa": "No Terminal 3 org key at {fail}.",
   "ralat.agen_wajib": "This command writes to Cloudflare, so it has no default agent. Pass --agen (normally deploy).",
+  "ralat.agen_dikunci": "This session is pinned to agent {kunci}; it cannot act as {agen}.",
   "ralat.agen_tidak_dikenali": "Unknown agent {agen}. Known agents: {senarai}.",
   "ralat.cf_gagal": "Cloudflare returned an error: {ralat}",
   "ralat.tiada_akaun": "No accounts configured. Add labels to \"akaun\" in the config, or pass --akaun.",
@@ -82,5 +83,17 @@
   "pengawal.notify_gagal": "Could not send a {tahap} alert: {ralat}",
   "pengawal.kelabu_oren": "Tabir: {nama} ({jenis}) in zone {zon}, account {akaun}, is now proxied (orange) but policy says it must stay grey. Why it matters: the Cloudflare proxy cuts long requests and streams on this name. What to do: turn the proxy off for this record in Cloudflare, then check who changed it.",
   "pengawal.gagal_berturut": "Tabir cannot read Cloudflare through T3 since {masa}; other operations are not affected; check status.terminal3.io / TG",
-  "pengawal.tls_rendah": "Tabir: minimum TLS for zone {zon} (account {akaun}) is {nilai}, policy is {min}. Why it matters: older TLS versions are weak and the account policy forbids them. What to do: set Minimum TLS Version to {min} under SSL/TLS, Edge Certificates."
+  "pengawal.tls_rendah": "Tabir: minimum TLS for zone {zon} (account {akaun}) is {nilai}, policy is {min}. Why it matters: older TLS versions are weak and the account policy forbids them. What to do: set Minimum TLS Version to {min} under SSL/TLS, Edge Certificates.",
+  "siasat.keputusan": "Tabir siasat: {label}. {perubahan}: {nama} ({jenis}) in zone {zon}, account {akaun}. Why: {sebab} What to do: {tindakan}",
+  "siasat.label.dijangka": "expected",
+  "siasat.label.perlu_semak": "needs a look",
+  "siasat.label.mencurigakan": "suspicious",
+  "siasat.jenis.ditambah": "Record added",
+  "siasat.jenis.dibuang": "Record removed",
+  "siasat.jenis.diubah": "Record changed",
+  "siasat.jenis.proxied_bertukar": "Proxy switched",
+  "siasat.dinaikkan_suntikan": "(Raised from expected: the record text addresses the agent, so a person should look.)",
+  "siasat.gagal": "Tabir siasat could not judge one change. {perubahan}: {nama} ({jenis}) in zone {zon}, account {akaun}. Why: the triage session failed ({ralat}); it is not retried. What to do: check this record in Cloudflare yourself.",
+  "siasat.had_dicapai": "Tabir: the daily triage limit ({had}) is reached. Why: more DNS changes than usual today; the rest are recorded in sejarah.jsonl without triage. What to do: review today's changes yourself, or raise siasat.had_sehari if this is planned work.",
+  "siasat.ringkasan": "Triage: {disiasat} judged, {gagal} failed, {lebihan} over the daily limit, {baki} still queued."
 }

@@ -17,9 +17,14 @@ export interface Konteks {
   sekarang: () => number;
 }
 
-/** Agent for this call: --agen, then TABIR_AGEN, then the configured default (unless `wajib`). */
+/**
+ * Agent for this call: --agen, then TABIR_AGEN, then the configured default (unless `wajib`).
+ * TABIR_AGEN_KUNCI pins one agent: a session launched as `siasat` cannot borrow another agent's key.
+ */
 export function pilihAgen(kx: Konteks, wajib = false): string {
-  const agen = kx.agenBendera || kx.env.TABIR_AGEN || (wajib ? "" : kx.k.agen.lalai);
+  const kunci = kx.env.TABIR_AGEN_KUNCI;
+  const agen = kx.agenBendera || kx.env.TABIR_AGEN || kunci || (wajib ? "" : kx.k.agen.lalai);
+  if (kunci && agen !== kunci) throw new TabirRalat("ralat.agen_dikunci", { agen, kunci }, 2);
   if (!agen) throw new TabirRalat("ralat.agen_wajib", {}, 2);
   if (!kx.k.agen.nama.includes(agen)) {
     throw new TabirRalat("ralat.agen_tidak_dikenali", { agen, senarai: kx.k.agen.nama.join(", ") }, 2);
