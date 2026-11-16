@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Browser layout check for the dashboard (needs Python Playwright with Chromium and WebKit).
+
+Builds the sample pages once per run status, then in Chromium and WebKit (iPhone 13) at several widths checks:
+  - no big value (.fakta .angka) breaks inside a word, and none is wider than its box;
+  - the chart's axis labels end before the first bar starts;
+  - the page has no horizontal scroll.
+Usage: scripts/semak-papan-pelayar.py [screenshot folder]. Exit 0 = all good. Not part of the CI gate.
+"""
+import json, os, subprocess, sys, tempfile
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+AKAR = Path(__file__).resolve().parent.parent
+LEBAR = [1440, 1024, 390, 320]
+# Skipped runs never reach the page (the model shows the last attempted run), so they are not a variant.
+STATUS = ["ok", "asas", "gagal"]
+
+UKUR = """() => {
+  const salah = [];
+  for (const dd of document.querySelectorAll('.fakta .angka')) {
+    const r = document.createRange();
+    const teks = dd.textContent;
+    for (const w of teks.split(/(\\s+)/)) {
+      if (w.trim()) {
+        const nod = [...dd.childNodes].concat([...dd.querySelectorAll('*')].flatMap(e => [...e.childNodes]))
+          .find(n => n.nodeType === 3 && n.textContent.includes(w));
+        if (nod) {
+          const j = nod.textContent.indexOf(w);
+          r.setStart(nod, j); r.setEnd(nod, j + w.length);
+          const baris = new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top)));
+          if (baris.size > 1) salah.push('word broken: ' + w);
+        }
+      }
+    }
+    if (dd.scrollWidth > dd.clientWidth + 1) salah.push('value wider than box: ' + teks.trim());
+  }
+  const svg = document.querySelector('svg.carta');
+  if (svg) {
+    const kanan = Math.max(...[...svg.querySelectorAll('text.nilai-paksi[text-anchor="end"]')].map(t => t.getBoundingClientRect().right));
+    const bar = Math.min(...[...svg.querySelectorAll('rect')].map(b => b.getBoundingClientRect().left));
+    if (kanan > bar) salah.push('axis label overlaps a bar');
+  }
+  const h = document.documentElement;
+  if (h.scrollWidth > h.clientWidth) salah.push('horizontal scroll');
+  return salah;
+}"""
+
+
+def bina(tmp: Path) -> list[tuple[str, Path]]:
+    asal = json.loads((AKAR / "contoh" / "papan-sumber.json").read_text())
+    hasil = []
+    for st in STATUS:
+        s = json.loads(json.dumps(asal))
+        akhir = max(s["larian"], key=lambda l: l["tamat"])
+        akhir["status"] = st
+        f = tmp / f"{st}.json"
+        f.write_text(json.dumps(s))
+        keluar = tmp / st
+        subprocess.run([os.environ.get("NODE", "node"), str(AKAR / "papan" / "jana.js"), "--sumber", str(f), "--keluar", str(keluar)],
+                       check=True, stdout=subprocess.DEVNULL, env={**os.environ, "TABIR_KONFIG": str(tmp / "tiada.json")})
+        hasil += [(f"{st}-en", keluar / "index.html"), (f"{st}-ms", keluar / "ms" / "index.html")]
+    return hasil
+
+
+def main() -> int:
+    gambar = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+    gagal = 0
+    with tempfile.TemporaryDirectory(prefix="tabir-papan-") as t, sync_playwright() as p:
+        halaman = bina(Path(t))
+        for enjin in ("chromium", "webkit"):
+            pelayar = getattr(p, enjin).launch()
+            for lebar in LEBAR:
+                opsyen = dict(p.devices["iPhone 13"]) if enjin == "webkit" and lebar == 390 else {"viewport": {"width": lebar, "height": 900}}
+                ctx = pelayar.new_context(**opsyen)
+                for tema in ("light", "dark"):
+                    for nama, f in halaman:
+                        pg = ctx.new_page()
+                        pg.emulate_media(color_scheme=tema)
+                        pg.goto(f.as_uri())
+                        salah = pg.evaluate(UKUR)
+                        tanda = f"{enjin} {lebar}px {tema} {nama}"
+                        if salah:
+                            gagal += 1
+                            print(f"FAIL {tanda}: {'; '.join(salah)}")
+                        if gambar and nama in ("ok-en", "ok-ms"):
+                            gambar.mkdir(parents=True, exist_ok=True)
+                            pg.screenshot(path=str(gambar / f"papan-{enjin}-{lebar}-{tema}-{nama}.png"), full_page=True)
+                        pg.close()
+                ctx.close()
+            pelayar.close()
+        n = 2 * len(LEBAR) * 2 * len(halaman)
+        print(f"{n - gagal}/{n} layouts clean")
+    return 1 if gagal else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
