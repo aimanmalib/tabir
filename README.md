@@ -12,7 +12,7 @@ repository is `eea2000`. Everything after it was written for this event.
 ## Why
 
 Our operations agents (a scheduled guard, a triage agent and interactive coding sessions) need to see DNS records and zone
-settings across six Cloudflare accounts. Handing them an API token puts that token in a model's context. A single prompt
+settings across several Cloudflare accounts. Handing them an API token puts that token in a model's context. A single prompt
 injection could then read or change DNS for every business those accounts serve. So today the agents get no token at all,
 and nobody checks the written posture rules (which names stay DNS-only, which are proxied, minimum TLS 1.2) between manual
 reviews.
@@ -52,7 +52,7 @@ function × day) is published on the dashboard and in the submission.
 | `kemahiran/tabir/` | an agent skill file that teaches an agent to use `tabir` |
 | `contoh/` | example config with no real values |
 | `ujian/` | tests and redacted fixtures |
-| `docs/decisions/` | architecture decision records |
+| `docs/decisions/` | decision records: why each design choice was made |
 
 Config and state stay outside the repository, in `~/.config/tabir` and `~/.local/state/tabir`.
 
