@@ -1,0 +1,15 @@
+{
+  "name": "tabir",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Cloudflare access for AI agents without handing them a token, through a Terminal 3 TEE contract.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "cli",
+    "pengawal",
+    "papan"
+  ]
+}
