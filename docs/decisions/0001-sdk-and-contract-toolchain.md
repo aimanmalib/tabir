@@ -40,9 +40,9 @@ Contract (`kontrak/`):
 SDK (`cli/`, `pengawal/`, `papan/`):
 
 - `@terminal3/t3n-sdk` (MIT), pinned to an exact version with no range. The
-  candidate is the version current when the CLI is first written. At the
-  time of this draft npm lists 5.40.0. The docs were last checked against
-  5.32.0 and testnet `testnet-v1.0.12`.
+  CLI pins 5.40.0, the version current when it was first written (the
+  docs were last checked against 5.32.0 and testnet `testnet-v1.0.12`).
+  The pin stays until the testnet integration run confirms or replaces it.
 - The trust anchor always comes from `fetchTrustedManifest("testnet")`.
   `unsafe_trust_server` is never used; a test greps for it.
 
