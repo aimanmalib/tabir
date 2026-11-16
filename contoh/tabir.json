@@ -50,5 +50,16 @@
   "notify": {
     "arahan": "~/bin/notify.sh",
     "had_ms": 30000
+  },
+  "siasat": {
+    "arahan": "claude",
+    "model": "sonnet",
+    "had_sehari": 20,
+    "rujukan": [
+      "~/deploy/registry.json"
+    ],
+    "repo_domain": {
+      "alpha.example.test": "~/src/alpha-site"
+    }
   }
 }

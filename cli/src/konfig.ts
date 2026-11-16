@@ -23,6 +23,28 @@ export interface Konfig {
   jadual: { dns_minit: number; tetapan_jam: number; toleransi_minit: number };
   pengawal: { agen: string; jeda_ms: number; dasar_fail: string; gagal_berturut: number };
   notify: { arahan: string; had_ms: number };
+  siasat: KonfigSiasat;
+}
+
+export interface KonfigSiasat {
+  /** Agent identity the triage session reads Cloudflare as. */
+  agen: string;
+  /** Claude Code launcher (`claude`, or a wrapper that picks an account). Empty = queue only, no triage. */
+  arahan: string;
+  model: string;
+  hujah_tambahan: string[];
+  had_sehari: number;
+  had_saat: number;
+  bajet_minit: number;
+  /** Extra read-only files the agent may open (a deploy registry, say). */
+  rujukan: string[];
+  /** Domain suffix -> local repo; its deploy tag file and recent git log become evidence. */
+  repo_domain: Record<string, string>;
+  git_jam: number;
+  git_had: number;
+  had_aksara: number;
+  tahap: Record<string, "info" | "warn" | "critical">;
+  corak_suntikan: string[];
 }
 
 export const LALAI_FAIL = fileURLToPath(new URL("../lalai.json", import.meta.url));
@@ -79,5 +101,10 @@ export function muat(env: NodeJS.ProcessEnv = process.env): Konfig {
   k.periksa.laluan = k.periksa.laluan.map((p) => kembang(p, f, env));
   k.pengawal.dasar_fail = kembang(k.pengawal.dasar_fail, f, env);
   if (k.notify.arahan) k.notify.arahan = kembang(k.notify.arahan, f, env);
+  if (k.siasat.arahan.includes("/")) k.siasat.arahan = kembang(k.siasat.arahan, f, env);
+  k.siasat.rujukan = k.siasat.rujukan.map((p) => kembang(p, f, env));
+  k.siasat.repo_domain = Object.fromEntries(
+    Object.entries(k.siasat.repo_domain).map(([d, p]) => [d.toLowerCase(), kembang(p, f, env)]),
+  );
   return k;
 }
