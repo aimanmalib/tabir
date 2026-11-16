@@ -12,7 +12,7 @@ interface Zon {
 const ID_ZON = /^[0-9a-f]{32}$/;
 
 /** Fetch every page of a list path (bounded by cf.had_halaman). */
-async function semuaHalaman(kx: Konteks, agen: string, akaun: string, laluan: string): Promise<unknown[]> {
+export async function semuaHalaman(kx: Konteks, agen: string, akaun: string, laluan: string): Promise<unknown[]> {
   const keluar: unknown[] = [];
   for (let page = 1; page <= kx.k.cf.had_halaman; page++) {
     const r: CfRespons = await kx.klien.cfBaca(agen, {
