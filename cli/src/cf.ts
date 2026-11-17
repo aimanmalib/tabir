@@ -1,5 +1,5 @@
 // `tabir cf zon|dns|tetapan|purge`: Cloudflare through the tabir-cf contract.
-import { TabirRalat, type CfRespons } from "./klien.ts";
+import { KontrakRalat, TabirRalat, type CfRespons } from "./klien.ts";
 import { cetak, pilihAgen, type Konteks } from "./konteks.ts";
 
 interface Zon {
@@ -85,8 +85,22 @@ export async function perintahPurge(kx: Konteks, rujukan: string, url: string[],
   const agen = pilihAgen(kx, true);
   if (url.length === 0) throw new TabirRalat("ralat.purge_tiada_url", {}, 2);
   const z = await cariZon(kx, rujukan, akaun, agen);
-  const r = await kx.klien.cfPurge(agen, { akaun: z.akaun, zon_id: z.id, url, peranan: agen });
+  const r = await purgeAtauTerangkan(kx, agen, z.akaun, { akaun: z.akaun, zon_id: z.id, url, peranan: agen });
   if (!r.success) throw new TabirRalat("ralat.cf_gagal", { ralat: JSON.stringify(r.errors) });
   if (kx.json) cetak(kx, [], [], { zon: z, url, keputusan: r });
   else kx.tulis(kx.t("purge.berjaya", { bilangan: url.length, zon: z.name }));
+}
+
+// The call still goes to Terminal 3 (a grant refusal must stay visible in its
+// log); only the "no token" answer is reworded, because the fix for purge is
+// `meterai --purge`, not the read-token command the generic message names.
+async function purgeAtauTerangkan(
+  kx: Konteks, agen: string, akaun: string, input: Parameters<Konteks["klien"]["cfPurge"]>[1],
+): ReturnType<Konteks["klien"]["cfPurge"]> {
+  try {
+    return await kx.klien.cfPurge(agen, input);
+  } catch (e) {
+    if (e instanceof KontrakRalat && e.kod === "account_not_sealed") throw new TabirRalat("ralat.purge_belum_dihidupkan", { akaun });
+    throw e;
+  }
 }
