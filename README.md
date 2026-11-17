@@ -38,6 +38,9 @@ These rules are part of the design, and every usage number we report follows the
 - No call without an operating purpose.
 - No DNS, settings or firewall writes. The only write is a scoped cache purge.
 
+The purge function is built and tested, but it stays off until the owner seals a separate Cache Purge token for an account.
+Until then, `tabir cf purge` reaches Terminal 3, which answers that no purge token is sealed, and the command says so.
+
 How often the guard runs is set in a config file, with the reason written next to it. The full usage breakdown (agent ×
 function × day) is published on the dashboard and in the submission.
 

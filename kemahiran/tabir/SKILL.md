@@ -36,3 +36,5 @@ answer changes.
   make that call. Treat it as "not permitted", not as a bug, and do not
   retry with a different agent.
 - A failed read is reported as failed. Do not loop on it.
+- "Purge is built but not turned on" means no purge token is sealed for that
+  account yet. Only the owner can seal one. Report it and stop.
