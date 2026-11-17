@@ -53,6 +53,7 @@
   "ralat.tiada_akaun": "Tiada akaun dalam config. Tambah label pada \"akaun\" dalam config, atau beri --akaun.",
   "ralat.zon_tiada": "Zon {zon} tidak dijumpai dalam akaun yang boleh dibaca ejen ini.",
   "ralat.purge_tiada_url": "Beri sekurang-kurangnya satu URL untuk dipurge.",
+  "ralat.purge_belum_dihidupkan": "Purge sudah dibina tetapi belum dihidupkan untuk akaun {akaun}: tiada token purge dimeterai. Pemilik menjalankan: tabir rahsia meterai {akaun} --purge",
   "ralat.label_tidak_sah": "Label {label} tidak sah: guna 1 hingga 32 aksara a-z, 0-9 atau _.",
   "ralat.rahsia_bentuk": "Itu tidak kelihatan seperti token Cloudflare (20 hingga 200 aksara, tanpa ruang). Tiada apa dimeterai.",
   "ralat.nombor": "{pilihan} perlukan nombor bulat positif, diberi {nilai}.",

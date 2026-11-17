@@ -64,6 +64,19 @@ describe("tabir cf (mock)", () => {
     expect(p.ralat).toBe("This zone is not in the purge policy.");
   });
 
+  it("says purge is not turned on when an allowed zone's account has no purge token", async () => {
+    const url = "https://gamma.example.test/a.css";
+    const en = await lari(["cf", "purge", "gamma.example.test", url, "--agen", "deploy"], r.env);
+    expect(en.kod).toBe(1);
+    expect(en.ralat).toContain("not turned on for account kedua");
+    expect(en.ralat).toContain("tabir rahsia meterai kedua --purge");
+    const ms = await lari(["cf", "purge", "gamma.example.test", url, "--agen", "deploy"], { ...r.env, TABIR_BAHASA: "ms" });
+    expect(ms.ralat).toContain("belum dihidupkan untuk akaun kedua");
+    // A grant refusal still wins: the agent check happens at Terminal 3 first.
+    const pengawal = await lari(["cf", "purge", "gamma.example.test", url], { ...r.env, TABIR_AGEN: "pengawal" });
+    expect(pengawal.ralat).toMatch(/pengawal/);
+  });
+
   it("rejects unknown agents, commands and options with exit code 2", async () => {
     expect((await lari(["cf", "zon", "--agen", "root"], r.env)).kod).toBe(2);
     expect((await lari(["terbang"], r.env)).kod).toBe(2);
