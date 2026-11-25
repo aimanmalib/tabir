@@ -1,7 +1,7 @@
 # 0001. SDK and contract toolchain
 
-- Status: draft (versions are candidates until the first testnet registration)
-- Date: 2026-11-16
+- Status: accepted (confirmed on testnet 2026-11-25)
+- Date: 2026-11-16, finalised 2026-11-25
 
 ## Context
 
@@ -42,7 +42,10 @@ SDK (`cli/`, `pengawal/`, `papan/`):
 - `@terminal3/t3n-sdk` (MIT), pinned to an exact version with no range. The
   CLI pins 5.40.0, the version current when it was first written (the
   docs were last checked against 5.32.0 and testnet `testnet-v1.0.12`).
-  The pin stays until the testnet integration run confirms or replaces it.
+  The first testnet integration run (2026-11-25) passed on 5.40.0: tenant
+  session, organisation, contract registration, maps, `createAgent`,
+  `fundAgent`, `updateMemberDelegation`, agent `invoke()` and
+  `getActivityLog`. 5.40.0 is the pinned version.
 - The trust anchor always comes from `fetchTrustedManifest("testnet")`.
   `unsafe_trust_server` is never used; a test greps for it.
 
@@ -59,6 +62,8 @@ SDK (`cli/`, `pengawal/`, `papan/`):
   no user info, no port. Token from `cf_purge_<akaun>`.
 - Errors are `"<code>: <detail>"` with a stable snake_case code. No error,
   log line or output carries a token or an upstream body; tests assert it.
+- The node lifts `custom` off a successful response into the activity-log
+  entry and returns the rest; `denied` and `error` entries carry no labels.
 - `peranan` is the role label the caller declares for the audit entry. It is
   a convenience label only: the activity log's host-stamped `actor` DID is the
   authoritative identity, and the grant on that DID decides which functions
@@ -70,5 +75,8 @@ SDK (`cli/`, `pengawal/`, `papan/`):
   `world.wit` bump and a new contract version, registered as a new contract.
 - SDK minor releases have broken callers before (5.22.0 removed the old agent
   auth names), so upgrades go through this record and the integration tests.
-- To finalise: the exact SDK version that passes the testnet integration run,
-  and the registered contract version.
+- Registered on testnet: `tabir-cf` version 0.1.0, built from this crate
+  with the toolchain above. The testnet world provided every import the
+  component declares; registration and the first calls succeeded unchanged.
+- How agents call the contract is recorded in
+  [0006](0006-org-agents-call-through-invoke.md).
