@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { T3nClient } from "@terminal3/t3n-sdk";
 import type { Konfig } from "./konfig.ts";
+import { didPenyewa, namaKanonik } from "./rekod.ts";
 import {
   KontrakRalat, TabirRalat,
   type Aktiviti, type BacaInput, type Baki, type CfRespons, type PurgeInput, type T3Klien,
@@ -43,21 +44,63 @@ export function terjemahRalat(e: unknown): never {
   if (e instanceof TabirRalat || e instanceof KontrakRalat) throw e;
   const mesej = e instanceof Error ? e.message : String(e);
   if (KOD_KONTRAK.test(mesej.trim())) throw new KontrakRalat(mesej);
-  if (/denied|not granted|forbidden|unauthori[sz]ed/i.test(mesej)) {
+  const status = typeof e === "object" && e !== null && "status" in e ? Number((e as { status: unknown }).status) : 0;
+  if (status === 401 || status === 403 || /denied|not granted|forbidden|unauthori[sz]ed/i.test(mesej)) {
     throw new TabirRalat("ralat.dinafikan_t3", { mesej });
   }
   throw new TabirRalat("ralat.t3", { mesej });
 }
 
+/** Longest contract error text kept from a refused call. */
+const HAD_RALAT = 300;
+
+/**
+ * Pull a contract-authored `"<code>: <detail>"` out of a non-2xx error body.
+ * Anything else (platform errors, HTML, unknown shapes) is ignored, the API
+ * key is cut out first, and the result is capped.
+ */
+export function kodDariBadan(badan: string, kunci: string): string | undefined {
+  let teks = badan;
+  if (kunci) teks = teks.split(kunci).join("[key]");
+  let v: unknown;
+  try {
+    v = JSON.parse(teks);
+  } catch {
+    return undefined;
+  }
+  if (typeof v !== "object" || v === null) return undefined;
+  const o = v as Record<string, unknown>;
+  for (const calon of [o.detail, o.error, o.message]) {
+    if (typeof calon !== "string") continue;
+    // Contract codes are snake_case with at least one underscore, so a wrapper
+    // prefix such as "contract error: " is skipped.
+    const m = /(?:^|[^a-z_])([a-z]+(?:_[a-z]+)+)(?:: ([^\n]*))?$/.exec(calon.trim());
+    if (m) return m[2] === undefined ? m[1] : `${m[1]}: ${m[2].slice(0, HAD_RALAT)}`;
+  }
+  return undefined;
+}
+
+type Fetch = typeof fetch;
+function tangkapRalat(kunci: string, ke: { mesej?: string }): Fetch {
+  return async (input, init) => {
+    const r = await fetch(input, init);
+    if (!r.ok) {
+      const kod = kodDariBadan(await r.clone().text().catch(() => ""), kunci);
+      if (kod) ke.mesej = kod;
+    }
+    return r;
+  };
+}
+
 export class T3nKlien implements T3Klien {
-  private readonly k: Konfig;
+  protected readonly k: Konfig;
   private readonly sesi = new Map<string, Promise<T3nClient>>();
 
   constructor(k: Konfig) {
     this.k = k;
   }
 
-  private buka(kunci: string): Promise<T3nClient> {
+  protected buka(kunci: string): Promise<T3nClient> {
     let s = this.sesi.get(kunci);
     if (!s) {
       s = (async () => {
@@ -78,18 +121,31 @@ export class T3nKlien implements T3Klien {
     return s;
   }
 
+  // Org-owned agents hold an API key, not a signing key: they never open a
+  // session and call through the stateless invoke(), acting for the tenant.
+  // invoke() drops non-2xx bodies, which also drops the contract's named
+  // error; tangkapRalat() recovers only that code, with the key redacted.
   private async kontrak(agen: string, fungsi: string, input: object): Promise<CfRespons> {
+    const ralat: { mesej?: string } = {};
     try {
       const sdk = await import("@terminal3/t3n-sdk");
-      const klien = await this.buka(bacaKunciAgen(this.k, agen).kunci);
-      const penyewa = new sdk.TenantClient({ t3n: klien, tenantDid: this.k.penyewa.did });
-      return await penyewa.executeBusinessContract<CfRespons>(klien, {
-        tenant: this.k.penyewa.did,
-        contract: this.k.kontrak.nama,
-        functionName: fungsi,
-        input: { ...input },
+      sdk.setEnvironment(this.k.rangkaian);
+      const penyewa = didPenyewa(this.k);
+      const apiKey = bacaKunciAgen(this.k, agen).kunci;
+      return await sdk.invoke<CfRespons>({
+        baseUrl: sdk.getNodeUrl(),
+        apiKey,
+        fetch: tangkapRalat(apiKey, ralat),
+        request: {
+          contract_id: namaKanonik(penyewa, this.k.kontrak.nama),
+          contract_version: this.k.kontrak.versi,
+          function_name: fungsi,
+          pii_did: penyewa,
+          input: { ...input },
+        },
       });
     } catch (e) {
+      if (ralat.mesej) throw new KontrakRalat(ralat.mesej);
       terjemahRalat(e);
     }
   }
@@ -119,32 +175,24 @@ export class T3nKlien implements T3Klien {
     try {
       const sdk = await import("@terminal3/t3n-sdk");
       const klien = await this.buka(bacaKunciPenyewa(this.k));
-      const penyewa = new sdk.TenantClient({ t3n: klien, tenantDid: this.k.penyewa.did });
+      const penyewa = new sdk.TenantClient({ t3n: klien, baseUrl: sdk.getNodeUrl(), tenantDid: didPenyewa(this.k) });
       await penyewa.maps.entrySet("secrets", nama, nilai);
     } catch (e) {
       terjemahRalat(e);
     }
   }
 
-  async baki(agen: string[]): Promise<Baki[]> {
-    const keluar: Baki[] = [];
-    for (const a of agen) {
-      try {
-        const kunci = bacaKunciAgen(this.k, a);
-        const klien = await this.buka(kunci.kunci);
-        const b = await klien.getBalance();
-        keluar.push({ agen: a, did: kunci.did, tersedia: b.available });
-      } catch (e) {
-        terjemahRalat(e);
-      }
-    }
-    return keluar;
+  // Terminal 3 has no call that reads another DID's balance, so agent
+  // balances cannot be listed; `tabir dana --agen <name>` tops one up.
+  async baki(): Promise<Baki[]> {
+    throw new TabirRalat("ralat.baki_ejen_tiada");
   }
 
   async isiDana(agen: string, jumlah: number): Promise<void> {
     try {
       const klien = await this.buka(bacaKunciPenyewa(this.k));
-      await klien.fundAgent(bacaKunciAgen(this.k, agen).did, jumlah, { note: "tabir dana" });
+      const sdk = await import("@terminal3/t3n-sdk");
+      await klien.fundAgent(bacaKunciAgen(this.k, agen).did, sdk.toBaseUnits(jumlah), { note: "tabir dana" });
     } catch (e) {
       terjemahRalat(e);
     }

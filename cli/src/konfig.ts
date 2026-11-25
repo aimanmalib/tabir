@@ -11,6 +11,11 @@ export interface Konfig {
   bahasa: string;
   penyewa: { did: string; kunci_fail: string };
   kontrak: { nama: string; versi: string };
+  /** Terminal 3 setup for `tabir init --t3`: record file, org name, agent name prefix, WASM path (empty = repo build), maps, hosts, grants. */
+  t3: {
+    rekod_fail: string; org_nama: string; agen_awalan: string; wasm: string;
+    peta: string[]; hos: string[]; geran: Record<string, string[]>; fungsi_purge: string;
+  };
   akaun: string[];
   agen: { lalai: string; folder: string; nama: string[] };
   state: string;
@@ -100,6 +105,8 @@ export function muat(env: NodeJS.ProcessEnv = process.env): Konfig {
   const k = gabung(lalai, pemilik) as Konfig;
   k.penyewa.kunci_fail = kembang(k.penyewa.kunci_fail, f, env);
   k.agen.folder = kembang(k.agen.folder, f, env);
+  k.t3.rekod_fail = kembang(k.t3.rekod_fail, f, env);
+  if (k.t3.wasm) k.t3.wasm = kembang(k.t3.wasm, f, env);
   k.state = kembang(k.state, f, env);
   k.rahsia.cincangan_fail = kembang(k.rahsia.cincangan_fail, f, env);
   k.periksa.laluan = k.periksa.laluan.map((p) => kembang(p, f, env));

@@ -2,7 +2,7 @@
   "rangkaian": "testnet",
   "bahasa": "ms",
   "penyewa": {
-    "did": "did:t3n:REPLACE-WITH-YOUR-ORG-DID",
+    "did": "",
     "kunci_fail": "{konfig}/penyewa.key"
   },
   "kontrak": {
