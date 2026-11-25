@@ -1,0 +1,14 @@
+# Design decisions
+
+Each design decision is recorded as a short file in [`decisions/`](decisions/); this table lists them in order.
+
+| No. | Decision | Status | Date |
+|---|---|---|---|
+| [0001](decisions/0001-sdk-and-contract-toolchain.md) | SDK and contract toolchain | accepted | 2026-11-16 |
+| [0002](decisions/0002-cli-runs-typescript-sources.md) | The CLI runs its TypeScript sources directly | accepted | 2026-11-16 |
+| [0003](decisions/0003-posture-watcher.md) | Posture watcher: baseline, diff and alert rules | accepted | 2026-11-16 |
+| [0004](decisions/0004-siasat-triage-agent.md) | `siasat` triage agent: one locked-down session per change | accepted | 2026-11-16 |
+| [0005](decisions/0005-public-dashboard.md) | Public dashboard: static pages with a leak guard | accepted | 2026-11-16 |
+| [0006](decisions/0006-org-agents-call-through-invoke.md) | Organisation agents call the contract through invoke() | accepted | 2026-11-25 |
+
+A new decision adds a file in `decisions/` and a row here.
