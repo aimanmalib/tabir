@@ -9,6 +9,7 @@ import type { Konteks } from "./konteks.ts";
 import { perintahGuna, perintahLog } from "./log.ts";
 import { OlokKlien } from "./olok.ts";
 import { perintahMeterai, perintahPeriksa } from "./rahsia.ts";
+import { perintahSediaT3, type PenyediaT3 } from "./sedia.ts";
 import { bacaRahsiaTersembunyi } from "./tersembunyi.ts";
 
 export interface Io {
@@ -16,6 +17,7 @@ export interface Io {
   tulisRalat: (teks: string) => void;
   bacaRahsia?: (gesaan: string) => Promise<string>;
   klien?: (k: Konfig) => T3Klien;
+  penyedia?: (k: Konfig) => PenyediaT3;
   sekarang?: () => number;
 }
 
@@ -27,6 +29,7 @@ const PILIHAN = {
   hari: { type: "string" },
   purge: { type: "boolean", default: false },
   cuba: { type: "boolean", default: false },
+  t3: { type: "boolean", default: false },
   bantuan: { type: "boolean", short: "h", default: false },
   help: { type: "boolean", default: false },
 } as const;
@@ -42,6 +45,12 @@ async function klienLalai(k: Konfig, env: NodeJS.ProcessEnv, sekarang: () => num
   if (env.TABIR_OLOK === "1") return new OlokKlien(undefined, sekarang);
   const { T3nKlien } = await import("./t3n.ts");
   return new T3nKlien(k);
+}
+
+async function penyediaLalai(k: Konfig, env: NodeJS.ProcessEnv): Promise<PenyediaT3> {
+  if (env.TABIR_OLOK === "1") throw new TabirRalat("ralat.olok_tiada_sedia", {}, 2);
+  const { T3nPenyedia } = await import("./t3n-sedia.ts");
+  return new T3nPenyedia(k);
 }
 
 function mesejRalat(t: Terjemah, e: unknown): { mesej: string; kod: number } {
@@ -92,7 +101,10 @@ export async function jalan(argv: string[], env: NodeJS.ProcessEnv, io: Io): Pro
         return 0;
       case "periksa-rahsia": return perintahPeriksa(kx);
       case "dana": await perintahDana(kx, v.cuba); return 0;
-      case "init": perintahInit(kx); return 0;
+      case "init":
+        perintahInit(kx);
+        if (v.t3) await perintahSediaT3(kx, io.penyedia ? io.penyedia(k) : await penyediaLalai(k, env));
+        return 0;
       default: throw new TabirRalat("ralat.perintah_tidak_dikenali", { perintah }, 2);
     }
   } catch (e) {

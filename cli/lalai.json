@@ -9,6 +9,35 @@
     "nama": "tabir-cf",
     "versi": "0.1.0"
   },
+  "t3": {
+    "rekod_fail": "{konfig}/t3.json",
+    "org_nama": "Tabir",
+    "agen_awalan": "tabir-",
+    "wasm": "",
+    "peta": [
+      "secrets",
+      "dasar"
+    ],
+    "hos": [
+      "api.cloudflare.com"
+    ],
+    "geran": {
+      "pengawal": [
+        "cf-baca"
+      ],
+      "siasat": [
+        "cf-baca"
+      ],
+      "interaktif": [
+        "cf-baca"
+      ],
+      "deploy": [
+        "cf-baca",
+        "cf-purge-url"
+      ]
+    },
+    "fungsi_purge": "cf-purge-url"
+  },
   "akaun": [],
   "agen": {
     "lalai": "interaktif",

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { KontrakRalat, TabirRalat } from "../src/klien.ts";
-import { terjemahRalat } from "../src/t3n.ts";
+import { kodDariBadan, terjemahRalat } from "../src/t3n.ts";
 
 const akar = fileURLToPath(new URL("../../", import.meta.url));
 const baca = (p: string) => readFileSync(join(akar, p), "utf8");
@@ -30,6 +30,15 @@ describe("Terminal 3 SDK seam", () => {
     expect(JSON.parse(baca("cli/lalai.json")).rangkaian).toBe("testnet");
   });
 
+  it("calls the contract as an org agent through invoke(), acting for the tenant", () => {
+    const t = baca("cli/src/t3n.ts");
+    expect(t).toMatch(/sdk\.invoke<CfRespons>\(/);
+    expect(t).toMatch(/apiKey = bacaKunciAgen\(this\.k, agen\)\.kunci/);
+    expect(t).toMatch(/fetch: tangkapRalat\(apiKey, ralat\)/);
+    expect(t).toMatch(/pii_did: penyewa/);
+    expect(t).toMatch(/contract_id: namaKanonik\(penyewa, this\.k\.kontrak\.nama\)/);
+  });
+
   it("never names the unverified-server escape hatch in source", () => {
     const larangan = ["unsafe", "trust", "server"].join("_");
     const fail = ["cli", "pengawal", "papan"].flatMap((d) => {
@@ -48,5 +57,20 @@ describe("Terminal 3 SDK seam", () => {
     expect([q.kod, q.butiran]).toEqual(["query_not_allowed", "cursor"]);
     expect((tangkap(new Error("Access denied for function")) as TabirRalat).kunci).toBe("ralat.dinafikan_t3");
     expect((tangkap(new Error("socket hang up")) as TabirRalat).kunci).toBe("ralat.t3");
+  });
+
+  it("recovers the contract's named error from a refused invoke body, key cut out", () => {
+    const kunci = "t3n_key_abc.def";
+    const badan = (o: object) => JSON.stringify(o);
+    expect(kodDariBadan(badan({ code: "bad_request", detail: "contract error: account_not_sealed: utama" }), kunci))
+      .toBe("account_not_sealed: utama");
+    expect(kodDariBadan(badan({ error: "account_not_sealed" }), kunci)).toBe("account_not_sealed");
+    // Shape testnet returned for a read before any token was sealed (25 Nov 2026).
+    expect(kodDariBadan(badan({ error: "contract error: account_not_sealed", code: "bad_request", request_id: "r" }), kunci))
+      .toBe("account_not_sealed");
+    expect(kodDariBadan(badan({ detail: `path_not_allowed: ${kunci}` }), kunci)).toBe("path_not_allowed: [key]");
+    expect(kodDariBadan(badan({ detail: "something broke" }), kunci)).toBeUndefined();
+    expect(kodDariBadan("<html>502</html>", kunci)).toBeUndefined();
+    expect(kodDariBadan(badan({ detail: `upstream_error: ${"x".repeat(900)}` }), kunci)?.length).toBeLessThan(320);
   });
 });

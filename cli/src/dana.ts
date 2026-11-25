@@ -3,10 +3,18 @@ import { chmodSync, copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { laluanKonfig } from "./konfig.ts";
-import { cetak, pendekDid, type Konteks } from "./konteks.ts";
+import { cetak, pendekDid, pilihAgen, type Konteks } from "./konteks.ts";
 
 export async function perintahDana(kx: Konteks, cuba: boolean): Promise<void> {
   const { ambang, isi } = kx.k.dana;
+  if (kx.agenBendera) {
+    // One named agent: top it up without reading its balance (Terminal 3 has no call for that).
+    const agen = pilihAgen(kx);
+    if (!cuba) await kx.klien.isiDana(agen, isi);
+    const baris = [{ agen, ejen: "", baki: "", tindakan: kx.t(cuba ? "dana.akan_isi" : "dana.diisi", { jumlah: isi }) }];
+    cetak(kx, ["agen", "tindakan"], baris, { ambang, isi, cuba, agen: baris });
+    return;
+  }
   const baki = await kx.klien.baki(kx.k.agen.nama);
   const baris = [];
   for (const b of baki) {
