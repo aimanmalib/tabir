@@ -3,11 +3,23 @@
 **Tabir lets AI agents read Cloudflare without ever holding a Cloudflare token.** The token is sealed inside a Terminal 3
 TEE contract. Each agent has its own DID and can only call the functions its grant allows.
 
-> **Status: under construction.** This README is an outline. Commands, screenshots and the public dashboard arrive as each
-> part is built. Nothing here is ready to install yet.
+> **Status: under construction.** This README is an outline. The offline demo below runs today; setup steps for your own
+> tenant, screenshots and the public dashboard arrive as each part is finished.
 
 Built for the **Terminal 3 Build+Scale Agent Micro Grant** (DoraHacks, November to December 2026). The first commit of this
 repository is `eea2000`. Everything after it was written for this event.
+
+## Try it offline
+
+```sh
+git clone https://github.com/aimanmalib/tabir && cd tabir
+bash demo/run.sh               # TABIR_BAHASA=ms for Malay
+```
+
+Needs Node 22.18 or newer, nothing else: no `npm install`, no keys, no network. Terminal 3 and Cloudflare are mocked
+with redacted fixtures (fake zones under `example.test`). In well under a minute the demo lists zones as an agent, has the
+guard agent's purge attempt denied, records a baseline, catches a DNS-only name that turned proxied, shows the activity
+log and usage per agent, scans for tokens and builds the dashboard into `demo/keluaran/`.
 
 ## Why
 
@@ -55,6 +67,7 @@ function × day) is published on the dashboard and in the submission.
 | `kemahiran/tabir/` | an agent skill file that teaches an agent to use `tabir` |
 | `contoh/` | example config with no real values |
 | `ujian/` | tests and redacted fixtures |
+| `demo/` | `run.sh`, the offline walk-through |
 | `docs/decisions/` | decision records: why each design choice was made |
 
 Config and state stay outside the repository, in `~/.config/tabir` and `~/.local/state/tabir`.
