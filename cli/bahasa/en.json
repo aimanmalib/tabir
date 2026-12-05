@@ -117,6 +117,7 @@
   "sedia.geran_ok": "{baris} grant row(s) written, purge included",
   "sedia.geran_tanpa_purge": "{baris} grant row(s) written; purge stays off until a purge token is sealed",
   "ralat.tiada_did_penyewa": "No tenant DID yet. Run tabir init --t3 once (it reads the DID from the session into {fail}), or set penyewa.did.",
+  "ralat.tiada_did_org": "No organisation DID yet. Run tabir init --t3 once (it records the organisation in {fail}).",
   "ralat.did_penyewa_beza": "penyewa.did in the config ({konfig}) is not the DID this key signs in as ({sesi}). Fix the config or the key.",
   "ralat.tiada_wasm": "Contract build not found: {fail}. Build it with: cargo build --target wasm32-wasip2 --release -p tabir-cf",
   "ralat.versi_tanpa_id": "Contract version {versi} is already registered, but this host has no record of its id. Raise kontrak.versi and run tabir init --t3 again.",

@@ -117,6 +117,7 @@
   "sedia.geran_ok": "{baris} baris geran ditulis, termasuk purge",
   "sedia.geran_tanpa_purge": "{baris} baris geran ditulis; purge kekal mati sehingga token purge dimeterai",
   "ralat.tiada_did_penyewa": "Belum ada DID penyewa. Jalankan tabir init --t3 sekali (ia membaca DID dari sesi ke {fail}), atau isi penyewa.did.",
+  "ralat.tiada_did_org": "Belum ada DID organisasi. Jalankan tabir init --t3 sekali (ia merekod organisasi dalam {fail}).",
   "ralat.did_penyewa_beza": "penyewa.did dalam config ({konfig}) bukan DID yang kunci ini log masuk ({sesi}). Betulkan config atau kunci.",
   "ralat.tiada_wasm": "Binaan kontrak tiada: {fail}. Bina dengan: cargo build --target wasm32-wasip2 --release -p tabir-cf",
   "ralat.versi_tanpa_id": "Versi kontrak {versi} sudah didaftar, tetapi hos ini tiada rekod id-nya. Naikkan kontrak.versi dan jalankan tabir init --t3 semula.",

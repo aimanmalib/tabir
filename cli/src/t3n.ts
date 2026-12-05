@@ -6,11 +6,43 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { T3nClient } from "@terminal3/t3n-sdk";
 import type { Konfig } from "./konfig.ts";
-import { didPenyewa, namaKanonik } from "./rekod.ts";
+import { bacaRekod, didPenyewa, namaKanonik } from "./rekod.ts";
 import {
   KontrakRalat, TabirRalat,
-  type Aktiviti, type BacaInput, type Baki, type CfRespons, type PurgeInput, type T3Klien,
+  type Aktiviti, type BacaInput, type Baki, type CfRespons, type HalamanAktiviti, type PilihanLog,
+  type PurgeInput, type T3Klien,
 } from "./klien.ts";
+
+/** Most rows Terminal 3 returns in one activity-log page. */
+const HALAMAN_MAKS = 1000;
+
+/**
+ * Walk the activity log page by page, newest first, until the window ends
+ * (`next_seq` null) or `had` rows are in. A short or empty page with a live
+ * cursor is normal (the node caps how much it decrypts per call), so only the
+ * cursor ends the walk. A cursor that does not move down also ends it, so a
+ * misbehaving node cannot hold the caller in a loop.
+ */
+export async function semuaHalaman(
+  ambil: (sebelum: number | undefined, had: number) => Promise<HalamanAktiviti>,
+  had: number,
+): Promise<Aktiviti[]> {
+  const keluar: Aktiviti[] = [];
+  let sebelum: number | undefined;
+  while (keluar.length < had) {
+    const h = await ambil(sebelum, Math.min(HALAMAN_MAKS, had - keluar.length));
+    keluar.push(...h.entri.slice(0, had - keluar.length));
+    if (h.next_seq === null || (sebelum !== undefined && h.next_seq >= sebelum)) break;
+    sebelum = h.next_seq;
+  }
+  return keluar;
+}
+
+function didOrg(k: Konfig): string {
+  const did = bacaRekod(k.t3.rekod_fail).org_did;
+  if (!did) throw new TabirRalat("ralat.tiada_did_org", { fail: k.t3.rekod_fail });
+  return did;
+}
 
 interface KunciAgen {
   did: string;
@@ -158,14 +190,36 @@ export class T3nKlien implements T3Klien {
     return this.kontrak(agen, "cf-purge-url", input);
   }
 
-  async log(dariMs: number, had: number): Promise<Aktiviti[]> {
+  async log(dariMs: number, had: number, pilihan: PilihanLog = {}): Promise<Aktiviti[]> {
     try {
       const klien = await this.buka(bacaKunciPenyewa(this.k));
-      const r = await klien.getActivityLog({ from_ms: dariMs, limit: had });
-      return r.entries.map((e) => ({
-        seq_no: e.seq_no, timestamp_ms: e.timestamp_ms, actor: e.actor, contract: e.contract,
-        function: e.function, outcome: String(e.outcome), ...(e.custom ? { custom: e.custom } : {}),
-      }));
+      return await semuaHalaman(async (sebelum, limit) => {
+        const r = await klien.getActivityLog({
+          from_ms: dariMs, limit,
+          ...(pilihan.hinggaMs === undefined ? {} : { to_ms: pilihan.hinggaMs }),
+          ...(sebelum === undefined ? {} : { before_seq: sebelum }),
+          ...(pilihan.ejenSahaja ? { caller_type: "agent" as const } : {}),
+        });
+        return {
+          next_seq: r.next_seq ?? null,
+          entri: r.entries.map((e) => ({
+            seq_no: e.seq_no, timestamp_ms: e.timestamp_ms, actor: e.actor, contract: e.contract,
+            function: e.function, outcome: String(e.outcome), caller_type: String(e.caller_type),
+            ...(e.custom ? { custom: e.custom } : {}),
+          })),
+        };
+      }, had);
+    } catch (e) {
+      terjemahRalat(e);
+    }
+  }
+
+  async kiraAktiviti(dariMs: number, hinggaMs: number): Promise<number> {
+    try {
+      const sdk = await import("@terminal3/t3n-sdk");
+      const klien = await this.buka(bacaKunciPenyewa(this.k));
+      const guna = sdk.createUsageReportClientFromSession(klien, sdk.getNodeUrl());
+      return await guna.getOrgActivityCountForWindow(didOrg(this.k), dariMs, hinggaMs);
     } catch (e) {
       terjemahRalat(e);
     }

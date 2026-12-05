@@ -31,7 +31,23 @@ export interface Aktiviti {
   contract: string;
   function: string;
   outcome: string;
+  /** `agent` or `human`; the dashboard counts agent calls only. */
+  caller_type?: string;
   custom?: Record<string, string>;
+}
+
+/** One page of the activity log: newest first, `next_seq` = cursor for the next (older) page, null at the end. */
+export interface HalamanAktiviti {
+  entri: Aktiviti[];
+  next_seq: number | null;
+}
+
+/** Options for reading the activity log. */
+export interface PilihanLog {
+  /** Window end, Unix ms, inclusive. */
+  hinggaMs?: number;
+  /** Keep only calls made by agents (the rows Terminal 3 counts for the org). */
+  ejenSahaja?: boolean;
 }
 
 export interface Baki {
@@ -45,8 +61,10 @@ export interface T3Klien {
   cfBaca(agen: string, input: BacaInput): Promise<CfRespons>;
   /** Call `cf-purge-url` as the given agent. */
   cfPurge(agen: string, input: PurgeInput): Promise<CfRespons>;
-  /** Org activity log since `dariMs` (tenant key). */
-  log(dariMs: number, had: number): Promise<Aktiviti[]>;
+  /** Org activity log since `dariMs`, newest first, all pages up to `had` rows (tenant key). */
+  log(dariMs: number, had: number, pilihan?: PilihanLog): Promise<Aktiviti[]>;
+  /** Terminal 3's own count of calls the org's agents made in `[dariMs, hinggaMs)`, whole UTC days (tenant key). */
+  kiraAktiviti(dariMs: number, hinggaMs: number): Promise<number>;
   /** Write one value into the tenant `secrets` map (tenant key). */
   meteraiRahsia(nama: string, nilai: string): Promise<void>;
   /** Spendable balance of each named agent (tenant key). */

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   KontrakRalat, TabirRalat,
-  type Aktiviti, type BacaInput, type Baki, type CfRespons, type PurgeInput, type T3Klien,
+  type Aktiviti, type BacaInput, type Baki, type CfRespons, type PilihanLog, type PurgeInput, type T3Klien,
 } from "./klien.ts";
 
 export function folderFikstur(env: NodeJS.ProcessEnv = process.env): string {
@@ -63,13 +63,21 @@ export class OlokKlien implements T3Klien {
     };
   }
 
-  async log(dariMs: number, had: number): Promise<Aktiviti[]> {
+  private aktiviti(dariMs: number, hinggaMs: number, ejenSahaja: boolean): Aktiviti[] {
     const kini = this.sekarang();
     const senarai = this.baca<AktivitiFikstur[]>("aktiviti.json") ?? [];
     return senarai
       .map(({ umur_minit, ...e }) => ({ ...e, timestamp_ms: kini - umur_minit * 60_000 }))
-      .filter((e) => e.timestamp_ms >= dariMs)
-      .slice(0, had);
+      .filter((e) => e.timestamp_ms >= dariMs && e.timestamp_ms <= hinggaMs)
+      .filter((e) => !ejenSahaja || e.caller_type !== "human");
+  }
+
+  async log(dariMs: number, had: number, pilihan: PilihanLog = {}): Promise<Aktiviti[]> {
+    return this.aktiviti(dariMs, pilihan.hinggaMs ?? Infinity, pilihan.ejenSahaja === true).slice(0, had);
+  }
+
+  async kiraAktiviti(dariMs: number, hinggaMs: number): Promise<number> {
+    return this.aktiviti(dariMs, hinggaMs - 1, true).length;
   }
 
   async meteraiRahsia(nama: string, nilai: string): Promise<void> {
