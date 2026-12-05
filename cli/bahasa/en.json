@@ -122,5 +122,21 @@
   "ralat.versi_tanpa_id": "Contract version {versi} is already registered, but this host has no record of its id. Raise kontrak.versi and run tabir init --t3 again.",
   "ralat.olok_tiada_sedia": "tabir init --t3 talks to Terminal 3, so it does not run with TABIR_OLOK=1.",
   "ralat.baki_ejen_tiada": "Terminal 3 has no call that reads an agent's balance. Top one up with: tabir dana --agen <name>",
-  "sedia.baki_nilai": "{jumlah} credits"
+  "sedia.baki_nilai": "{jumlah} credits",
+  "demo.mula": "Tabir offline demo. Terminal 3 and Cloudflare are mocked with redacted fixtures: fake zones under example.test, documentation IP ranges, no keys, no network. Config and state live in a temporary folder that is removed at the end.",
+  "demo.langkah": "== Step {n}: {tajuk}",
+  "demo.tajuk_zon": "list zones as the interactive agent (the agent holds no Cloudflare token)",
+  "demo.tajuk_dns": "read the DNS records of one zone",
+  "demo.tajuk_dinafikan": "the guard agent tries a cache purge; it has no grant for that function, so it is denied",
+  "demo.tajuk_asas": "first guard run records a baseline",
+  "demo.tajuk_hanyut": "posture drift: a DNS-only name turns proxied and a new record appears",
+  "demo.hanyut_dibuat": "Changed the mock Cloudflare data: {kelabu} is now proxied, {baharu} was added.",
+  "demo.amaran_dihantar": "Alerts the guard sent (a stand-in for the owner's alert command):",
+  "demo.tiada_amaran": "(no alerts)",
+  "demo.tajuk_log": "activity log and usage per agent, as Terminal 3 records them",
+  "demo.tajuk_periksa": "scan config and state for anything shaped like a Cloudflare token",
+  "demo.tajuk_papan": "build the public dashboard from example data",
+  "demo.siap": "Done. Open the dashboard: {fail}",
+  "demo.gagal": "Demo stopped: \"{arahan}\" exited with code {kod}.",
+  "demo.perlu_node": "The demo needs Node 22.18 or newer on PATH, or TABIR_NODE pointing to one."
 }

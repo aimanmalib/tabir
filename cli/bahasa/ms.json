@@ -122,5 +122,21 @@
   "ralat.versi_tanpa_id": "Versi kontrak {versi} sudah didaftar, tetapi hos ini tiada rekod id-nya. Naikkan kontrak.versi dan jalankan tabir init --t3 semula.",
   "ralat.olok_tiada_sedia": "tabir init --t3 bercakap dengan Terminal 3, jadi ia tidak berjalan dengan TABIR_OLOK=1.",
   "ralat.baki_ejen_tiada": "Terminal 3 tiada panggilan yang membaca baki ejen. Isi satu ejen dengan: tabir dana --agen <nama>",
-  "sedia.baki_nilai": "{jumlah} kredit"
+  "sedia.baki_nilai": "{jumlah} kredit",
+  "demo.mula": "Demo luar talian Tabir. Terminal 3 dan Cloudflare ialah olok-olok dengan fikstur yang disunting: zon palsu di bawah example.test, julat IP dokumentasi, tiada kunci, tiada rangkaian. Config dan state berada dalam folder sementara yang dibuang di hujung.",
+  "demo.langkah": "== Langkah {n}: {tajuk}",
+  "demo.tajuk_zon": "senarai zon sebagai ejen interaktif (ejen tidak memegang token Cloudflare)",
+  "demo.tajuk_dns": "baca rekod DNS satu zon",
+  "demo.tajuk_dinafikan": "ejen pengawal cuba purge cache; ia tiada geran untuk fungsi itu, jadi ia dinafikan",
+  "demo.tajuk_asas": "larian pertama pengawal merekod garis asas",
+  "demo.tajuk_hanyut": "postur berubah: nama DNS sahaja menjadi proxied dan rekod baharu muncul",
+  "demo.hanyut_dibuat": "Data Cloudflare olok-olok diubah: {kelabu} kini proxied, {baharu} ditambah.",
+  "demo.amaran_dihantar": "Amaran yang dihantar pengawal (pengganti arahan amaran pemilik):",
+  "demo.tiada_amaran": "(tiada amaran)",
+  "demo.tajuk_log": "log aktiviti dan penggunaan setiap ejen, seperti yang direkod Terminal 3",
+  "demo.tajuk_periksa": "imbas config dan state untuk apa-apa yang berbentuk token Cloudflare",
+  "demo.tajuk_papan": "bina papan awam dari data contoh",
+  "demo.siap": "Siap. Buka papan: {fail}",
+  "demo.gagal": "Demo berhenti: \"{arahan}\" keluar dengan kod {kod}.",
+  "demo.perlu_node": "Demo ini perlukan Node 22.18 atau lebih baharu dalam PATH, atau TABIR_NODE yang menunjuk kepadanya."
 }
