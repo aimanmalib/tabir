@@ -1,0 +1,34 @@
+name: Bug report
+description: Something in the contract, the CLI, the guard, the dashboard or the demo doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [Contract (tabir-cf), CLI (tabir), Posture guard, Triage agent, Dashboard, Offline demo]
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit or release
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Command output (remove zone names, IP addresses, DIDs you want private and any token first)"
+      render: text
