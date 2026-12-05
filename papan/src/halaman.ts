@@ -55,6 +55,12 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
       <tbody>${d.hari.map((h, i) => `<tr><th scope="row">${esc(labelHari(h))}</th>${d.guna!.map((g) => `<td>${nombor(g.sehari[i] ?? 0)}</td>`).join("")}<td>${nombor(d.dinafikanSehari?.[i] ?? 0)}</td><td>${nombor(jumlahSehari[i] ?? 0)}</td></tr>`).join("")}</tbody>
     </table></div></details>`;
 
+  // Terminal 3's own count beside the log the chart is drawn from (whole UTC days).
+  const sm = d.semakan;
+  const semakan = !sm ? "" : `<p class="semakan semakan-${sm.sepadan ? "sama" : "beza"}"><svg class="ikon-semak" viewBox="0 0 16 16" aria-hidden="true">${
+    sm.sepadan ? '<path d="M3.5 8.5l3 3 6-7"/>' : '<path d="M8 3.5v5.5M8 12v.5"/>'}</svg><span>${t(sm.sepadan ? "semakan.sepadan" : "semakan.beza", {
+    t3: nombor(sm.t3), log: nombor(sm.log), dari: labelHari(sm.dari), hingga: labelHari(sm.hingga) })}</span></p>`;
+
   const larian = d.larianTerakhir;
   const fakta = [
     ["fakta.dinafikan", atauTiada(d.dinafikan), t("fakta.dinafikan_nota"), "nafi"],
@@ -113,6 +119,7 @@ ${d.contoh ? `<p class="contoh" role="note">${t("contoh")}</p>` : ""}
   <h2>${t("carta.tajuk")}</h2>
   <p class="sub">${t("carta.sub", { n: nHari })}</p>
   ${carta}
+  ${semakan}
 </section>
 <section class="bahagian"><dl class="grid-fakta">${fakta}</dl></section>
 <section class="bahagian"><h2>${t("perubahan.tajuk")}</h2>${perubahan}</section>

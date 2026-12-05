@@ -4,6 +4,8 @@
 Builds the sample pages once per run status, then in Chromium and WebKit (iPhone 13) at several widths checks:
   - no big value (.fakta .angka) breaks inside a word, and none is wider than its box;
   - the chart's axis labels end before the first bar starts;
+  - the Terminal 3 count line fits its box and its mark sits beside the text, not on it
+    (the "gagal" variant also carries a count that differs from the log);
   - the page has no horizontal scroll.
 Usage: scripts/semak-papan-pelayar.py [screenshot folder]. Exit 0 = all good. Not part of the CI gate.
 """
@@ -41,6 +43,13 @@ UKUR = """() => {
     const bar = Math.min(...[...svg.querySelectorAll('rect')].map(b => b.getBoundingClientRect().left));
     if (kanan > bar) salah.push('axis label overlaps a bar');
   }
+  const sm = document.querySelector('.semakan');
+  if (!sm) salah.push('count line missing');
+  else {
+    if (sm.scrollWidth > sm.clientWidth + 1) salah.push('count line wider than box');
+    const ikon = sm.querySelector('svg').getBoundingClientRect(), teks = sm.querySelector('span').getBoundingClientRect();
+    if (ikon.right > teks.left) salah.push('count mark overlaps text');
+  }
   const h = document.documentElement;
   if (h.scrollWidth > h.clientWidth) salah.push('horizontal scroll');
   return salah;
@@ -54,6 +63,8 @@ def bina(tmp: Path) -> list[tuple[str, Path]]:
         s = json.loads(json.dumps(asal))
         akhir = max(s["larian"], key=lambda l: l["tamat"])
         akhir["status"] = st
+        if st == "gagal":
+            s["semakan"]["t3"] += 12
         f = tmp / f"{st}.json"
         f.write_text(json.dumps(s))
         keluar = tmp / st
@@ -83,7 +94,7 @@ def main() -> int:
                         if salah:
                             gagal += 1
                             print(f"FAIL {tanda}: {'; '.join(salah)}")
-                        if gambar and nama in ("ok-en", "ok-ms"):
+                        if gambar and (nama in ("ok-en", "ok-ms") or (nama == "gagal-en" and lebar == 390)):
                             gambar.mkdir(parents=True, exist_ok=True)
                             pg.screenshot(path=str(gambar / f"papan-{enjin}-{lebar}-{tema}-{nama}.png"), full_page=True)
                         pg.close()

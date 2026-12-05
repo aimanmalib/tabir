@@ -120,6 +120,11 @@ h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 .petunjuk .nafi::before { width: .6rem; height: .6rem; border-radius: 50%; background: var(--kesumba); }
 
 .jadual-carta { margin-top: 1.25rem; }
+.semakan { display: flex; align-items: flex-start; gap: .6rem; margin: 1.25rem 0 0; max-width: 64ch; font-size: .95rem; }
+.semakan-sama { --semak: var(--hijau); }
+.semakan-beza { --semak: var(--kunyit); }
+.ikon-semak { flex: none; width: 1.25rem; height: 1.25rem; margin-top: .1rem; padding: .15rem; border: 1.5px solid var(--semak); border-radius: 50%;
+  fill: none; stroke: var(--semak); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .jadual-carta summary { cursor: pointer; color: var(--nila); min-height: 2.75rem; display: flex; align-items: center; }
 .gulung { overflow-x: auto; max-width: 100%; }
 table { border-collapse: collapse; font-size: .9rem; min-width: 100%; background: var(--lapik); }
