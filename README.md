@@ -1,10 +1,24 @@
-# Tabir
+<p align="center"><img src="brand/logo-512.png" width="112" height="112" alt="Tabir"></p>
+
+<h1 align="center">Tabir</h1>
+
+<p align="center"><b>Cloudflare for AI agents, with the token sealed in a Terminal 3 contract.</b><br>
+<img src="https://img.shields.io/badge/licence-MIT-181818" alt="MIT licence"> <img src="https://img.shields.io/badge/runs%20on-Terminal%203%20TEE-ff2f00" alt="Runs on Terminal 3 TEE"> <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-181818" alt="Node 22.18 or newer"><br>
+<a href="#try-it-offline">Try it offline</a> · <a href="#run-it-on-your-own-tenant">Run it</a> · <a href="#tests">Tests</a> · <a href="#limitations">Limitations</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a></p>
+
+<p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Tabir dashboard on desktop, offline demo data"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Tabir dashboard on iPhone, offline demo data"></p>
+
+<p align="center"><i>The dashboard as the offline demo builds it, from redacted sample data. It shows counts only, never zone names.</i></p>
+
+<details><summary>Dark theme</summary>
+
+<p align="center"><img src="docs/images/screenshot-desktop-dark.png" width="640" alt="Tabir dashboard on desktop, dark theme"> <img src="docs/images/screenshot-mobile-dark.png" width="180" alt="Tabir dashboard on iPhone, dark theme"></p>
+
+</details>
 
 **Tabir lets AI agents read Cloudflare without ever holding a Cloudflare token.** The token is sealed inside a Terminal 3
 TEE contract. Each agent has its own DID and can only call the functions its grant allows.
-
-> **Status: under construction.** This README is an outline. The offline demo below runs today; setup steps for your own
-> tenant, screenshots and the public dashboard arrive as each part is finished.
 
 Built for the **Terminal 3 Build+Scale Agent Micro Grant** (DoraHacks, November to December 2026). The first commit of this
 repository is `eea2000`. Everything after it was written for this event.
@@ -29,16 +43,96 @@ injection could then read or change DNS for every business those accounts serve.
 and nobody checks the written posture rules (which names stay DNS-only, which are proxied, minimum TLS 1.2) between manual
 reviews.
 
-Tabir closes that gap without giving the agents a secret:
+Tabir closes that gap without giving the agents a secret.
+
+## How it works
+
+```text
+ agents (own DID each)          Terminal 3 TEE                       Cloudflare
+ pengawal   ─┐               ┌──────────────────────────┐
+ siasat     ─┼── invoke() ──▶│ tabir-cf contract         │── GET ──▶  api.cloudflare.com
+ interaktif ─┤   + grant     │  path allowlist in code   │            (read-only token)
+ deploy     ─┘               │  sealed token, never out  │── purge ─▶ (separate token, off
+                             └──────────────────────────┘            until the owner seals it)
+```
 
 - A Rust contract, `tabir-cf`, runs in the Terminal 3 TEE. It exposes two functions: `cf-baca` (read-only GET, path
   allowlist written in code) and `cf-purge-url` (purge up to 30 URLs, only in allowlisted zones).
-- The owner seals read-only Cloudflare tokens into the contract's secret map. The agents, the host and the developer who
-  built this never see them.
-- Four agent DIDs (`pengawal`, `siasat`, `interaktif`, `deploy`) each get the smallest grant they need.
-- An hourly posture guard compares every visible zone against a baseline and the written policy. A triage agent explains
-  each change it finds.
+- The owner seals read-only Cloudflare tokens into the contract's secret map with `tabir rahsia meterai`. The agents, the
+  host and the developer who built this never see them. Only a hash of each token stays on disk, so `tabir periksa-rahsia`
+  can prove no copy of the token is lying around.
+- Four agent DIDs (`pengawal`, `siasat`, `interaktif`, `deploy`) each get the smallest grant they need. The guard cannot
+  purge. Only `deploy` may ever purge, and only once a purge token exists.
+- An hourly posture guard compares every visible zone against a baseline and the written policy. When something changes,
+  the `siasat` agent (a non-interactive Claude session limited to read-only `tabir` commands) explains the change and says
+  whether it was expected.
 - A bilingual (English and Bahasa Melayu) dashboard on GitHub Pages shows aggregate usage. It never shows zone names.
+
+## Where we use Terminal 3
+
+| What | File |
+| --- | --- |
+| The contract: path allowlist, input checks, sealed secret lookup, outbound call | [`kontrak/src/fungsi.rs`](kontrak/src/fungsi.rs), [`kontrak/src/sahkan.rs`](kontrak/src/sahkan.rs), [`kontrak/src/hos.rs`](kontrak/src/hos.rs) |
+| Agent calls through `invoke()`, activity log paging, the official daily call count | [`cli/src/t3n.ts`](cli/src/t3n.ts) |
+| Tenant setup: register the contract, create the four agents, write grants with `updateMemberDelegation` | [`cli/src/t3n-sedia.ts`](cli/src/t3n-sedia.ts), [`cli/src/sedia.ts`](cli/src/sedia.ts) |
+| Sealing a token into the contract's secret map | [`cli/src/rahsia.ts`](cli/src/rahsia.ts) |
+| Dashboard numbers read back from Terminal 3, checked against its own count | [`papan/src/sumber.ts`](papan/src/sumber.ts) |
+| Why each of these choices was made | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
+
+## Run it on your own tenant
+
+You need a Terminal 3 tenant key, Rust with the `wasm32-wasip2` target, Node 22.18 or newer, and read-only Cloudflare
+tokens (Zone Read, DNS Read, Zone Settings Read).
+
+```sh
+npm ci
+cargo build --release --target wasm32-wasip2 -p tabir-cf   # the contract component
+node cli/bin/tabir.mjs init                                 # config and state folders, example config
+# edit ~/.config/tabir/tabir.json, add a dasar.json policy (see contoh/)
+# save your tenant key to ~/.config/tabir/penyewa.key (mode 0600)
+node cli/bin/tabir.mjs init --t3                            # register, create agents, write grants
+node cli/bin/tabir.mjs rahsia meterai <account>             # type the token at the hidden prompt
+node cli/bin/tabir.mjs cf zon --agen interaktif
+node cli/bin/tabir.mjs log --jam 24                         # every call, as Terminal 3 logged it
+```
+
+`init --t3` is safe to run again: it reuses what already exists and rewrites the grants. To give your own agent the same
+access, point it at [`kemahiran/tabir/SKILL.md`](kemahiran/tabir/SKILL.md).
+
+## Tests
+
+```sh
+bash scripts/gerbang-ujian.sh
+```
+
+This is the same gate CI runs on every pull request. It checks Rust formatting and clippy (native and `wasm32-wasip2`),
+runs the contract tests, builds the WASM component and checks its header, runs lint, type checks and the Vitest suites of
+`cli/`, `pengawal/` and `papan/`, and scans for secrets. It makes no network call and needs no key.
+
+What the tests hold the code to:
+
+- The contract refuses any path outside its allowlist, any malformed zone id, and any purge URL outside an allowlisted zone.
+- The CLI refuses `cf purge` unless an agent is named on purpose, and English and Malay message files keep the same keys.
+- The guard records a baseline on the first run, flags a DNS-only name that turned proxied, and never retries in a loop.
+- The dashboard generator refuses to build if a zone name reaches the page, and it shows whether its call counts match
+  Terminal 3's own count.
+- Errors that come back from the contract never carry the token, and a token Cloudflare echoes back is redacted.
+- The offline demo runs every step with no network and leaves only the dashboard behind.
+
+Live tests against Terminal 3 testnet sit in `ujian/integrasi/` and skip unless `TABIR_INTEGRASI=1` is set, because each
+run spends real credits.
+
+## Limitations
+
+- **Testnet only.** The contract and agents run on Terminal 3 testnet. Nothing here has been run on mainnet.
+- **Cloudflare only, read only.** No DNS, settings or firewall writes. The one write, a scoped cache purge, is built and
+  tested but stays off until the owner seals a separate Cache Purge token.
+- **Agent balances are not readable.** Terminal 3 has no call that reads another DID's balance, so balances are tracked
+  by what was funded. `tabir dana --agen <name>` tops one agent up, and a call that runs out of credit fails and is reported.
+- **Signed usage reports are not used.** Their body format is not documented, so the dashboard counts calls from the
+  activity log and checks them against the official daily count.
+- **The triage agent is advisory.** `siasat` explains a change and suggests an action. It cannot act, and a person decides.
+- **Single tenant.** One Terminal 3 tenant and one config folder. There is no hosted service and no multi-user setup.
 
 ## What Tabir will not do
 
@@ -49,9 +143,6 @@ These rules are part of the design, and every usage number we report follows the
 - No agent DID without a real operating role.
 - No call without an operating purpose.
 - No DNS, settings or firewall writes. The only write is a scoped cache purge.
-
-The purge function is built and tested, but it stays off until the owner seals a separate Cache Purge token for an account.
-Until then, `tabir cf purge` reaches Terminal 3, which answers that no purge token is sealed, and the command says so.
 
 How often the guard runs is set in a config file, with the reason written next to it. The full usage breakdown (agent ×
 function × day) is published on the dashboard and in the submission.
@@ -70,7 +161,8 @@ function × day) is published on the dashboard and in the submission.
 | `demo/` | `run.sh`, the offline walk-through |
 | `docs/decisions/` | decision records: why each design choice was made |
 
-Config and state stay outside the repository, in `~/.config/tabir` and `~/.local/state/tabir`.
+Config and state stay outside the repository, in `~/.config/tabir` and `~/.local/state/tabir`. Folder and command names are
+Malay, the language the author works in. `--help` in English is the quickest map.
 
 ## Use of AI
 

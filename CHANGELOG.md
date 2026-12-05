@@ -18,6 +18,8 @@ All notable changes to this project are documented here. The format follows
   suspicious, with a daily limit.
 - A static bilingual dashboard that shows aggregate usage and never shows zone names.
 - An agent skill file, `kemahiran/tabir/SKILL.md`.
+- A full README in English and Malay (`README.ms.md`): logo, dashboard screenshots in light and dark themes, how it works,
+  where Terminal 3 is used, setup for your own tenant, tests and limitations.
 - `demo/run.sh`: an offline walk-through against redacted fixtures, with no install and no keys.
 - CI on pull requests, Dependabot (the Terminal 3 SDK stays pinned), issue and pull request templates, a security
   policy and a code of conduct.
