@@ -102,7 +102,8 @@
   "papan": {
     "hari": 14,
     "keluaran": "",
-    "pautan_repo": "https://github.com/aimanmalib/tabir"
+    "pautan_repo": "https://github.com/aimanmalib/tabir",
+    "had_log": 20000
   },
   "notify": {
     "arahan": "",

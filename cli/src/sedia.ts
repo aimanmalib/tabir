@@ -44,7 +44,8 @@ function tulisKunciAgen(fail: string, isi: object): void {
   renameSync(sementara, fail);
 }
 
-function didAgen(fail: string): string | undefined {
+/** The DID in an agent key file (only the `did` field is returned), or undefined when the file is missing or incomplete. */
+export function didAgen(fail: string): string | undefined {
   if (!existsSync(fail)) return undefined;
   const v = JSON.parse(readFileSync(fail, "utf8")) as { did?: unknown; kunci?: unknown };
   return typeof v.did === "string" && typeof v.kunci === "string" && v.kunci ? v.did : undefined;

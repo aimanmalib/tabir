@@ -8,7 +8,7 @@ import { jenisBocor, PapanBocor, semakData } from "../src/kawal.ts";
 import { kumpul, senaraiHari, type Sumber } from "../src/model.ts";
 
 const CONTOH = new URL("../../contoh/papan-sumber.json", import.meta.url);
-const KONFIG = { papan: { hari: 14, keluaran: "", pautan_repo: "https://github.com/example/tabir" } };
+const KONFIG = { papan: { hari: 14, keluaran: "", pautan_repo: "https://github.com/example/tabir", had_log: 100 } };
 const sumber = (): Sumber => JSON.parse(readFileSync(CONTOH, "utf8")) as Sumber;
 
 // A small frozen source, so the counts below do not depend on the bundled sample.
@@ -209,31 +209,31 @@ describe("layout guards", () => {
 });
 
 describe("generator messages", () => {
-  const tangkap = (argv: string[], env: NodeJS.ProcessEnv) => {
+  const tangkap = async (argv: string[], env: NodeJS.ProcessEnv) => {
     const ralat: string[] = [];
     const spy = vi.spyOn(process.stderr, "write").mockImplementation((c) => (ralat.push(String(c)), true));
     try {
-      return { rc: jalanProses(argv, env), ralat: ralat.join("") };
+      return { rc: await jalanProses(argv, env), ralat: ralat.join("") };
     } finally {
       spy.mockRestore();
     }
   };
 
-  it("come from the language file in the chosen language", () => {
+  it("come from the language file in the chosen language", async () => {
     const ms = muatKamusPapan("ms");
-    const r = tangkap([], { TABIR_BAHASA: "ms" });
+    const r = await tangkap([], { TABIR_BAHASA: "ms" });
     expect(r.rc).toBe(2);
     expect(r.ralat).toBe(`${ms["jana.guna"]!.replace("{skrip}", "jana.js")}\n`);
   });
 
-  it("explain a refused build in words and write nothing", () => {
+  it("explain a refused build in words and write nothing", async () => {
     const tmp = mkdtempSync(join(tmpdir(), "tabir-papan-"));
     try {
       const s = kecil();
       s.ejen[0]!.peranan = "10.2.3.4";
       writeFileSync(join(tmp, "s.json"), JSON.stringify(s));
       const env = { HOME: tmp, TABIR_KONFIG: join(tmp, "tiada.json"), TABIR_BAHASA: "en" };
-      const r = tangkap(["--sumber", join(tmp, "s.json"), "--keluar", join(tmp, "out")], env);
+      const r = await tangkap(["--sumber", join(tmp, "s.json"), "--keluar", join(tmp, "out")], env);
       const en = muatKamusPapan("en");
       expect(r.rc).toBe(1);
       expect(r.ralat).toContain(en["jana.jenis_ip"]);

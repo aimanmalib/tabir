@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { TabirRalat } from "./klien.ts";
+import type { Konfig } from "./konfig.ts";
 import { cetak, pilihAgen, type Konteks } from "./konteks.ts";
 
 const LABEL = /^[a-z0-9_]{1,32}$/;
@@ -82,11 +83,11 @@ function* jalan(laluan: string, abai: Set<string>): Generator<string> {
 }
 
 /** Scan files for token-shaped strings and compare each one's SHA-256 with the sealed hashes. */
-export function periksa(kx: Konteks, laluan = kx.k.periksa.laluan): HasilPeriksa {
-  const c = bacaCincangan(kx.k.rahsia.cincangan_fail);
+export function periksa(k: Pick<Konfig, "rahsia" | "periksa">, laluan = k.periksa.laluan): HasilPeriksa {
+  const c = bacaCincangan(k.rahsia.cincangan_fail);
   const dikenali = new Map(Object.entries(c).map(([nama, v]) => [v.sha256, nama]));
-  const corak = kx.k.periksa.corak.map((p) => new RegExp(p, "g"));
-  const abai = new Set(kx.k.periksa.abai);
+  const corak = k.periksa.corak.map((p) => new RegExp(p, "g"));
+  const abai = new Set(k.periksa.abai);
   const hasil: HasilPeriksa = { fail_diimbas: 0, calon: 0, cincangan: dikenali.size, padanan: [] };
   const dilihat = new Set<string>();
   for (const akar of laluan) {
@@ -95,7 +96,7 @@ export function periksa(kx: Konteks, laluan = kx.k.periksa.laluan): HasilPeriksa
       dilihat.add(fail);
       let buf: Buffer;
       try {
-        if (lstatSync(fail).size > kx.k.periksa.had_bait) continue;
+        if (lstatSync(fail).size > k.periksa.had_bait) continue;
         buf = readFileSync(fail);
       } catch {
         continue;
@@ -117,7 +118,7 @@ export function periksa(kx: Konteks, laluan = kx.k.periksa.laluan): HasilPeriksa
 }
 
 export function perintahPeriksa(kx: Konteks): number {
-  const h = periksa(kx);
+  const h = periksa(kx.k);
   if (kx.json) {
     kx.tulis(JSON.stringify(h, null, 2));
   } else {

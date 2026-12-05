@@ -41,7 +41,8 @@ function nombor(v: string | undefined, lalai: number, nama: string): number {
   return n;
 }
 
-async function klienLalai(k: Konfig, env: NodeJS.ProcessEnv, sekarang: () => number): Promise<T3Klien> {
+/** The Terminal 3 client for this run: the fixture-backed mock when TABIR_OLOK=1, else the SDK client. */
+export async function klienLalai(k: Konfig, env: NodeJS.ProcessEnv, sekarang: () => number): Promise<T3Klien> {
   if (env.TABIR_OLOK === "1") return new OlokKlien(undefined, sekarang);
   const { T3nKlien } = await import("./t3n.ts");
   return new T3nKlien(k);

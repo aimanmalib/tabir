@@ -1,0 +1,81 @@
+// Build the dashboard's sources (Sumber) from Terminal 3 and the watcher's state.
+// Calls per agent per day come from the activity log; Terminal 3's own count
+// for the same complete days is read next to it, so the page can show that
+// the two agree (or that they do not) instead of asking to be trusted.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { T3Klien } from "../../cli/src/klien.ts";
+import type { Konfig } from "../../cli/src/konfig.ts";
+import { ringkasGuna } from "../../cli/src/log.ts";
+import { bacaCincangan, periksa } from "../../cli/src/rahsia.ts";
+import { didAgen } from "../../cli/src/sedia.ts";
+import { senaraiHari, type StatusLarian, type Sumber } from "./model.ts";
+
+const HARI_MS = 86_400_000;
+
+type KonfigSumber = Pick<Konfig, "agen" | "state" | "rahsia" | "periksa" | "jadual" | "papan">;
+
+/** Lines of a JSONL state file, or null when the file does not exist yet. */
+function bacaJsonl(fail: string): Record<string, unknown>[] | null {
+  if (!existsSync(fail)) return null;
+  return readFileSync(fail, "utf8").split("\n").filter((x) => x.trim())
+    .map((x) => JSON.parse(x) as Record<string, unknown>);
+}
+
+/** Agents with a key file, in configured order. Only the DID is taken from each file. */
+export function senaraiEjen(k: Pick<Konfig, "agen">): Sumber["ejen"] {
+  return k.agen.nama.flatMap((peranan) => {
+    const did = didAgen(join(k.agen.folder, `${peranan}.json`));
+    return did ? [{ peranan, did }] : [];
+  });
+}
+
+/** Cloudflare accounts with a sealed read token (purge tokens are not accounts of their own). */
+export function akaunDimeterai(k: Pick<Konfig, "rahsia">): number {
+  const { awalan_baca, awalan_purge } = k.rahsia;
+  return Object.keys(bacaCincangan(k.rahsia.cincangan_fail))
+    .filter((n) => n.startsWith(awalan_baca) && !n.startsWith(awalan_purge)).length;
+}
+
+function larian(k: KonfigSumber): Sumber["larian"] {
+  const baris = bacaJsonl(join(k.state, "larian.jsonl"));
+  return baris && baris.map((l) => ({ tamat: String(l.tamat), status: l.status as StatusLarian, zon: Number(l.zon) || 0 }));
+}
+
+export async function binaSumber(klien: T3Klien, k: KonfigSumber, sekarang: number = Date.now()): Promise<Sumber> {
+  const dijana = new Date(sekarang).toISOString().replace(/\.\d+Z$/, "Z");
+  const hari = senaraiHari(dijana, k.papan.hari);
+  const dari = Date.parse(`${hari[0]}T00:00:00Z`);
+  const hariIni = Date.parse(`${dijana.slice(0, 10)}T00:00:00Z`);
+  const ejen = senaraiEjen(k);
+
+  const entri = await klien.log(dari, k.papan.had_log, { ejenSahaja: true });
+  // Name each row by the agent's DID when the call carried no role label.
+  const peranan = new Map(ejen.map((e) => [e.did, e.peranan]));
+  const guna = ringkasGuna(entri).map((g) => ({ ...g, peranan: peranan.get(g.ejen) ?? g.peranan }));
+
+  // Whole UTC days only: Terminal 3 counts by day, and today is not over.
+  let semakan: Sumber["semakan"] = null;
+  if (hariIni > dari) {
+    semakan = {
+      dari: hari[0] ?? "",
+      hingga: new Date(hariIni - HARI_MS).toISOString().slice(0, 10),
+      t3: await klien.kiraAktiviti(dari, hariIni),
+      log: entri.filter((e) => e.timestamp_ms < hariIni).length,
+      terpotong: entri.length >= k.papan.had_log,
+    };
+  }
+
+  const imbas = periksa(k);
+  return {
+    dijana,
+    ejen,
+    guna,
+    semakan,
+    larian: larian(k),
+    sejarah: bacaJsonl(join(k.state, "sejarah.jsonl")),
+    periksa: { masa: dijana, padanan: imbas.padanan.length },
+    akaun: akaunDimeterai(k),
+    kekerapan: { dns_minit: k.jadual.dns_minit, tetapan_jam: k.jadual.tetapan_jam },
+  };
+}

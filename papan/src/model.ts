@@ -15,6 +15,12 @@ export interface Sumber {
   ejen: { peranan: string; did: string }[];
   /** Calls per (day, agent, function), as `tabir guna` reports them. */
   guna: Guna[] | null;
+  /**
+   * Terminal 3's own count of agent calls over the window's complete UTC days
+   * (`t3`), next to the activity-log rows for the same days (`log`).
+   * `terpotong`: the log read stopped at its row cap. Absent in older files.
+   */
+  semakan?: { dari: string; hingga: string; t3: number; log: number; terpotong: boolean } | null;
   /** Lines of larian.jsonl (one per watcher run). */
   larian: { tamat: string; status: StatusLarian; zon: number }[] | null;
   /** Lines of sejarah.jsonl: changes, and triage outcomes (`baris: "keputusan"`). */
@@ -34,6 +40,8 @@ export interface DataPapan {
   guna: { peranan: string; sehari: number[] }[] | null;
   dinafikanSehari: number[] | null;
   dinafikan: number | null;
+  /** Activity log versus Terminal 3's own count; null when the count was not read. */
+  semakan: { dari: string; hingga: string; t3: number; log: number; sepadan: boolean } | null;
   zon: number | null;
   akaun: number | null;
   larianTerakhir: { masa: string; status: StatusLarian } | null;
@@ -102,6 +110,12 @@ export function kumpul(s: Sumber, nHari: number): DataPapan {
     guna,
     dinafikanSehari,
     dinafikan: dinafikanSehari ? dinafikanSehari.reduce((a, b) => a + b, 0) : null,
+    semakan: s.semakan
+      ? {
+        dari: s.semakan.dari, hingga: s.semakan.hingga, t3: s.semakan.t3, log: s.semakan.log,
+        sepadan: !s.semakan.terpotong && s.semakan.t3 === s.semakan.log,
+      }
+      : null,
     zon: zonAkhir ? zonAkhir.zon : null,
     akaun: s.akaun,
     larianTerakhir: akhir ? { masa: akhir.tamat, status: akhir.status } : null,

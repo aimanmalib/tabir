@@ -3,10 +3,12 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dariKamus, pilihBahasa, type Kamus, type Terjemah } from "../../cli/src/bahasa.ts";
+import type { T3Klien } from "../../cli/src/klien.ts";
 import { muat, type Konfig } from "../../cli/src/konfig.ts";
 import { PapanBocor, semakData, semakHalaman } from "./kawal.ts";
 import { bina } from "./halaman.ts";
 import { kumpul, namaZon, type Sumber } from "./model.ts";
+import { binaSumber } from "./sumber.ts";
 
 const AKAR = fileURLToPath(new URL("..", import.meta.url));
 
@@ -57,24 +59,47 @@ export function tulis(halaman: HalamanSiap[], keluar: string): void {
   }
 }
 
-/** `node papan/jana.js --sumber <file.json> [--keluar <folder>]`. Returns an exit code. */
-export function jalanProses(argv: string[], env: NodeJS.ProcessEnv = process.env): number {
+/**
+ * `node papan/jana.js --sumber <file.json> | --t3 [--simpan-sumber <file.json>] [--keluar <folder>]`.
+ * `--t3` reads Terminal 3 and the watcher's state (TABIR_OLOK=1: the offline mock). Returns an exit code.
+ */
+export async function jalanProses(
+  argv: string[], env: NodeJS.ProcessEnv = process.env, klienUji?: (k: Konfig) => T3Klien,
+): Promise<number> {
   const ambil = (n: string) => {
     const i = argv.indexOf(n);
     return i >= 0 ? argv[i + 1] : undefined;
   };
   const t = penterjemahJana(env);
   const sumber = ambil("--sumber");
-  if (!sumber) {
+  const t3 = argv.includes("--t3");
+  if (!sumber === !t3) {
     process.stderr.write(`${t("jana.guna", { skrip: "jana.js" })}\n`);
     return 2;
   }
-  const k = muat(env);
-  const keluar = resolve(ambil("--keluar") || k.papan.keluaran || join(AKAR, "keluaran"));
   try {
-    const halaman = janaHalaman(JSON.parse(readFileSync(sumber, "utf8")) as Sumber, k);
+    const k = muat(env);
+    const keluar = resolve(ambil("--keluar") || k.papan.keluaran || join(AKAR, "keluaran"));
+    let s: Sumber;
+    if (sumber) {
+      s = JSON.parse(readFileSync(sumber, "utf8")) as Sumber;
+    } else {
+      const { klienLalai } = await import("../../cli/src/main.ts");
+      s = await binaSumber(klienUji ? klienUji(k) : await klienLalai(k, env, Date.now), k);
+    }
+    const halaman = janaHalaman(s, k);
+    const simpan = ambil("--simpan-sumber");
+    // The sources keep zone names (from the watcher's records): written only where the owner asks, never published.
+    if (simpan) {
+      const f = resolve(simpan);
+      mkdirSync(dirname(f), { recursive: true });
+      writeFileSync(f, JSON.stringify(s, null, 1) + "\n", { mode: 0o600 });
+    }
     tulis(halaman, keluar);
     process.stdout.write(`${halaman.map((h) => join(keluar, h.fail)).join("\n")}\n`);
+    if (s.semakan && (s.semakan.terpotong || s.semakan.t3 !== s.semakan.log)) {
+      process.stderr.write(`${t("jana.semakan_beza", { t3: s.semakan.t3, log: s.semakan.log })}\n`);
+    }
     return 0;
   } catch (e) {
     const mesej = e instanceof PapanBocor

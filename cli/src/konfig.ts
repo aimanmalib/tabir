@@ -28,8 +28,8 @@ export interface Konfig {
   jadual: { dns_minit: number; tetapan_jam: number; toleransi_minit: number };
   pengawal: { agen: string; jeda_ms: number; dasar_fail: string; gagal_berturut: number };
   notify: { arahan: string; had_ms: number };
-  /** Public dashboard: window in days, output folder (empty = papan/keluaran), repository link. */
-  papan: { hari: number; keluaran: string; pautan_repo: string };
+  /** Public dashboard: window in days, output folder (empty = papan/keluaran), repository link, most log rows read. */
+  papan: { hari: number; keluaran: string; pautan_repo: string; had_log: number };
   siasat: KonfigSiasat;
 }
 
