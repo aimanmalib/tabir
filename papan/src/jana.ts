@@ -28,12 +28,21 @@ export interface HalamanSiap {
   html: string;
 }
 
+/** The brand mark from brand/logo.svg, inlined (no request): fixed size and namespace dropped, hidden from screen readers. */
+export function tandaJenama(svg: string): string {
+  const buka = svg.match(/<svg\b[^>]*>/);
+  if (!buka || /<script|\bon[a-z]+=|href=/i.test(svg)) throw new Error("brand/logo.svg: not a plain inline SVG");
+  const viewBox = buka[0].match(/viewBox="[^"]+"/)?.[0] ?? "";
+  return svg.replace(buka[0], `<svg class="tanda" ${viewBox} aria-hidden="true" focusable="false">`).trim();
+}
+
 /** Render both pages in memory. Throws PapanBocor before anything is written if a zone, host or IP would leak. */
 export function janaHalaman(s: Sumber, k: Pick<Konfig, "papan">): HalamanSiap[] {
   const zon = namaZon(s);
   const data = kumpul(s, k.papan.hari);
   semakData(data, zon);
   const css = readFileSync(join(AKAR, "src", "gaya.css"), "utf8");
+  const tanda = tandaJenama(readFileSync(join(AKAR, "..", "brand", "logo.svg"), "utf8"));
   const en = muatKamusPapan("en");
   const halaman: HalamanSiap[] = [];
   for (const b of ["en", "ms"] as const) {
@@ -41,7 +50,7 @@ export function janaHalaman(s: Sumber, k: Pick<Konfig, "papan">): HalamanSiap[] 
     semakData(kamus, zon, `bahasa/${b}`);
     const fail = b === "en" ? "index.html" : "ms/index.html";
     const html = bina(data, {
-      bahasa: b, t: dariKamus(kamus, en), css,
+      bahasa: b, t: dariKamus(kamus, en), css, tanda,
       pautanLain: b === "en" ? "ms/" : "../", pautanRepo: k.papan.pautan_repo,
     });
     semakHalaman(html, zon, fail);

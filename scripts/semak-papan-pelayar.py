@@ -6,6 +6,7 @@ Builds the sample pages once per run status, then in Chromium and WebKit (iPhone
   - the chart's axis labels end before the first bar starts;
   - the Terminal 3 count line fits its box and its mark sits beside the text, not on it
     (the "gagal" variant also carries a count that differs from the log);
+  - the header brand mark is drawn, sits beside the name and clear of the language and theme controls;
   - the page has no horizontal scroll.
 Usage: scripts/semak-papan-pelayar.py [screenshot folder]. Exit 0 = all good. Not part of the CI gate.
 """
@@ -49,6 +50,14 @@ UKUR = """() => {
     if (sm.scrollWidth > sm.clientWidth + 1) salah.push('count line wider than box');
     const ikon = sm.querySelector('svg').getBoundingClientRect(), teks = sm.querySelector('span').getBoundingClientRect();
     if (ikon.right > teks.left) salah.push('count mark overlaps text');
+  }
+  const tanda = document.querySelector('.kepala .tanda'), nama = document.querySelector('.jenama span'), alat = document.querySelector('.kepala .alat');
+  if (!tanda || !nama || !alat) salah.push('brand mark or header controls missing');
+  else {
+    const t = tanda.getBoundingClientRect(), n = nama.getBoundingClientRect(), a = alat.getBoundingClientRect();
+    if (t.width < 24 || t.height < 24) salah.push('brand mark too small');
+    if (t.right > n.left) salah.push('brand mark overlaps name');
+    if (n.right > a.left && n.bottom > a.top && n.top < a.bottom) salah.push('brand name overlaps header controls');
   }
   const h = document.documentElement;
   if (h.scrollWidth > h.clientWidth) salah.push('horizontal scroll');

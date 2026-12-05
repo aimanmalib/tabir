@@ -38,7 +38,8 @@ h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 
 .kepala, main, .kaki { max-width: var(--lebar); margin: 0 auto; padding-inline: var(--sela); }
 .kepala { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
-.jenama { margin: 0; font: 600 1.4rem/1 var(--serif); letter-spacing: .02em; }
+.jenama { display: flex; align-items: center; gap: .6rem; margin: 0; font: 600 1.4rem/1 var(--serif); letter-spacing: .02em; }
+.tanda { flex: none; width: 2.25rem; height: 2.25rem; }
 .alat { display: flex; align-items: center; gap: .5rem; }
 .alat a, .alat button {
   display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 2.75rem;

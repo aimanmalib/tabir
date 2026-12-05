@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { margKiri, svgCarta } from "../src/carta.ts";
-import { jalanProses, janaHalaman, muatKamusPapan } from "../src/jana.ts";
+import { jalanProses, janaHalaman, muatKamusPapan, tandaJenama } from "../src/jana.ts";
 import { jenisBocor, PapanBocor, semakData } from "../src/kawal.ts";
 import { kumpul, senaraiHari, type Sumber } from "../src/model.ts";
 
@@ -145,6 +145,21 @@ describe("pages", () => {
       const luar = [...(h?.html ?? "").matchAll(/(?:href|src)="(https?:[^"]+)"/g)].map((m) => m[1]);
       expect(luar).toEqual([KONFIG.papan.pautan_repo]);
     }
+  });
+
+  it("show the brand mark inline in the header, before the name and hidden from screen readers", () => {
+    for (const h of [en, ms]) {
+      const kepala = h?.html.match(/<header class="kepala">[\s\S]*?<\/header>/)?.[0] ?? "";
+      expect(kepala).toMatch(/<p class="jenama"><svg class="tanda" viewBox="[^"]+" aria-hidden="true" focusable="false">[\s\S]*<\/svg><span>tabir<\/span><\/p>/);
+      expect(kepala.match(/<svg\b[^>]*>/)?.[0]).not.toMatch(/xmlns=|width=|height=/);
+    }
+  });
+
+  it("refuse a brand mark that could run script or load anything", () => {
+    expect(() => tandaJenama('<svg viewBox="0 0 1 1"><script>x()</script></svg>')).toThrow(/logo\.svg/);
+    expect(() => tandaJenama('<svg viewBox="0 0 1 1" onload="x()"></svg>')).toThrow(/logo\.svg/);
+    expect(() => tandaJenama('<svg viewBox="0 0 1 1"><image href="a.png"/></svg>')).toThrow(/logo\.svg/);
+    expect(() => tandaJenama("<p>no svg</p>")).toThrow(/logo\.svg/);
   });
 
   it("take every visible sentence from the language file", () => {

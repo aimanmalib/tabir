@@ -43,10 +43,14 @@ properties; the SVG uses `currentColor` and classes, never hex values.
 figures. Agent identifiers (DIDs) use the system monospace face because they are identifiers, not labels. Scale:
 1.25 ratio from 1rem; hero line `clamp(2rem, 6vw, 3.6rem)`.
 
+**Header.** The brand mark from `brand/logo.svg` is inlined before the name (2.25rem square, hidden from screen
+readers because the name follows it), so the header carries a real mark without a request. The mark keeps its own
+colours: it is the one asset whose fills are not palette properties.
+
 **Layout.** One left-aligned column, max 68rem, body text max 64ch.
 
 ```
- tabir                                     [EN | BM] [theme]
+ [T] tabir                                 [EN | BM] [theme]
  ┌──────────────────────────────────────────────────────────┐
  │ Zero Cloudflare tokens on disk.          checked <time>  │
  │ 4 agents · 6 accounts · 31 zones                         │

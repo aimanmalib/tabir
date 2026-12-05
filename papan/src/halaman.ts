@@ -7,6 +7,8 @@ export interface PilihanHalaman {
   bahasa: "en" | "ms";
   t: Terjemah;
   css: string;
+  /** Inline SVG brand mark (brand/logo.svg), shown before the name in the header. */
+  tanda: string;
   /** Relative link to the same page in the other language. */
   pautanLain: string;
   pautanRepo: string;
@@ -99,7 +101,7 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
 <body>
 <a class="langkau" href="#angka">${t("laman.langkau")}</a>
 <header class="kepala">
-  <p class="jenama">tabir</p>
+  <p class="jenama">${o.tanda}<span>tabir</span></p>
   <nav class="alat">
     <a href="${esc(o.pautanLain)}" hreflang="${lain}" lang="${lain}"><span class="panjang">${t("laman.bahasa_lain")}</span><span class="pendek">${t("laman.bahasa_lain_pendek")}</span></a>
     <button type="button" id="tema" aria-label="${t("laman.tema")}" title="${t("laman.tema")}"><span class="ikon-tema" aria-hidden="true"></span></button>
