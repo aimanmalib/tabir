@@ -164,13 +164,6 @@ function × day) is published on the dashboard and in the submission.
 Config and state stay outside the repository, in `~/.config/tabir` and `~/.local/state/tabir`. Folder and command names are
 Malay, the language the author works in. `--help` in English is the quickest map.
 
-## Use of AI
-
-Claude Code (Anthropic) wrote most of the code and documentation in this repository, working from a product brief the
-author wrote and approved. The author decides the scope, owns the Cloudflare accounts and the Terminal 3 tenant, and seals
-every token by hand. No AI session has seen a token. In daily operation the `siasat` agent is a non-interactive Claude
-session that can only run read-only `tabir` commands.
-
 ## Licence
 
 [MIT](LICENSE)

@@ -162,13 +162,6 @@ Kekerapan pengawal berjalan ditetapkan dalam fail config, dengan sebabnya dituli
 
 Config dan state kekal di luar repo, dalam `~/.config/tabir` dan `~/.local/state/tabir`.
 
-## Penggunaan AI
-
-Claude Code (Anthropic) menulis kebanyakan kod dan dokumentasi dalam repo ini, berpandukan ringkasan produk yang ditulis dan
-diluluskan oleh penulis. Penulis menentukan skop, memiliki akaun Cloudflare dan penyewa Terminal 3, dan memeterai setiap token
-dengan tangan sendiri. Tiada sesi AI pernah melihat token. Dalam operasi harian, ejen `siasat` ialah sesi Claude bukan
-interaktif yang hanya boleh menjalankan arahan `tabir` baca sahaja.
-
 ## Lesen
 
 [MIT](LICENSE)
