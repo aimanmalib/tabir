@@ -67,6 +67,8 @@ export interface T3Klien {
   kiraAktiviti(dariMs: number, hinggaMs: number): Promise<number>;
   /** Write one value into the tenant `secrets` map (tenant key). */
   meteraiRahsia(nama: string, nilai: string): Promise<void>;
+  /** The tenant's own spendable balance, whole credits (tenant key). The agents are funded from it. */
+  bakiPenyewa(): Promise<number>;
   /** Spendable balance of each named agent (tenant key). */
   baki(agen: string[]): Promise<Baki[]>;
   /** Move credits from the org to one agent (tenant key). */

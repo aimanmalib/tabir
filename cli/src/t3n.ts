@@ -236,6 +236,18 @@ export class T3nKlien implements T3Klien {
     }
   }
 
+  // The tenant may read its own credit row (token.get-balance, base units).
+  async bakiPenyewa(): Promise<number> {
+    try {
+      const sdk = await import("@terminal3/t3n-sdk");
+      const klien = await this.buka(bacaKunciPenyewa(this.k));
+      const r = await klien.getBalance();
+      return r.available / sdk.BASE_UNITS_PER_TOKEN;
+    } catch (e) {
+      terjemahRalat(e);
+    }
+  }
+
   // Terminal 3 has no call that reads another DID's balance, so agent
   // balances cannot be listed; `tabir dana --agen <name>` tops one up.
   async baki(): Promise<Baki[]> {

@@ -69,6 +69,11 @@ function jalanDalam(sementara: string, env: NodeJS.ProcessEnv): number {
   k.pengawal = { ...k.pengawal, jeda_ms: 0 };
   k.periksa = { ...k.periksa, laluan: ["{konfig}", "{state}"] };
   writeFileSync(join(konfig, "tabir.json"), JSON.stringify(k, null, 2));
+  // The watcher skips accounts with no sealed token. Mark the mock accounts as sealed:
+  // names only, placeholder hashes, since the mock holds no token at all.
+  const meterai = { sha256: "0".repeat(64), masa: new Date(0).toISOString() };
+  const akaun = (k.akaun as unknown as string[]).map((a) => [`cf_${a}`, meterai]);
+  writeFileSync(join(konfig, "cincangan.json"), JSON.stringify(Object.fromEntries(akaun), null, 2));
 
   const anakEnv: NodeJS.ProcessEnv = {
     HOME: sementara,

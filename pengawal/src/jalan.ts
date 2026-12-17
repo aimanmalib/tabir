@@ -9,6 +9,7 @@ import { muat, type Konfig } from "../../cli/src/konfig.ts";
 import type { Konteks } from "../../cli/src/konteks.ts";
 import { OlokKlien } from "../../cli/src/olok.ts";
 import { banding, normalkan, susun } from "./beza.ts";
+import { nilaiBaki, pecahAkaun } from "./dana.ts";
 import { diabai, mestiKelabu, muatDasar, tlsDiBawah, type Dasar } from "./dasar.ts";
 import { pemberitahuKonfig, type Pemberitahu, type Tahap } from "./notify.ts";
 import { BarisanSiasat, type PelancarSiasat } from "./pelancar.ts";
@@ -57,6 +58,52 @@ export async function larian(o: PilihanLarian): Promise<Larian> {
     return l;
   }
 
+  const hantar = async (mesej: string, tahap: Tahap) => {
+    try {
+      await o.beritahu(mesej, tahap);
+    } catch (e) {
+      o.tulisRalat(t("pengawal.notify_gagal", { tahap, ralat: e instanceof Error ? e.message : String(e) }));
+    }
+  };
+  const hari = id.slice(0, 10);
+  const langkau = (sebab: string): Larian => {
+    l.status = "dilangkau";
+    l.sebab = sebab;
+    l.tamat = new Date(o.sekarang()).toISOString();
+    stor.tambahLarian(l);
+    stor.tulisState(st);
+    return l;
+  };
+
+  // Accounts without a sealed read token are skipped before any Terminal 3 call, named once.
+  const { aktif, tanpa } = pecahAkaun(k);
+  const tanpaKunci = tanpa.join(",");
+  if (tanpa.length > 0 && st.akaun_tanpa_meterai !== tanpaKunci) {
+    await hantar(t("pengawal.akaun_tanpa_meterai", { akaun: tanpa.join(", "), n: tanpa.length, jumlah: k.akaun.length }), "info");
+  }
+  if (tanpaKunci) st.akaun_tanpa_meterai = tanpaKunci;
+  else delete st.akaun_tanpa_meterai;
+  if (k.akaun.length > 0 && aktif.length === 0) return langkau("meterai");
+
+  // One balance read per run; a failed read does not stop the run (the calls themselves would fail).
+  let baki: number | null = null;
+  try {
+    baki = await o.klien.bakiPenyewa();
+  } catch (e) {
+    o.tulisRalat(t("pengawal.baki_gagal", { ralat: huraiRalat(t, e) }));
+  }
+  if (baki !== null) l.baki = baki;
+  const tahapBaki = nilaiBaki(baki, k.dana);
+  if (tahapBaki === "henti" || tahapBaki === "amaran") {
+    const dihantar = st.amaran_baki ?? {};
+    if (dihantar[tahapBaki] !== hari) {
+      const had = tahapBaki === "henti" ? k.dana.henti_baki : k.dana.amaran_baki;
+      await hantar(t(`pengawal.baki_${tahapBaki}`, { baki: Math.floor(baki ?? 0), had }), "warn");
+      st.amaran_baki = { ...dihantar, [tahapBaki]: hari };
+    }
+  }
+  if (tahapBaki === "henti") return langkau("baki");
+
   const agen = k.pengawal.agen;
   const kx: Konteks = {
     k, t, klien: o.klien, json: true, env: o.env, agenBendera: agen, tulis: o.tulis,
@@ -66,19 +113,11 @@ export async function larian(o: PilihanLarian): Promise<Larian> {
   const jeda = async () => {
     if (panggilan++ > 0 && k.pengawal.jeda_ms > 0) await o.tidur(k.pengawal.jeda_ms);
   };
-  const hantar = async (mesej: string, tahap: Tahap) => {
-    try {
-      await o.beritahu(mesej, tahap);
-    } catch (e) {
-      o.tulisRalat(t("pengawal.notify_gagal", { tahap, ralat: e instanceof Error ? e.message : String(e) }));
-    }
-  };
-
   let asasBaharu = 0;
   try {
     if (k.akaun.length === 0) throw new TabirRalat("ralat.tiada_akaun");
     const semua = [];
-    for (const akaun of k.akaun) {
+    for (const akaun of aktif) {
       await jeda();
       semua.push(...(await zon(kx, akaun, agen)));
     }
@@ -155,7 +194,6 @@ export async function larian(o: PilihanLarian): Promise<Larian> {
     let mulaGagal = akhir.length;
     while (mulaGagal > 0 && akhir[mulaGagal - 1]?.status === "gagal") mulaGagal--;
     const berturut = akhir.length - mulaGagal;
-    const hari = id.slice(0, 10);
     if (berturut >= n && st.amaran_gagal_hari !== hari) {
       await hantar(t("pengawal.gagal_berturut", { masa: akhir[mulaGagal]?.mula ?? id }), "warn");
       st.amaran_gagal_hari = hari;
@@ -191,6 +229,10 @@ export async function jalanProses(env: NodeJS.ProcessEnv): Promise<number> {
     siasat: (p) => siasat({ k: k.siasat, bahasa: env.TABIR_BAHASA || k.bahasa, state: k.state, env, jalankan: jalankanProses }, p),
   });
   if (tr.disiasat + tr.gagal + tr.lebihan > 0 || tr.baki > 0) tulis(t("siasat.ringkasan", { ...tr }));
+  if (l.status === "dilangkau" && l.sebab) {
+    tulis(t(`pengawal.dilangkau_${l.sebab}`, { henti_baki: k.dana.henti_baki }));
+    return 0;
+  }
   if (l.status === "dilangkau") {
     tulis(t("pengawal.dilangkau", { dns_minit: k.jadual.dns_minit, tetapan_jam: k.jadual.tetapan_jam }));
     return 0;

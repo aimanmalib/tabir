@@ -52,7 +52,10 @@ export interface Larian {
   mula: string;
   tamat: string;
   status: "asas" | "ok" | "gagal" | "dilangkau";
+  /** Failed run: what went wrong. Skipped run: `meterai` (no sealed account) or `baki` (credit below dana.henti_baki); absent = nothing due. */
   sebab?: string;
+  /** Tenant balance in whole credits, read at the start of the run. */
+  baki?: number;
   zon: number;
   rekod: number;
   perubahan: number;
@@ -64,6 +67,10 @@ export interface StatePengawal {
   tetapan_terakhir?: string;
   /** Day (YYYY-MM-DD, UTC) the repeated-failure warning was last sent. */
   amaran_gagal_hari?: string;
+  /** Day (YYYY-MM-DD, UTC) each low-balance warning level was last sent. */
+  amaran_baki?: { henti?: string; amaran?: string };
+  /** Comma list of configured accounts without a sealed token, as last reported. */
+  akaun_tanpa_meterai?: string;
   /** Last seen minimum TLS per zone id, so a low value alerts once, not every check. */
   tls?: Record<string, string>;
   /** Triage sessions started today (UTC) and whether today's over-limit summary went out. */

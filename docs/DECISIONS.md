@@ -11,5 +11,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0005](decisions/0005-public-dashboard.md) | Public dashboard: static pages with a leak guard | accepted | 2026-11-16 |
 | [0006](decisions/0006-org-agents-call-through-invoke.md) | Organisation agents call the contract through invoke() | accepted | 2026-11-25 |
 | [0007](decisions/0007-dashboard-numbers-from-terminal-3.md) | Dashboard numbers come from Terminal 3 and are checked against its own count | accepted | 2026-12-05 |
+| [0008](decisions/0008-watcher-stops-before-credit-runs-out.md) | The watcher stops before the credit runs out | accepted | 2026-12-17 |
 
 A new decision adds a file in `decisions/` and a row here.

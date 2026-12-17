@@ -86,6 +86,12 @@ export class OlokKlien implements T3Klien {
     void nilai;
   }
 
+  async bakiPenyewa(): Promise<number> {
+    const b = this.baca<{ tersedia: number }>("baki-penyewa.json");
+    if (!b) throw new KontrakRalat("balance_unavailable");
+    return b.tersedia;
+  }
+
   async baki(agen: string[]): Promise<Baki[]> {
     const b = this.baca<Record<string, { did: string; tersedia: number }>>("baki.json") ?? {};
     return agen.map((a) => ({ agen: a, did: b[a]?.did ?? "", tersedia: b[a]?.tersedia ?? 0 }));

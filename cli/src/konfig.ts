@@ -22,7 +22,8 @@ export interface Konfig {
   cf: { per_halaman: number; had_halaman: number };
   log: { jam: number; had: number };
   guna: { hari: number };
-  dana: { ambang: number; isi: number; amaran_peratus: number };
+  /** Agent top-up (ambang/isi) and the watcher's tenant-balance guard in whole credits (0 = off). */
+  dana: { ambang: number; isi: number; amaran_peratus: number; amaran_baki: number; henti_baki: number };
   rahsia: { cincangan_fail: string; awalan_baca: string; awalan_purge: string };
   periksa: { laluan: string[]; abai: string[]; had_bait: number; corak: string[] };
   jadual: { dns_minit: number; tetapan_jam: number; toleransi_minit: number };

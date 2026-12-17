@@ -28,6 +28,9 @@ export class Dunia {
   tidur: number[] = [];
   ralat: string[] = [];
   panggilan = 0;
+  /** Accounts each cf-baca call named, in order. */
+  akaunDibaca: string[] = [];
+  bakiDibaca = 0;
 
   constructor(konfig: object = {}, dasar: object | null = null) {
     this.akar = mkdtempSync(join(tmpdir(), "tabir-pengawal-"));
@@ -39,6 +42,20 @@ export class Dunia {
     mkdirSync(this.state, { recursive: true });
     writeFileSync(join(this.konfig, "tabir.json"), JSON.stringify({ akaun: ["utama", "kedua"], ...konfig }));
     if (dasar) writeFileSync(join(this.konfig, "dasar.json"), JSON.stringify(dasar));
+    this.meterai(["utama", "kedua"]);
+  }
+
+  /** Write the seal hash file with these account labels (fake hashes; the watcher reads the names only). */
+  meterai(akaun: string[]): void {
+    const c = Object.fromEntries(akaun.map((a) => [`cf_${a}`, { sha256: "0".repeat(64), masa: new Date(MULA).toISOString() }]));
+    writeFileSync(join(this.konfig, "cincangan.json"), JSON.stringify(c));
+  }
+
+  /** Set the tenant balance the mock returns (whole credits); null = the read fails. */
+  bakiPenyewa(tersedia: number | null): void {
+    const fail = join(this.fikstur, "baki-penyewa.json");
+    if (tersedia === null) rmSync(fail, { force: true });
+    else writeFileSync(fail, JSON.stringify({ tersedia }));
   }
 
   get env(): NodeJS.ProcessEnv {
@@ -64,7 +81,12 @@ export class Dunia {
     const klien = Object.assign(Object.create(olok) as OlokKlien, {
       cfBaca: (agen: string, input: BacaInput) => {
         kira();
+        this.akaunDibaca.push(input.akaun);
         return olok.cfBaca(agen, input);
+      },
+      bakiPenyewa: () => {
+        this.bakiDibaca++;
+        return olok.bakiPenyewa();
       },
     });
     const l = await larian({

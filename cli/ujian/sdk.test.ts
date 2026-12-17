@@ -39,6 +39,12 @@ describe("Terminal 3 SDK seam", () => {
     expect(t).toMatch(/contract_id: namaKanonik\(penyewa, this\.k\.kontrak\.nama\)/);
   });
 
+  it("reads the tenant balance from its own credit row and turns base units into whole credits", () => {
+    const t = baca("cli/src/t3n.ts");
+    expect(t).toMatch(/await klien\.getBalance\(\)/);
+    expect(t).toMatch(/r\.available \/ sdk\.BASE_UNITS_PER_TOKEN/);
+  });
+
   it("never names the unverified-server escape hatch in source", () => {
     const larangan = ["unsafe", "trust", "server"].join("_");
     const fail = ["cli", "pengawal", "papan"].flatMap((d) => {

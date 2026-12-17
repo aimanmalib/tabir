@@ -103,11 +103,4 @@ export class T3nPenyedia extends T3nKlien implements PenyediaT3 {
       if (baris.length) await klien.updateMemberDelegation(baris);
     });
   }
-
-  bakiPenyewa(): Promise<number> {
-    return this.cuba(async (klien) => {
-      const sdk = await this.sdk();
-      return (await klien.getBalance()).available / sdk.BASE_UNITS_PER_TOKEN;
-    });
-  }
 }

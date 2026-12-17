@@ -27,7 +27,9 @@
   "dana": {
     "ambang": 50,
     "isi": 200,
-    "amaran_peratus": 20
+    "amaran_peratus": 20,
+    "amaran_baki": 50000,
+    "henti_baki": 12000
   },
   "periksa": {
     "laluan": [

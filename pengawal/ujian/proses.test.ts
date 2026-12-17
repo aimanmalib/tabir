@@ -1,6 +1,6 @@
 // The cron entry under a bare environment (no nvm PATH), against the mock.
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,6 +17,9 @@ describe("pengawal/jalan.js", () => {
       mkdirSync(konfig);
       copyFileSync(join(AKAR, "contoh", "tabir.json"), join(konfig, "tabir.json"));
       copyFileSync(join(AKAR, "contoh", "dasar.json"), join(konfig, "dasar.json"));
+      // Both example accounts sealed (names only; the hashes are placeholders).
+      const meterai = { sha256: "0".repeat(64), masa: "2026-11-16T00:00:00.000Z" };
+      writeFileSync(join(konfig, "cincangan.json"), JSON.stringify({ cf_utama: meterai, cf_kedua: meterai }));
       const env = {
         HOME: akar, PATH: "/usr/bin:/bin", TABIR_OLOK: "1", TABIR_KONFIG_DIR: konfig, TABIR_STATE_DIR: state,
         TABIR_KONFIG: "", TABIR_BAHASA: "en",
