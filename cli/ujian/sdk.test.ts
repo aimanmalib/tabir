@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { KontrakRalat, TabirRalat } from "../src/klien.ts";
-import { kodDariBadan, terjemahRalat } from "../src/t3n.ts";
+import { kodDariBadan, kreditDariBadan, terjemahRalat } from "../src/t3n.ts";
 
 const akar = fileURLToPath(new URL("../../", import.meta.url));
 const baca = (p: string) => readFileSync(join(akar, p), "utf8");
@@ -63,6 +63,17 @@ describe("Terminal 3 SDK seam", () => {
     expect([q.kod, q.butiran]).toEqual(["query_not_allowed", "cursor"]);
     expect((tangkap(new Error("Access denied for function")) as TabirRalat).kunci).toBe("ralat.dinafikan_t3");
     expect((tangkap(new Error("socket hang up")) as TabirRalat).kunci).toBe("ralat.t3");
+  });
+
+  it("reads the metering refusal (InsufficientCredit) as whole credits, without the account id", () => {
+    const akaun = "ab".repeat(20);
+    const badan = JSON.stringify({
+      error: `InsufficientCredit (account=${akaun}, required=250000, available=1500)`, code: "forbidden",
+    });
+    expect(kreditDariBadan(badan)).toEqual({ perlu: 0.25, ada: 0.0015 });
+    expect(JSON.stringify(kreditDariBadan(badan))).not.toContain(akaun);
+    expect(kreditDariBadan(JSON.stringify({ error: "Access denied for function" }))).toBeUndefined();
+    expect(kreditDariBadan("<html>403</html>")).toBeUndefined();
   });
 
   it("recovers the contract's named error from a refused invoke body, key cut out", () => {

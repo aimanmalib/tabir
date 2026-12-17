@@ -7,8 +7,9 @@
 // `dana.henti_baki` the run is skipped without a single `cf-baca` call; below
 // `dana.amaran_baki` it runs and warns. Each warning goes out at most once a
 // day per level. A threshold of 0 turns that check off.
-import { bacaCincangan } from "../../cli/src/rahsia.ts";
+import { KreditRalat, type T3Klien } from "../../cli/src/klien.ts";
 import type { Konfig } from "../../cli/src/konfig.ts";
+import { bacaCincangan } from "../../cli/src/rahsia.ts";
 
 export interface PecahanAkaun {
   /** Accounts with a sealed read token: config order, then sealed-only labels sorted. */
@@ -47,4 +48,49 @@ export function nilaiBaki(baki: number | null, dana: Pick<Konfig["dana"], "henti
   if (dana.henti_baki > 0 && baki < dana.henti_baki) return "henti";
   if (dana.amaran_baki > 0 && baki < dana.amaran_baki) return "amaran";
   return "cukup";
+}
+
+/** A top-up the watcher made for its own agent during one run (whole credits). */
+export interface IsiSendiri {
+  jumlah: number;
+  /** What the refused call needed, as Terminal 3 reported it. */
+  perlu: number;
+}
+
+/**
+ * Wrap the client so that when the watcher's agent runs out of credit mid-run
+ * (Terminal 3 has no call that reads an agent's balance, so this is the first
+ * sign), it is topped up from the tenant ONCE per run with `dana.isi` and the
+ * refused call is tried again ONCE, after `pengawal.isi_tunggu_ms` (an
+ * immediate retry still saw 0 on testnet). The node's `required` figure is recorded
+ * but not used as the amount: on testnet it reported 10,000 while 200 credits
+ * paid for five reads (ADR-0010). The top-up only happens when the tenant
+ * balance read at the start of the run stays at or above `dana.henti_baki`
+ * after it. Any second refusal ends the run as before.
+ */
+export function klienIsiSendiri(
+  klien: T3Klien,
+  o: {
+    isi: number; baki: number | null; henti_baki: number; dicatat: (i: IsiSendiri) => void;
+    /** Wait after the top-up before the retry: a transfer takes a moment to land (pengawal.isi_tunggu_ms). */
+    tunggu: () => Promise<void>;
+  },
+): T3Klien {
+  let sudah = false;
+  const w = Object.create(klien) as T3Klien;
+  w.cfBaca = async (agen, input) => {
+    try {
+      return await klien.cfBaca(agen, input);
+    } catch (e) {
+      if (sudah || !(e instanceof KreditRalat) || o.isi <= 0 || o.baki === null) throw e;
+      const jumlah = o.isi;
+      if (o.henti_baki > 0 && o.baki - jumlah < o.henti_baki) throw e;
+      sudah = true;
+      await klien.isiDana(agen, jumlah);
+      o.dicatat({ jumlah, perlu: e.perlu });
+      await o.tunggu();
+      return await klien.cfBaca(agen, input);
+    }
+  };
+  return w;
 }

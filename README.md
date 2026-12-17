@@ -128,7 +128,8 @@ run spends real credits.
 - **Cloudflare only, read only.** No DNS, settings or firewall writes. The one write, a scoped cache purge, is built and
   tested but stays off until the owner seals a separate Cache Purge token.
 - **Agent balances are not readable.** Terminal 3 has no call that reads another DID's balance, so balances are tracked
-  by what was funded. `tabir dana --agen <name>` tops one agent up, and a call that runs out of credit fails and is reported.
+  by what was funded. `tabir dana --agen <name>` tops one agent up. When a read is refused for credit, the watcher tops its own
+  agent up once from the tenant and pauses, with no calls, when the tenant cannot cover it (ADR-0010).
 - **Signed usage reports are not used.** Their body format is not documented, so the dashboard counts calls from the
   activity log and checks them against the official daily count.
 - **The triage agent is advisory.** `siasat` explains a change and suggests an action. It cannot act, and a person decides.

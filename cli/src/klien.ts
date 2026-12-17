@@ -102,3 +102,20 @@ export class TabirRalat extends Error {
     this.kodKeluar = kodKeluar;
   }
 }
+
+/**
+ * The calling agent's own credit ran out: Terminal 3's metering refused the call
+ * before the contract ran (HTTP 403 `InsufficientCredit`). `perlu` is what the
+ * call needed and `ada` what the agent had, both in whole credits.
+ */
+export class KreditRalat extends TabirRalat {
+  readonly agen: string;
+  readonly perlu: number;
+  readonly ada: number;
+  constructor(agen: string, perlu: number, ada: number) {
+    super("ralat.kredit_ejen", { agen, perlu, ada });
+    this.agen = agen;
+    this.perlu = perlu;
+    this.ada = ada;
+  }
+}

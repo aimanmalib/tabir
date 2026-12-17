@@ -100,7 +100,9 @@
     "jeda_ms": 1500,
     "dasar_fail": "{konfig}/dasar.json",
     "gagal_berturut": 3,
-    "akaun_dari_meterai": true
+    "akaun_dari_meterai": true,
+    "isi_sendiri": true,
+    "isi_tunggu_ms": 10000
   },
   "papan": {
     "hari": 14,

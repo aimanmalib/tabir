@@ -52,10 +52,12 @@ export interface Larian {
   mula: string;
   tamat: string;
   status: "asas" | "ok" | "gagal" | "dilangkau";
-  /** Failed run: what went wrong. Skipped run: `meterai` (no sealed account) or `baki` (credit below dana.henti_baki); absent = nothing due. */
+  /** Failed run: what went wrong. Skipped run: `meterai` (no sealed account), `baki` (credit below dana.henti_baki) or `kredit_ejen` (agent out of credit, tenant not topped up since); absent = nothing due. */
   sebab?: string;
   /** Tenant balance in whole credits, read at the start of the run. */
   baki?: number;
+  /** The watcher topped its own agent up during this run (pengawal.isi_sendiri). */
+  isi?: { jumlah: number; perlu: number };
   zon: number;
   rekod: number;
   perubahan: number;
@@ -68,7 +70,12 @@ export interface StatePengawal {
   /** Day (YYYY-MM-DD, UTC) the repeated-failure warning was last sent. */
   amaran_gagal_hari?: string;
   /** Day (YYYY-MM-DD, UTC) each low-balance warning level was last sent. */
-  amaran_baki?: { henti?: string; amaran?: string };
+  amaran_baki?: { henti?: string; amaran?: string; kredit_ejen?: string };
+  /**
+   * The watcher's agent ran out of credit and the run could not top it up; `baki` is the tenant
+   * balance then. Runs are skipped with no call until the tenant has more.
+   */
+  kredit_ejen?: { baki: number; masa: string };
   /** Comma list of configured accounts without a sealed token, as last reported. */
   akaun_tanpa_meterai?: string;
   /** Last seen minimum TLS per zone id, so a low value alerts once, not every check. */

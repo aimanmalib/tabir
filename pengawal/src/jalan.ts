@@ -4,12 +4,12 @@
 // A failure marks the run failed; there is no retry loop.
 import { penterjemah, pilihBahasa, type Terjemah } from "../../cli/src/bahasa.ts";
 import { semuaHalaman, zon } from "../../cli/src/cf.ts";
-import { KontrakRalat, TabirRalat, type T3Klien } from "../../cli/src/klien.ts";
+import { KontrakRalat, KreditRalat, TabirRalat, type T3Klien } from "../../cli/src/klien.ts";
 import { muat, type Konfig } from "../../cli/src/konfig.ts";
 import type { Konteks } from "../../cli/src/konteks.ts";
 import { OlokKlien } from "../../cli/src/olok.ts";
 import { banding, normalkan, susun } from "./beza.ts";
-import { nilaiBaki, pecahAkaun } from "./dana.ts";
+import { klienIsiSendiri, nilaiBaki, pecahAkaun } from "./dana.ts";
 import { diabai, mestiKelabu, muatDasar, tlsDiBawah, type Dasar } from "./dasar.ts";
 import { pemberitahuKonfig, type Pemberitahu, type Tahap } from "./notify.ts";
 import { BarisanSiasat, type PelancarSiasat } from "./pelancar.ts";
@@ -103,10 +103,30 @@ export async function larian(o: PilihanLarian): Promise<Larian> {
     }
   }
   if (tahapBaki === "henti") return langkau("baki");
+  // The agent ran dry and could not be topped up: wait, with no call, until the tenant has more credit.
+  if (st.kredit_ejen && (baki === null || baki <= st.kredit_ejen.baki)) {
+    const dihantar = st.amaran_baki ?? {};
+    if (dihantar.kredit_ejen !== hari) {
+      await hantar(t("pengawal.kredit_ejen_tunggu", {
+        agen: k.pengawal.agen, baki: Math.floor(baki ?? st.kredit_ejen.baki), henti_baki: k.dana.henti_baki,
+      }), "warn");
+      st.amaran_baki = { ...dihantar, kredit_ejen: hari };
+    }
+    return langkau("kredit_ejen");
+  }
 
   const agen = k.pengawal.agen;
+  const klien = k.pengawal.isi_sendiri
+    ? klienIsiSendiri(o.klien, {
+      isi: k.dana.isi, baki, henti_baki: k.dana.henti_baki, tunggu: () => o.tidur(k.pengawal.isi_tunggu_ms),
+      dicatat: (i) => {
+        l.isi = i;
+        o.tulis(t("pengawal.isi_sendiri", { agen, jumlah: i.jumlah, perlu: i.perlu }));
+      },
+    })
+    : o.klien;
   const kx: Konteks = {
-    k, t, klien: o.klien, json: true, env: o.env, agenBendera: agen, tulis: o.tulis,
+    k, t, klien, json: true, env: o.env, agenBendera: agen, tulis: o.tulis,
     bacaRahsia: () => Promise.reject(new Error("no secret input in the watcher")), sekarang: o.sekarang,
   };
   let panggilan = 0;
@@ -158,7 +178,7 @@ export async function larian(o: PilihanLarian): Promise<Larian> {
       }
       if (tetapanPerlu) {
         await jeda();
-        const r = await o.klien.cfBaca(agen, { akaun: z.akaun, laluan: `zones/${z.id}/settings`, peranan: agen });
+        const r = await klien.cfBaca(agen, { akaun: z.akaun, laluan: `zones/${z.id}/settings`, peranan: agen });
         if (!r.success) throw new TabirRalat("ralat.cf_gagal", { ralat: JSON.stringify(r.errors) });
         const tetapan = (Array.isArray(r.result) ? r.result : []) as Record<string, unknown>[];
         const nilai = String(tetapan.find((s) => s.id === "min_tls_version")?.value ?? "");
@@ -181,9 +201,12 @@ export async function larian(o: PilihanLarian): Promise<Larian> {
       st.dns_terakhir = id;
       if (semua.length > 0 && asasBaharu === semua.length) l.status = "asas";
     }
+    delete st.kredit_ejen;
   } catch (e) {
     l.status = "gagal";
     l.sebab = huraiRalat(t, e);
+    // Pause only when this run could not top the agent up; a run that did leaves the next one to try.
+    if (e instanceof KreditRalat && baki !== null && !l.isi) st.kredit_ejen = { baki, masa: id };
   }
   l.tamat = new Date(o.sekarang()).toISOString();
   stor.tambahLarian(l);

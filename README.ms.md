@@ -125,7 +125,8 @@ kerana setiap larian membelanjakan kredit sebenar.
 - **Cloudflare sahaja, baca sahaja.** Tiada tulisan DNS, tetapan atau firewall. Satu-satunya tulisan, purge cache berskop,
   sudah dibina dan diuji tetapi kekal mati sehingga pemilik memeterai token Cache Purge yang berasingan.
 - **Baki ejen tidak boleh dibaca.** Terminal 3 tiada panggilan untuk membaca baki DID lain, jadi baki dijejak mengikut apa
-  yang telah diisi. `tabir dana --agen <nama>` mengisi satu ejen, dan panggilan yang kehabisan kredit gagal dan dilaporkan.
+  yang telah diisi. `tabir dana --agen <nama>` mengisi satu ejen. Bila bacaan ditolak kerana kredit, pengawal mengisi ejennya
+  sendiri sekali dari penyewa, dan berhenti seketika tanpa panggilan bila penyewa tidak mampu (ADR-0010).
 - **Laporan penggunaan bertandatangan tidak dipakai.** Format badannya tidak didokumenkan, jadi papan mengira panggilan dari
   log aktiviti dan menyemaknya dengan kiraan harian rasmi.
 - **Ejen siasat hanya menasihati.** `siasat` menerangkan perubahan dan mencadangkan tindakan. Ia tidak boleh bertindak;

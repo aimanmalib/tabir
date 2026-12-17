@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { penterjemah } from "../../cli/src/bahasa.ts";
-import type { BacaInput, CfRespons } from "../../cli/src/klien.ts";
+import { KreditRalat, type BacaInput, type CfRespons } from "../../cli/src/klien.ts";
 import { muat } from "../../cli/src/konfig.ts";
 import { folderFikstur, OlokKlien } from "../../cli/src/olok.ts";
 import { larian } from "../src/jalan.ts";
@@ -31,6 +31,12 @@ export class Dunia {
   /** Accounts each cf-baca call named, in order. */
   akaunDibaca: string[] = [];
   bakiDibaca = 0;
+  /** cf-baca calls the watcher's agent can still pay for; null = unlimited. */
+  kreditEjen: number | null = null;
+  /** Calls a top-up pays for (sets kreditEjen on isiDana). */
+  kreditSelepasIsi = 1000;
+  /** Amounts the watcher topped its agent up with. */
+  diisi: number[] = [];
 
   constructor(konfig: object = {}, dasar: object | null = null) {
     this.akar = mkdtempSync(join(tmpdir(), "tabir-pengawal-"));
@@ -80,9 +86,17 @@ export class Dunia {
     const kira = () => this.panggilan++;
     const klien = Object.assign(Object.create(olok) as OlokKlien, {
       cfBaca: (agen: string, input: BacaInput) => {
+        if (this.kreditEjen !== null) {
+          if (this.kreditEjen <= 0) return Promise.reject(new KreditRalat(agen, 0.25, 0.1));
+          this.kreditEjen--;
+        }
         kira();
         this.akaunDibaca.push(input.akaun);
         return olok.cfBaca(agen, input);
+      },
+      isiDana: async (_agen: string, jumlah: number) => {
+        this.diisi.push(jumlah);
+        this.kreditEjen = this.kreditSelepasIsi;
       },
       bakiPenyewa: () => {
         this.bakiDibaca++;

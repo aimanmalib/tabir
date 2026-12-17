@@ -8,7 +8,7 @@ import type { T3nClient } from "@terminal3/t3n-sdk";
 import type { Konfig } from "./konfig.ts";
 import { bacaRekod, didPenyewa, namaKanonik } from "./rekod.ts";
 import {
-  KontrakRalat, TabirRalat,
+  KontrakRalat, KreditRalat, TabirRalat,
   type Aktiviti, type BacaInput, type Baki, type CfRespons, type HalamanAktiviti, type PilihanLog,
   type PurgeInput, type T3Klien,
 } from "./klien.ts";
@@ -112,12 +112,34 @@ export function kodDariBadan(badan: string, kunci: string): string | undefined {
   return undefined;
 }
 
+/** Base units in one credit (the SDK's BASE_UNITS_PER_TOKEN). */
+const UNIT_SEKREDIT = 1_000_000;
+
+/**
+ * The node's metering refusal, `InsufficientCredit (account=<hex>, required=<n>,
+ * available=<n>)` in base units, found anywhere in a refused body. Returns
+ * whole credits; the account id is not kept.
+ */
+export function kreditDariBadan(badan: string): { perlu: number; ada: number } | undefined {
+  const m = /InsufficientCredit \(account=[0-9a-f]{40}, required=(\d+), available=(\d+)\)/i.exec(badan);
+  if (!m?.[1] || !m[2]) return undefined;
+  return { perlu: Number(m[1]) / UNIT_SEKREDIT, ada: Number(m[2]) / UNIT_SEKREDIT };
+}
+
+interface RalatDitangkap {
+  mesej?: string;
+  kredit?: { perlu: number; ada: number };
+}
+
 type Fetch = typeof fetch;
-function tangkapRalat(kunci: string, ke: { mesej?: string }): Fetch {
+function tangkapRalat(kunci: string, ke: RalatDitangkap): Fetch {
   return async (input, init) => {
     const r = await fetch(input, init);
     if (!r.ok) {
-      const kod = kodDariBadan(await r.clone().text().catch(() => ""), kunci);
+      const badan = await r.clone().text().catch(() => "");
+      const kredit = kreditDariBadan(badan);
+      if (kredit) ke.kredit = kredit;
+      const kod = kodDariBadan(badan, kunci);
       if (kod) ke.mesej = kod;
     }
     return r;
@@ -158,7 +180,7 @@ export class T3nKlien implements T3Klien {
   // invoke() drops non-2xx bodies, which also drops the contract's named
   // error; tangkapRalat() recovers only that code, with the key redacted.
   private async kontrak(agen: string, fungsi: string, input: object): Promise<CfRespons> {
-    const ralat: { mesej?: string } = {};
+    const ralat: RalatDitangkap = {};
     try {
       const sdk = await import("@terminal3/t3n-sdk");
       sdk.setEnvironment(this.k.rangkaian);
@@ -177,6 +199,7 @@ export class T3nKlien implements T3Klien {
         },
       });
     } catch (e) {
+      if (ralat.kredit) throw new KreditRalat(agen, ralat.kredit.perlu, ralat.kredit.ada);
       if (ralat.mesej) throw new KontrakRalat(ralat.mesej);
       terjemahRalat(e);
     }
