@@ -66,5 +66,17 @@
   "jana.jenis_hos": "a hostname",
   "jana.jenis_ip": "an IP address",
   "jana.jenis_zon": "a zone name",
-  "jana.ralat": "Dashboard not built: {mesej}"
+  "jana.ralat": "Dashboard not built: {mesej}",
+  "laman.og_alt": "The tabir mark: a curtain between AI agents and Cloudflare.",
+  "fakta.kos": "Credits per read",
+  "fakta.kos_nota": "Measured on {hari}: credits paid to the agent divided by the reads it made.",
+  "fakta.baki": "Tenant credits left",
+  "fakta.baki_nota": "Read at the end of the watcher run at {masa}. Near the floor, the watcher pauses instead of failing calls.",
+  "identiti.org": "organisation",
+  "identiti.org_nota": "Holds the contract and the agents' grants",
+  "identiti.penyewa": "tenant",
+  "identiti.penyewa_nota": "Owns the sealed tokens and funds the agents",
+  "kaedah.semak": "Every call has a sequence number in the Terminal 3 activity log. The newest one counted here is #{seq}, at {masa}. Anyone in the organisation can find it with {arahan}.",
+  "kaedah.data": "The counts on this page are also published as {fail}, with no zone names in it.",
+  "jana.tiada_t3": "Dashboard not built: there is no Terminal 3 data (no agent keys or no activity log). A live page is never published empty. Nothing was written."
 }

@@ -1,5 +1,5 @@
 // Build the static dashboard: sources -> counts -> checked pages (English at the root, Malay under ms/).
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dariKamus, pilihBahasa, type Kamus, type Terjemah } from "../../cli/src/bahasa.ts";
@@ -7,7 +7,7 @@ import type { T3Klien } from "../../cli/src/klien.ts";
 import { muat, type Konfig } from "../../cli/src/konfig.ts";
 import { PapanBocor, semakData, semakHalaman } from "./kawal.ts";
 import { bina } from "./halaman.ts";
-import { kumpul, namaZon, type Sumber } from "./model.ts";
+import { kumpul, namaZon, type DataPapan, type Sumber } from "./model.ts";
 import { binaSumber } from "./sumber.ts";
 
 const AKAR = fileURLToPath(new URL("..", import.meta.url));
@@ -28,6 +28,34 @@ export interface HalamanSiap {
   html: string;
 }
 
+/** One file of the published folder, relative to it. */
+export interface FailSiap {
+  fail: string;
+  isi: string | Buffer;
+}
+
+type KonfigPapan = { papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "kos_baca">> };
+
+/** The configured public address with one trailing slash, or "" when none is set. Only https is accepted. */
+export function urlAwam(k: KonfigPapan): string {
+  const u = (k.papan.url_awam ?? "").trim();
+  if (!u) return "";
+  if (!/^https:\/\/[^/\s"<>]+(\/[^\s"<>]*)?$/.test(u)) throw new Error("papan.url_awam: an https:// address");
+  return u.endsWith("/") ? u : `${u}/`;
+}
+
+/** A page claims live Terminal 3 numbers unless it is the sample; without agents or an activity log it has none. */
+export class TiadaDataT3 extends Error {
+  constructor() {
+    super("no Terminal 3 data");
+    this.name = "TiadaDataT3";
+  }
+}
+
+export function semakAdaData(s: Sumber): void {
+  if (s.contoh !== true && (s.guna === null || s.ejen.length === 0)) throw new TiadaDataT3();
+}
+
 /** The brand mark from brand/logo.svg, inlined (no request): fixed size and namespace dropped, hidden from screen readers. */
 export function tandaJenama(svg: string): string {
   const buka = svg.match(/<svg\b[^>]*>/);
@@ -37,10 +65,15 @@ export function tandaJenama(svg: string): string {
 }
 
 /** Render both pages in memory. Throws PapanBocor before anything is written if a zone, host or IP would leak. */
-export function janaHalaman(s: Sumber, k: Pick<Konfig, "papan">): HalamanSiap[] {
+export function janaHalaman(s: Sumber, k: KonfigPapan): HalamanSiap[] {
+  return binaSemua(s, k).halaman;
+}
+
+function binaSemua(s: Sumber, k: KonfigPapan): { halaman: HalamanSiap[]; data: DataPapan; zon: string[] } {
   const zon = namaZon(s);
-  const data = kumpul(s, k.papan.hari);
+  const data = kumpul(s, k.papan.hari, k.papan.kos_baca);
   semakData(data, zon);
+  const url = urlAwam(k);
   const css = readFileSync(join(AKAR, "src", "gaya.css"), "utf8");
   const tanda = tandaJenama(readFileSync(join(AKAR, "..", "brand", "logo.svg"), "utf8"));
   const en = muatKamusPapan("en");
@@ -52,19 +85,53 @@ export function janaHalaman(s: Sumber, k: Pick<Konfig, "papan">): HalamanSiap[] 
     const html = bina(data, {
       bahasa: b, t: dariKamus(kamus, en), css, tanda,
       pautanLain: b === "en" ? "ms/" : "../", pautanRepo: k.papan.pautan_repo,
+      akar: b === "en" ? "" : "../", urlAwam: url,
     });
-    semakHalaman(html, zon, fail);
+    // The public address is the owner's own choice and may sit in a watched zone; everything else is checked.
+    semakHalaman(url ? html.replaceAll(url, "") : html, zon, fail);
     halaman.push({ fail, html });
   }
-  return halaman;
+  return { halaman, data, zon };
 }
 
-export function tulis(halaman: HalamanSiap[], keluar: string): void {
-  for (const h of halaman) {
-    const f = join(keluar, h.fail);
-    mkdirSync(dirname(f), { recursive: true });
-    writeFileSync(`${f}.tmp`, h.html);
-    renameSync(`${f}.tmp`, f);
+/**
+ * Every file of the published folder: both pages, the counts as data.json, the icon, the share image and robots.txt.
+ * Throws before anything is returned if a zone, host or IP would leak.
+ */
+export function janaKeluaran(s: Sumber, k: KonfigPapan): FailSiap[] {
+  const { halaman, data, zon } = binaSemua(s, k);
+  const json = JSON.stringify(data, null, 1) + "\n";
+  semakHalaman(json, zon, "data.json");
+  const brand = join(AKAR, "..", "brand");
+  return [
+    { fail: "favicon.svg", isi: readFileSync(join(brand, "logo.svg")) },
+    { fail: "og.png", isi: readFileSync(join(brand, "logo-512.png")) },
+    { fail: "robots.txt", isi: "User-agent: *\nAllow: /\n" },
+    { fail: "data.json", isi: json },
+    ...halaman.map((h) => ({ fail: h.fail, isi: h.html })),
+  ];
+}
+
+/**
+ * Write the folder: every file goes to a scratch folder inside `keluar` first, then each is renamed into place
+ * (pages last), so a reader never sees a half-written file and the folder itself keeps its identity for a bind mount.
+ */
+export function tulis(fail: FailSiap[], keluar: string): void {
+  const sementara = join(keluar, `.baru-${process.pid}`);
+  rmSync(sementara, { recursive: true, force: true });
+  try {
+    for (const f of fail) {
+      const p = join(sementara, f.fail);
+      mkdirSync(dirname(p), { recursive: true });
+      writeFileSync(p, f.isi);
+    }
+    for (const f of fail) {
+      const p = join(keluar, f.fail);
+      mkdirSync(dirname(p), { recursive: true });
+      renameSync(join(sementara, f.fail), p);
+    }
+  } finally {
+    rmSync(sementara, { recursive: true, force: true });
   }
 }
 
@@ -96,7 +163,8 @@ export async function jalanProses(
       const { klienLalai } = await import("../../cli/src/main.ts");
       s = await binaSumber(klienUji ? klienUji(k) : await klienLalai(k, env, Date.now), k);
     }
-    const halaman = janaHalaman(s, k);
+    semakAdaData(s);
+    const fail = janaKeluaran(s, k);
     const simpan = ambil("--simpan-sumber");
     // The sources keep zone names (from the watcher's records): written only where the owner asks, never published.
     if (simpan) {
@@ -104,8 +172,8 @@ export async function jalanProses(
       mkdirSync(dirname(f), { recursive: true });
       writeFileSync(f, JSON.stringify(s, null, 1) + "\n", { mode: 0o600 });
     }
-    tulis(halaman, keluar);
-    process.stdout.write(`${halaman.map((h) => join(keluar, h.fail)).join("\n")}\n`);
+    tulis(fail, keluar);
+    process.stdout.write(`${fail.map((h) => join(keluar, h.fail)).join("\n")}\n`);
     if (s.semakan && (s.semakan.terpotong || s.semakan.t3 !== s.semakan.log)) {
       process.stderr.write(`${t("jana.semakan_beza", { t3: s.semakan.t3, log: s.semakan.log })}\n`);
     }
@@ -113,6 +181,7 @@ export async function jalanProses(
   } catch (e) {
     const mesej = e instanceof PapanBocor
       ? t("jana.ditolak", { jenis: t(`jana.jenis_${e.jenis}`), medan: e.medan })
+      : e instanceof TiadaDataT3 ? t("jana.tiada_t3")
       : t("jana.ralat", { mesej: e instanceof Error ? e.message : String(e) });
     process.stderr.write(`${mesej}\n`);
     return 1;

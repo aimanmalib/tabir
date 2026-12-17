@@ -66,5 +66,17 @@
   "jana.jenis_hos": "nama hos",
   "jana.jenis_ip": "alamat IP",
   "jana.jenis_zon": "nama zon",
-  "jana.ralat": "Papan tidak dibina: {mesej}"
+  "jana.ralat": "Papan tidak dibina: {mesej}",
+  "laman.og_alt": "Tanda tabir: tirai antara ejen AI dan Cloudflare.",
+  "fakta.kos": "Kredit setiap bacaan",
+  "fakta.kos_nota": "Diukur pada {hari}: kredit yang dibayar kepada ejen dibahagi dengan bacaan yang dibuatnya.",
+  "fakta.baki": "Baki kredit penyewa",
+  "fakta.baki_nota": "Dibaca pada akhir larian pengawal {masa}. Dekat paras bawah, pengawal berhenti seketika, bukan menggagalkan panggilan.",
+  "identiti.org": "organisasi",
+  "identiti.org_nota": "Memegang kontrak dan geran ejen",
+  "identiti.penyewa": "penyewa",
+  "identiti.penyewa_nota": "Memiliki token yang dimeterai dan membiayai ejen",
+  "kaedah.semak": "Setiap panggilan ada nombor urutan dalam log aktiviti Terminal 3. Yang terbaharu dikira di sini ialah #{seq}, pada {masa}. Sesiapa dalam organisasi boleh mencarinya dengan {arahan}.",
+  "kaedah.data": "Kiraan di halaman ini juga diterbitkan sebagai {fail}, tanpa nama zon di dalamnya.",
+  "jana.tiada_t3": "Papan tidak dibina: tiada data Terminal 3 (tiada kunci ejen atau tiada log aktiviti). Halaman langsung tidak pernah diterbitkan kosong. Tiada apa-apa ditulis."
 }

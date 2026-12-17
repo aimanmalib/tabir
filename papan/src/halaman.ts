@@ -12,6 +12,10 @@ export interface PilihanHalaman {
   /** Relative link to the same page in the other language. */
   pautanLain: string;
   pautanRepo: string;
+  /** Relative path from this page to the folder root ("" or "../"). */
+  akar?: string;
+  /** Public address with a trailing slash; "" = no share card. */
+  urlAwam?: string;
 }
 
 const LOKAL = { en: "en-GB", ms: "ms-MY" } as const;
@@ -64,11 +68,14 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
     t3: nombor(sm.t3), log: nombor(sm.log), dari: labelHari(sm.dari), hingga: labelHari(sm.hingga) })}</span></p>`;
 
   const larian = d.larianTerakhir;
+  const kr = d.kredit;
   const fakta = [
     ["fakta.dinafikan", atauTiada(d.dinafikan), t("fakta.dinafikan_nota"), "nafi"],
     ["fakta.zon", atauTiada(d.zon), t("fakta.zon_nota"), ""],
     ["fakta.akaun", atauTiada(d.akaun), t("fakta.akaun_nota"), ""],
     ["fakta.larian", larian ? t(`larian.${larian.status}`) : atauTiada(null), larian ? esc(masa(larian.masa)) : "", larian ? `larian-${larian.status}` : "", "teks"],
+    ["fakta.kos", atauTiada(kr.kos), kr.kos === null ? "" : t("fakta.kos_nota", { hari: kr.diukur ? labelHari(kr.diukur) : "?" }), "kredit"],
+    ["fakta.baki", atauTiada(kr.baki), kr.masa ? t("fakta.baki_nota", { masa: masa(kr.masa) }) : "", "kredit"],
   ].map(([k, nilai, nota, kelas, jenis]) =>
     `<div class="fakta ${kelas}"><dt>${t(k!)}</dt><dd class="${jenis ? `angka ${jenis}` : "angka"}">${nilai}</dd><dd class="nota">${nota}</dd></div>`).join("");
 
@@ -82,6 +89,23 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
     <div class="pecahan" aria-hidden="true">${KEPUTUSAN.filter((k) => pr[k] > 0).map((k) => `<span class="kep-${k}" style="flex-grow:${pr[k]}"></span>`).join("")}</div>
     <dl class="senarai-kep">${KEPUTUSAN.map((k) => `<div class="kep-${k}"><dt>${t(`keputusan.${k}`)}</dt><dd>${nombor(pr[k])}</dd></div>`).join("")}</dl>`;
 
+  const identiti = (["org", "penyewa"] as const).flatMap((jenis) => {
+    const did = d.identiti[jenis];
+    return did ? [`<li class="identiti"><span class="nama-ejen">${t(`identiti.${jenis}`)}</span><code>${esc(did)}</code><span class="kiraan">${t(`identiti.${jenis}_nota`)}</span></li>`] : [];
+  }).join("");
+  const KOD = "\u0000";
+  const semakSendiri = !d.terakhir ? "" : `<p>${t("kaedah.semak", {
+    seq: d.terakhir.seq_no, masa: masa(d.terakhir.masa), arahan: KOD }).replace(KOD, "<code>tabir log</code>")}</p>`;
+  const akar = esc(o.akar ?? "");
+  const url = o.urlAwam ?? "";
+  const kad = !url ? "" : `
+<meta property="og:type" content="website">
+<meta property="og:url" content="${esc(url + (o.bahasa === "en" ? "" : "ms/"))}">
+<meta property="og:image" content="${esc(url)}og.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="${t("laman.og_alt")}">`;
+
   const senaraiEjen = d.ejen.map((e) =>
     `<li class="ej-${esc(e.peranan)}"><span class="nama-ejen">${peranan(e.peranan)}</span><code>${esc(e.did)}</code><span class="kiraan">${d.guna ? t("ejen.panggilan", { n: nombor(e.jumlah), hari: nHari }) : t("fakta.tiada")}</span></li>`).join("");
 
@@ -94,6 +118,12 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
 <title>${t("laman.tajuk")}</title>
 <meta name="description" content="${t("laman.perihal")}">
 <meta name="color-scheme" content="light dark">
+<meta property="og:title" content="${t("laman.tajuk")}">
+<meta property="og:description" content="${t("laman.perihal")}">
+<meta property="og:locale" content="${o.bahasa === "en" ? "en_GB" : "ms_MY"}">
+<meta name="twitter:card" content="summary">${kad}
+<link rel="icon" href="${akar}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${akar}og.png">
 <link rel="alternate" hreflang="${lain}" href="${esc(o.pautanLain)}">
 <script>try{var s=localStorage.getItem("tabir-tema");if(s)document.documentElement.dataset.tema=s}catch(e){}</script>
 <style>${o.css}</style>
@@ -125,11 +155,13 @@ ${d.contoh ? `<p class="contoh" role="note">${t("contoh")}</p>` : ""}
 </section>
 <section class="bahagian"><dl class="grid-fakta">${fakta}</dl></section>
 <section class="bahagian"><h2>${t("perubahan.tajuk")}</h2>${perubahan}</section>
-<section class="bahagian"><h2>${t("ejen.tajuk")}</h2><p class="sub">${t("ejen.sub")}</p><ul class="senarai-ejen">${senaraiEjen}</ul></section>
+<section class="bahagian"><h2>${t("ejen.tajuk")}</h2><p class="sub">${t("ejen.sub")}</p><ul class="senarai-ejen">${identiti}${senaraiEjen}</ul></section>
 <section class="bahagian kaedah"><h2>${t("kaedah.tajuk")}</h2>
   <p>${t("kaedah.sebenar")}</p>
   <p>${t("kaedah.kekerapan", { dns: nombor(d.kekerapan.dns_minit), tetapan: nombor(d.kekerapan.tetapan_jam) })}</p>
   <p>${t("kaedah.sumber")}</p>
+  ${semakSendiri}
+  <p>${t("kaedah.data", { fail: KOD }).replace(KOD, `<a href="${akar}data.json">data.json</a>`)}</p>
   <p>${t("kaedah.privasi")}</p>
 </section>
 </main>

@@ -1,7 +1,7 @@
 // Dashboard sources from Terminal 3: the activity log is paged to its end,
 // agent rows are named by DID, and Terminal 3's own count for the complete
 // days is set beside the log so the page can show whether they agree (H5).
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -155,6 +155,37 @@ describe("building the sources", () => {
       expect(await jalanProses(["--t3", "--sumber", "x.json"], env)).toBe(2);
     } finally {
       out.mockRestore();
+      err.mockRestore();
+    }
+  });
+
+  it("takes the org and tenant DIDs, the newest call's sequence number and the last tenant balance", async () => {
+    writeFileSync(k.t3.rekod_fail, JSON.stringify({ org_did: did("c"), penyewa_did: did("d") }));
+    writeFileSync(join(k.state, "larian.jsonl"), [
+      { tamat: "2026-11-16T14:00:00Z", status: "ok", zon: 7, baki: 900.5 },
+      { tamat: "2026-11-16T15:00:00Z", status: "dilangkau", zon: 0, baki: 800.25 },
+      { tamat: "2026-11-16T16:00:00Z", status: "gagal", zon: 0 },
+    ].map((x) => JSON.stringify(x)).join("\n") + "\n");
+    const s = await binaSumber(new Palsu(log, () => 3), k, SEKARANG);
+    expect(s.identiti).toEqual({ org: did("c"), penyewa: did("d") });
+    expect(s.terakhir).toEqual({ seq_no: 4, masa: "2026-11-16T16:19:00Z" });
+    expect(s.kredit).toEqual({ baki: 800.25, masa: "2026-11-16T15:00:00Z" });
+    const d = kumpul(s, k.papan.hari, { kredit: 41, diukur: "2026-11-15" });
+    expect(d.kredit).toEqual({ baki: 800, masa: "2026-11-16T15:00:00Z", kos: 41, diukur: "2026-11-15" });
+    expect(d.identiti.org).toMatch(/^did:t3n:cccccc…cccc$/);
+  });
+
+  it("refuses to publish a live page when no agent has a key, and writes nothing", async () => {
+    rmSync(join(tmp, "konfig", "agen"), { recursive: true, force: true });
+    const env = { HOME: tmp, TABIR_KONFIG_DIR: join(tmp, "konfig"), TABIR_STATE_DIR: join(tmp, "state"), TABIR_KONFIG: join(tmp, "tiada.json"), TABIR_BAHASA: "en" };
+    const ralat: string[] = [];
+    const err = vi.spyOn(process.stderr, "write").mockImplementation((c) => (ralat.push(String(c)), true));
+    try {
+      const rc = await jalanProses(["--t3", "--keluar", join(tmp, "keluar")], env, () => new Palsu(log, () => 3));
+      expect(rc).toBe(1);
+      expect(ralat.join("")).toContain("no Terminal 3 data");
+      expect(existsSync(join(tmp, "keluar"))).toBe(false);
+    } finally {
       err.mockRestore();
     }
   });

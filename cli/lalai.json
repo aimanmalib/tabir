@@ -108,7 +108,9 @@
     "hari": 14,
     "keluaran": "",
     "pautan_repo": "https://github.com/aimanmalib/tabir",
-    "had_log": 20000
+    "had_log": 20000,
+    "url_awam": "",
+    "kos_baca": { "kredit": 41, "diukur": "2026-12-17" }
   },
   "notify": {
     "arahan": "",

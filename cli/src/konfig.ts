@@ -29,8 +29,14 @@ export interface Konfig {
   jadual: { dns_minit: number; tetapan_jam: number; toleransi_minit: number };
   pengawal: { agen: string; jeda_ms: number; dasar_fail: string; gagal_berturut: number; akaun_dari_meterai: boolean; isi_sendiri: boolean; isi_tunggu_ms: number };
   notify: { arahan: string; had_ms: number };
-  /** Public dashboard: window in days, output folder (empty = papan/keluaran), repository link, most log rows read. */
-  papan: { hari: number; keluaran: string; pautan_repo: string; had_log: number };
+  /**
+   * Public dashboard: window in days, output folder (empty = papan/keluaran), repository link, most log rows read,
+   * the address it is served at (empty = no share card; needed for an absolute og:image), and the measured cost of one read.
+   */
+  papan: {
+    hari: number; keluaran: string; pautan_repo: string; had_log: number; url_awam: string;
+    kos_baca: { kredit: number | null; diukur: string };
+  };
   siasat: KonfigSiasat;
 }
 

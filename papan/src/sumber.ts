@@ -8,12 +8,13 @@ import type { T3Klien } from "../../cli/src/klien.ts";
 import type { Konfig } from "../../cli/src/konfig.ts";
 import { ringkasGuna } from "../../cli/src/log.ts";
 import { bacaCincangan, periksa } from "../../cli/src/rahsia.ts";
+import { bacaRekod } from "../../cli/src/rekod.ts";
 import { didAgen } from "../../cli/src/sedia.ts";
 import { senaraiHari, type StatusLarian, type Sumber } from "./model.ts";
 
 const HARI_MS = 86_400_000;
 
-type KonfigSumber = Pick<Konfig, "agen" | "state" | "rahsia" | "periksa" | "jadual" | "papan">;
+type KonfigSumber = Pick<Konfig, "agen" | "state" | "rahsia" | "periksa" | "jadual" | "papan"> & { t3: Pick<Konfig["t3"], "rekod_fail"> };
 
 /** Lines of a JSONL state file, or null when the file does not exist yet. */
 function bacaJsonl(fail: string): Record<string, unknown>[] | null {
@@ -37,9 +38,18 @@ export function akaunDimeterai(k: Pick<Konfig, "rahsia">): number {
     .filter((n) => n.startsWith(awalan_baca) && !n.startsWith(awalan_purge)).length;
 }
 
-function larian(k: KonfigSumber): Sumber["larian"] {
-  const baris = bacaJsonl(join(k.state, "larian.jsonl"));
+function larian(baris: Record<string, unknown>[] | null): Sumber["larian"] {
   return baris && baris.map((l) => ({ tamat: String(l.tamat), status: l.status as StatusLarian, zon: Number(l.zon) || 0 }));
+}
+
+/** Tenant balance at the end of the newest run that read it (larian.jsonl `baki`), or null. */
+export function kreditTerakhir(baris: Record<string, unknown>[] | null): Sumber["kredit"] {
+  let akhir: { baki: number; masa: string } | null = null;
+  for (const l of baris ?? []) {
+    if (typeof l.baki !== "number" || !Number.isFinite(l.baki) || typeof l.tamat !== "string") continue;
+    if (!akhir || l.tamat > akhir.masa) akhir = { baki: l.baki, masa: l.tamat };
+  }
+  return akhir;
 }
 
 export async function binaSumber(klien: T3Klien, k: KonfigSumber, sekarang: number = Date.now()): Promise<Sumber> {
@@ -66,16 +76,23 @@ export async function binaSumber(klien: T3Klien, k: KonfigSumber, sekarang: numb
     };
   }
 
+  const baru = entri.reduce<(typeof entri)[number] | undefined>((a, e) => (!a || e.seq_no > a.seq_no ? e : a), undefined);
+  const rekod = bacaRekod(k.t3.rekod_fail);
+  const barisLarian = bacaJsonl(join(k.state, "larian.jsonl"));
+
   const imbas = periksa(k);
   return {
     dijana,
     ejen,
     guna,
     semakan,
-    larian: larian(k),
+    larian: larian(barisLarian),
     sejarah: bacaJsonl(join(k.state, "sejarah.jsonl")),
     periksa: { masa: dijana, padanan: imbas.padanan.length },
     akaun: akaunDimeterai(k),
     kekerapan: { dns_minit: k.jadual.dns_minit, tetapan_jam: k.jadual.tetapan_jam },
+    identiti: { org: rekod.org_did, penyewa: rekod.penyewa_did },
+    kredit: kreditTerakhir(barisLarian),
+    terakhir: baru ? { seq_no: baru.seq_no, masa: new Date(baru.timestamp_ms).toISOString().replace(/\.\d+Z$/, "Z") } : null,
   };
 }

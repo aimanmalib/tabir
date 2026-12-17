@@ -14,5 +14,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0008](decisions/0008-watcher-stops-before-credit-runs-out.md) | The watcher stops before the credit runs out | accepted | 2026-12-17 |
 | [0009](decisions/0009-sealed-accounts-join-the-watcher.md) | A sealed account joins the watcher without a config edit | accepted | 2026-12-17 |
 | [0010](decisions/0010-watcher-tops-up-its-agent.md) | The watcher tops up its own agent, and what a read costs | accepted | 2026-12-17 |
+| [0011](decisions/0011-live-dashboard-folder.md) | The live dashboard folder: data.json, a share card, and no empty page | accepted | 2026-12-17 |
 
 A new decision adds a file in `decisions/` and a row here.

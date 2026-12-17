@@ -681,5 +681,17 @@
  "kekerapan": {
   "dns_minit": 60,
   "tetapan_jam": 6
+ },
+ "identiti": {
+  "org": "did:t3n:5d1c7e0a92f4b38e61c0d7a5f2e9b4c8a3176d20",
+  "penyewa": "did:t3n:a8e2f61b07c94d35e8b1f0a6c2d97e4b15f3a860"
+ },
+ "kredit": {
+  "baki": 48210.5,
+  "masa": "2026-11-16T15:17:48Z"
+ },
+ "terakhir": {
+  "seq_no": 9214,
+  "masa": "2026-11-16T15:17:48Z"
  }
 }

@@ -28,6 +28,18 @@ export interface Sumber {
   periksa: { masa: string; padanan: number } | null;
   akaun: number | null;
   kekerapan: { dns_minit: number; tetapan_jam: number };
+  /** Organisation and tenant DIDs from the setup record. Absent in older files. */
+  identiti?: { org?: string; penyewa?: string };
+  /** Tenant credit balance at the end of the newest watcher run that read it. */
+  kredit?: { baki: number; masa: string } | null;
+  /** Newest agent call in the activity log window: its sequence number, so a reader with access can find it. */
+  terakhir?: { seq_no: number; masa: string } | null;
+}
+
+/** Measured cost of one contract read, from the config (`papan.kos_baca`), with the day it was measured. */
+export interface KosBaca {
+  kredit: number | null;
+  diukur: string;
 }
 
 export interface DataPapan {
@@ -48,6 +60,10 @@ export interface DataPapan {
   perubahan: (Record<Keputusan, number> & { jumlah: number }) | null;
   periksa: { masa: string; padanan: number } | null;
   kekerapan: { dns_minit: number; tetapan_jam: number };
+  /** Organisation and tenant, short DIDs; null when the setup record was not available. */
+  identiti: { org: string | null; penyewa: string | null };
+  kredit: { baki: number | null; masa: string | null; kos: number | null; diukur: string | null };
+  terakhir: { seq_no: number; masa: string } | null;
 }
 
 const HARI_MS = 86_400_000;
@@ -74,7 +90,7 @@ function kiraPerubahan(sejarah: Record<string, unknown>[], dari: string): DataPa
   return k;
 }
 
-export function kumpul(s: Sumber, nHari: number): DataPapan {
+export function kumpul(s: Sumber, nHari: number, kos: KosBaca = { kredit: null, diukur: "" }): DataPapan {
   const hari = senaraiHari(s.dijana, nHari);
   const indeks = new Map(hari.map((h, i) => [h, i]));
   const perananEjen = s.ejen.map((e) => e.peranan);
@@ -99,7 +115,8 @@ export function kumpul(s: Sumber, nHari: number): DataPapan {
 
   const larian = s.larian?.filter((l) => l.status !== "dilangkau") ?? [];
   const akhir = larian.reduce<(typeof larian)[number] | undefined>((a, l) => (!a || l.tamat > a.tamat ? l : a), undefined);
-  const lengkap = larian.filter((l) => l.status === "ok" || l.status === "asas");
+  // A run lists every zone before it reads them, so a run that stopped part-way (out of credit) still counted them.
+  const lengkap = larian.filter((l) => l.zon > 0);
   const zonAkhir = lengkap.reduce<(typeof larian)[number] | undefined>((a, l) => (!a || l.tamat > a.tamat ? l : a), undefined);
 
   return {
@@ -122,6 +139,17 @@ export function kumpul(s: Sumber, nHari: number): DataPapan {
     perubahan: s.sejarah ? kiraPerubahan(s.sejarah, hari[0] ?? "") : null,
     periksa: s.periksa,
     kekerapan: s.kekerapan,
+    identiti: {
+      org: s.identiti?.org ? pendekDid(s.identiti.org) : null,
+      penyewa: s.identiti?.penyewa ? pendekDid(s.identiti.penyewa) : null,
+    },
+    kredit: {
+      baki: s.kredit ? Math.floor(s.kredit.baki) : null,
+      masa: s.kredit ? s.kredit.masa : null,
+      kos: kos.kredit,
+      diukur: kos.kredit === null ? null : kos.diukur || null,
+    },
+    terakhir: s.terakhir ?? null,
   };
 }
 

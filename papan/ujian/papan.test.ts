@@ -63,9 +63,12 @@ describe("dashboard counts", () => {
     expect(d.ejen[0]?.did).toMatch(/^did:t3n:a{6}…a{4}$/);
   });
 
-  it("takes zones from the last complete run and status from the last attempted one", () => {
+  it("takes zones from the last run that listed them and status from the last attempted one", () => {
     const d = kumpul(kecil(), 3);
     expect(d.zon).toBe(5);
+    const s = kecil();
+    s.larian!.push({ tamat: "2026-11-16T16:00:00Z", status: "gagal", zon: 9 });
+    expect(kumpul(s, 3).zon).toBe(9);
     expect(d.larianTerakhir).toEqual({ masa: "2026-11-16T15:17:40Z", status: "gagal" });
   });
 
