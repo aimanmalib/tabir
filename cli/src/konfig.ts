@@ -27,7 +27,7 @@ export interface Konfig {
   rahsia: { cincangan_fail: string; awalan_baca: string; awalan_purge: string };
   periksa: { laluan: string[]; abai: string[]; had_bait: number; corak: string[] };
   jadual: { dns_minit: number; tetapan_jam: number; toleransi_minit: number };
-  pengawal: { agen: string; jeda_ms: number; dasar_fail: string; gagal_berturut: number };
+  pengawal: { agen: string; jeda_ms: number; dasar_fail: string; gagal_berturut: number; akaun_dari_meterai: boolean };
   notify: { arahan: string; had_ms: number };
   /** Public dashboard: window in days, output folder (empty = papan/keluaran), repository link, most log rows read. */
   papan: { hari: number; keluaran: string; pautan_repo: string; had_log: number };

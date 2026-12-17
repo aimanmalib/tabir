@@ -115,7 +115,7 @@ export async function larian(o: PilihanLarian): Promise<Larian> {
   };
   let asasBaharu = 0;
   try {
-    if (k.akaun.length === 0) throw new TabirRalat("ralat.tiada_akaun");
+    if (aktif.length === 0) throw new TabirRalat("ralat.tiada_akaun");
     const semua = [];
     for (const akaun of aktif) {
       await jeda();

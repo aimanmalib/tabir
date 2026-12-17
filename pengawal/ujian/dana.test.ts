@@ -35,6 +35,30 @@ describe("watcher credit guard", () => {
     expect(d.amaran.filter((a) => a.mesej.includes("kedua"))).toHaveLength(1);
   });
 
+  it("watches an account sealed later without a config edit, and never reads a purge token as one", async () => {
+    d = new Dunia({ dana: DANA, akaun: ["utama"] });
+    d.meterai(["utama", "kedua", "purge_utama"]);
+    const l = await d.lari();
+    expect(l.status).toBe("asas");
+    expect(new Set(d.akaunDibaca)).toEqual(new Set(["utama", "kedua"]));
+    expect(d.amaran.filter((a) => a.tahap === "info")).toHaveLength(0);
+  });
+
+  it("keeps to the listed accounts when akaun_dari_meterai is off", async () => {
+    d = new Dunia({ dana: DANA, akaun: ["utama"], pengawal: { akaun_dari_meterai: false } });
+    d.meterai(["utama", "kedua"]);
+    await d.lari();
+    expect(new Set(d.akaunDibaca)).toEqual(new Set(["utama"]));
+  });
+
+  it("runs on sealed accounts alone when the config lists none", async () => {
+    d = new Dunia({ dana: DANA, akaun: [] });
+    d.meterai(["kedua"]);
+    const l = await d.lari();
+    expect(l.status).toBe("asas");
+    expect(new Set(d.akaunDibaca)).toEqual(new Set(["kedua"]));
+  });
+
   it("makes no Terminal 3 call at all when no account is sealed", async () => {
     d = new Dunia({ dana: DANA });
     d.meterai([]);

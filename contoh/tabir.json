@@ -47,7 +47,8 @@
     "agen": "pengawal",
     "jeda_ms": 1500,
     "dasar_fail": "{konfig}/dasar.json",
-    "gagal_berturut": 3
+    "gagal_berturut": 3,
+    "akaun_dari_meterai": true
   },
   "notify": {
     "arahan": "~/bin/notify.sh",
