@@ -1,0 +1,24 @@
+# Traefik file-provider route, filled in by deploy/deploy.sh from deploy/hos.env (@HOS@).
+http:
+  routers:
+    tabir-papan:
+      entryPoints: [https]
+      service: tabir-papan-svc
+      rule: Host(`@HOS@`)
+      tls:
+        certResolver: letsencrypt
+    tabir-papan-http:
+      entryPoints: [http]
+      service: tabir-papan-svc
+      rule: Host(`@HOS@`)
+      middlewares: [tabir-papan-https]
+  middlewares:
+    tabir-papan-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+  services:
+    tabir-papan-svc:
+      loadBalancer:
+        servers:
+          - url: http://tabir-papan:8080

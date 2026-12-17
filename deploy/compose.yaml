@@ -1,0 +1,29 @@
+# Live dashboard: one read-only nginx container serving the folder `node papan/jana.js --t3` writes.
+# Run through deploy/deploy.sh, which reads host values (address, output folder, proxy network) from deploy/hos.env.
+# The output folder is mounted as a folder, not single files: the generator swaps its contents in place.
+name: tabir-papan
+services:
+  tabir-papan:
+    image: nginx:1.30.7-alpine
+    container_name: tabir-papan
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run, /tmp]
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro
+      - ${TABIR_PAPAN_KELUARAN:?set in deploy/hos.env}:/srv/papan:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/sihat"]
+      interval: 120s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+      start_interval: 2s
+    cpus: 0.25
+    mem_limit: 48m
+    networks: [proxy]
+
+networks:
+  proxy:
+    external: true
+    name: ${TABIR_PAPAN_RANGKAIAN:?set in deploy/hos.env}
