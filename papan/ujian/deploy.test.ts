@@ -54,4 +54,14 @@ describe("deploy/deploy.sh", () => {
     expect(compose).toContain("name: ${TABIR_PAPAN_RANGKAIAN:?");
     expect(compose).toMatch(/image: nginx:\d+\.\d+\.\d+-alpine$/m);
   });
+
+  it("every response tells a proxy in front not to rewrite it, and the script policy stays self-only", () => {
+    const conf = readFileSync(join(DEPLOY, "nginx", "papan.conf"), "utf8");
+    const cache = conf.match(/add_header Cache-Control "[^"]*"/g) ?? [];
+    expect(cache.length).toBeGreaterThan(1);
+    for (const c of cache) expect(c).toContain("no-transform");
+    expect(conf.match(/^\s*location\b/gm)?.length).toBe(cache.length + 1);
+    const kepala = readFileSync(join(DEPLOY, "nginx", "kepala.inc"), "utf8");
+    expect(kepala).toContain("script-src 'self' 'unsafe-inline';");
+  });
 });

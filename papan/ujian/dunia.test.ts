@@ -1,8 +1,10 @@
 // The hero's pixel world, the video slot, "Try tabir" and the questions: counts only reach the canvas, the script is
 // inlined, the video section appears only when a walkthrough link is configured, and both languages carry every part.
 import { describe, expect, it } from "vitest";
-import { janaHalaman, pautanVideo } from "../src/jana.ts";
-import type { Sumber } from "../src/model.ts";
+import { dariKamus } from "../../cli/src/bahasa.ts";
+import { bina } from "../src/halaman.ts";
+import { janaHalaman, muatKamusPapan, pautanVideo } from "../src/jana.ts";
+import { kumpul, type Sumber } from "../src/model.ts";
 
 const did = (c: string) => `did:t3n:${c.repeat(40)}`;
 const ZON = "kedai.example.test";
@@ -50,10 +52,13 @@ describe("pixel world hero", () => {
   });
 
   it("gives every agent zero steps when there is no usage data, so no one walks", () => {
-    const s = sumber();
-    s.guna = null;
-    const html = janaHalaman(s, konfig())[0]!.html;
-    expect((dataDunia(html) as { ejen: { n: number }[] }).ejen.every((e) => e.n === 0)).toBe(true);
+    // Agent totals stay non-zero here, so only the page's own "no usage data" rule can make the steps zero.
+    const d = kumpul(sumber(), 3);
+    expect(d.ejen.some((e) => e.jumlah > 0)).toBe(true);
+    d.guna = null;
+    const en = muatKamusPapan("en");
+    const html = bina(d, { bahasa: "en", t: dariKamus(en, en), css: "", tanda: "", pautanLain: "ms/", pautanRepo: "" });
+    expect((dataDunia(html) as { ejen: { n: number }[] }).ejen.map((e) => e.n)).toEqual([0, 0]);
   });
 });
 

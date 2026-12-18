@@ -118,10 +118,10 @@ export async function larian(o: PilihanLarian): Promise<Larian> {
   const agen = k.pengawal.agen;
   const klien = k.pengawal.isi_sendiri
     ? klienIsiSendiri(o.klien, {
-      isi: k.dana.isi, baki, henti_baki: k.dana.henti_baki, tunggu: () => o.tidur(k.pengawal.isi_tunggu_ms),
+      isi: k.dana.isi, maks: k.pengawal.isi_maks, baki, henti_baki: k.dana.henti_baki, tunggu: () => o.tidur(k.pengawal.isi_tunggu_ms),
       dicatat: (i) => {
         l.isi = i;
-        o.tulis(t("pengawal.isi_sendiri", { agen, jumlah: i.jumlah, perlu: i.perlu }));
+        o.tulis(t("pengawal.isi_sendiri", { agen, jumlah: k.dana.isi, perlu: i.perlu }));
       },
     })
     : o.klien;

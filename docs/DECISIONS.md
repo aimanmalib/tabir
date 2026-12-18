@@ -17,5 +17,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0011](decisions/0011-live-dashboard-folder.md) | The live dashboard folder: data.json, a share card, and no empty page | accepted | 2026-12-17 |
 | [0012](decisions/0012-dashboard-host.md) | Serve the dashboard from a small static container | accepted | 2026-12-17 |
 | [0013](decisions/0013-pixel-world-hero.md) | A pixel world on a canvas as the dashboard hero | accepted | 2026-12-18 |
+| [0014](decisions/0014-watcher-tops-up-more-than-once.md) | The watcher may top its agent up more than once in a run | accepted | 2026-12-18 |
 
 A new decision adds a file in `decisions/` and a row here.

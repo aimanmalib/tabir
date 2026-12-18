@@ -1,4 +1,4 @@
-// The watcher's agent runs out of credit mid-run: one top-up from the tenant, one retry, never below henti_baki.
+// The watcher's agent runs out of credit mid-run: a top-up from the tenant and a retry, at most pengawal.isi_maks times, never below henti_baki.
 import { afterEach, describe, expect, it } from "vitest";
 import { Dunia, JAM } from "./bantu.ts";
 
@@ -15,7 +15,7 @@ describe("watcher tops up its own agent", () => {
     const l = await d.lari();
     expect(l.status).toBe("asas");
     expect(d.diisi).toEqual([200]);
-    expect(l.isi).toEqual({ jumlah: 200, perlu: 0.25 });
+    expect(l.isi).toEqual({ jumlah: 200, perlu: 0.25, kali: 1 });
     expect(d.tidur).toContain(10_000);
   });
 
@@ -31,8 +31,48 @@ describe("watcher tops up its own agent", () => {
     expect(d.diisi).toEqual([200, 200]);
   });
 
-  it("fails the run when the agent runs out again after the one top-up", async () => {
+  it("tops up again when one top-up does not cover the run, and finishes it", async () => {
+    // Count the reads a full pass makes, then let each top-up pay for a bit more than half of them.
+    const ukur = new Dunia({ dana: DANA });
+    ukur.bakiPenyewa(5000);
+    expect((await ukur.lari()).status).toBe("asas");
+    const n = ukur.panggilan;
+    ukur.buang();
+    expect(n).toBeGreaterThan(3);
     d = new Dunia({ dana: DANA });
+    d.bakiPenyewa(5000);
+    d.kreditEjen = 1;
+    d.kreditSelepasIsi = Math.ceil(n / 2);
+    const l = await d.lari();
+    expect(l.status).toBe("asas");
+    expect(d.diisi).toEqual([200, 200]);
+    expect(l.isi).toMatchObject({ jumlah: 400, kali: 2 });
+  });
+
+  it("stops at pengawal.isi_maks top-ups and fails the run", async () => {
+    d = new Dunia({ dana: DANA, pengawal: { isi_maks: 2 } });
+    d.bakiPenyewa(50_000);
+    d.kreditEjen = 0;
+    d.kreditSelepasIsi = 1;
+    const l = await d.lari();
+    expect(l.status).toBe("gagal");
+    expect(d.diisi).toEqual([200, 200]);
+    expect(l.isi).toMatchObject({ jumlah: 400, kali: 2 });
+  });
+
+  it("counts this run's earlier top-ups against henti_baki", async () => {
+    d = new Dunia({ dana: DANA });
+    d.bakiPenyewa(1500);
+    d.kreditEjen = 0;
+    d.kreditSelepasIsi = 1;
+    const l = await d.lari();
+    expect(l.status).toBe("gagal");
+    // 1500 - 200 - 200 = 1100 stays above 1000; a third would leave 900.
+    expect(d.diisi).toEqual([200, 200]);
+  });
+
+  it("fails the run when the agent runs out again after the only allowed top-up", async () => {
+    d = new Dunia({ dana: DANA, pengawal: { isi_maks: 1 } });
     d.bakiPenyewa(5000);
     d.kreditEjen = 1;
     d.kreditSelepasIsi = 1;

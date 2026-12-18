@@ -57,7 +57,7 @@ export interface Larian {
   /** Tenant balance in whole credits, read at the start of the run. */
   baki?: number;
   /** The watcher topped its own agent up during this run (pengawal.isi_sendiri). */
-  isi?: { jumlah: number; perlu: number };
+  isi?: { jumlah: number; perlu: number; kali?: number };
   zon: number;
   rekod: number;
   perubahan: number;
