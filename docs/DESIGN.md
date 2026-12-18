@@ -9,14 +9,19 @@ without holding a token, and every number comes from the Terminal 3 audit log, n
 - **Readers:** reviewers, and operators who run more than one Cloudflare account and are wary of handing agents a token.
 - **Job:** show the claim (no token on disk), then the evidence (calls per agent per day, denied calls, changes found
   and how they were judged), then the method (how often agents run and why).
-- **Not a console.** Nothing is clickable except the language switch, the theme switch, the data table disclosure and
-  the repository link.
+- **Not a console.** Nothing is clickable except the language switch, the theme switch, the disclosures (data table,
+  questions), the video link and the repository link.
 
-## Concept: the veil
+## Concept: the veil, lived in
 
-*Tabir* means curtain. The page is built around one drawing: agents on the left, Cloudflare on the right, and a
-pleated curtain between them where the token lives, sealed. Lines from each agent pass through the curtain. Nothing on
-the agent side ever touches the token. This drawing is the hero and the only decorative element on the page.
+*Tabir* means curtain. The hero is a small pixel world drawn on a canvas (`papan/src/dunia.js`, inlined): an office
+on the left with one desk per agent, a pleated curtain in the middle with the sealed contract hanging in front of it,
+and Cloudflare on the right as a cloud with one square per zone. Agents that have calls in the window get up, walk to
+the curtain and hand a request through the contract's slot; the request travels on to Cloudflare, one zone square
+lights, and the answer comes back. How often each agent goes follows its real share of calls, and a refused call
+bounces back red at the rate the log shows. Agents with no calls stay at their desks with their screens dark. The
+canvas only gets counts (role, calls, zones, refused), never a name, and the caption below it lists the same numbers
+as text. This replaced the earlier CSS-only curtain after review asked for a world with characters (ADR-0013).
 
 The pleats come back once, as the daily calls chart: each day is a narrow column of stacked agent bands, so the chart
 reads like folded fabric. Everything else is plain text and numbers.
@@ -34,7 +39,8 @@ reads like folded fabric. Everything else is plain text and numbers.
 | `--kesumba` (madder) | `#A3304A` | `#F28AA0` | denied calls, suspicious changes |
 | `--kunyit` (turmeric) | `#8A5A00` | `#E9B75A` | needs-review changes, the deploy agent |
 
-Agent bands: watcher `--nila`, triage `--hijau`-teal mix, interactive `--kunyit`, deploy `--kesumba`. Every colour
+Pixel people use `--kulit-1`, `--kulit-2` (alternating skin tones) and `--rambut` (hair); these are the same in both
+themes. Agent bands: watcher `--nila`, triage `--hijau`-teal mix, interactive `--kunyit`, deploy `--kesumba`. Every colour
 pair used for text passes WCAG AA on its ground in both themes. Colours live only in `papan/src/gaya.css` custom
 properties; the SVG uses `currentColor` and classes, never hex values.
 
@@ -56,19 +62,22 @@ colours: it is the one asset whose fills are not palette properties.
  │ 4 agents · 6 accounts · 31 zones                         │
  │  agents ──────┤ ║║║ sealed ║║║ ├────── Cloudflare        │
  └──────────────────────────────────────────────────────────┘
+ [video: only when papan.video.url is set]
  Calls per agent per day     [pleated stacked bars, 14 days]
                              (table in <details>)
  Denied   Zones watched   Accounts   Last run
  Changes found: n   [expected | needs review | suspicious]
  Agents: role · DID (short) · calls in window
+ Try tabir (offline demo command) · Questions (five, in <details>)
  How these numbers are made (method and disclosure)
  footer: generated <time> from the Terminal 3 activity log
 ```
 
 ## Motion
 
-One moment: on load, the agent lines draw towards the curtain once (stroke dash, 900 ms). Off under
-`prefers-reduced-motion`. No blur or backdrop filter anywhere, animated or not (WebKit crashes on animated blur).
+The pixel world is the one moving thing: agents walk at about 12 frames a second, and the curtain sways a pixel
+either way. It pauses when the canvas is off screen or the tab is hidden, and under `prefers-reduced-motion` it draws
+one still frame. No blur or backdrop filter anywhere, animated or not (WebKit crashes on animated blur).
 
 ## Rules
 

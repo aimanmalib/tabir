@@ -110,6 +110,7 @@
     "pautan_repo": "https://github.com/aimanmalib/tabir",
     "had_log": 20000,
     "url_awam": "",
+    "video": { "url": "", "tempoh": "" },
     "kos_baca": { "kredit": 41, "diukur": "2026-12-17" }
   },
   "notify": {

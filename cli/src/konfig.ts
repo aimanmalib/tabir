@@ -36,6 +36,8 @@ export interface Konfig {
   papan: {
     hari: number; keluaran: string; pautan_repo: string; had_log: number; url_awam: string;
     kos_baca: { kredit: number | null; diukur: string };
+    /** Walkthrough video (url empty = no video section) and its length as the page shows it. */
+    video: { url: string; tempoh: string };
   };
   siasat: KonfigSiasat;
 }

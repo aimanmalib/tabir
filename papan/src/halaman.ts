@@ -16,6 +16,10 @@ export interface PilihanHalaman {
   akar?: string;
   /** Public address with a trailing slash; "" = no share card. */
   urlAwam?: string;
+  /** The hero's pixel world script (papan/src/dunia.js), inlined; "" = the canvas stays still. */
+  dunia?: string;
+  /** Walkthrough video link and its length as shown ("75 s"); no url = no video section. */
+  video?: { url: string; tempoh: string };
 }
 
 const LOKAL = { en: "en-GB", ms: "ms-MY" } as const;
@@ -35,18 +39,21 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   const wira = !p ? t("wira.belum") : p.padanan === 0 ? t("wira.sifar") : t("wira.ada", { n: nombor(p.padanan) });
   const keadaanWira = !p ? "belum" : p.padanan === 0 ? "sifar" : "ada";
 
-  const ejen = d.ejen.map((e, i) =>
-    `<li class="ej-${esc(e.peranan)}" style="--i:${i}"><span class="nama-ejen">${peranan(e.peranan)}</span></li>`).join("");
-
+  // The hero is a pixel world on a canvas; it gets counts only (role, calls, zones, refused), never a name.
+  const dunia = JSON.stringify({
+    ejen: d.ejen.map((e) => ({ p: e.peranan, n: d.guna ? e.jumlah : 0 })), zon: d.zon ?? 0, nafi: d.dinafikan ?? 0,
+  });
+  const labelDunia = t("dunia.label", { ejen: nombor(d.ejen.length), hari: nombor(d.hari.length) });
+  const petunjukEjen = d.ejen.map((e) =>
+    `<li class="ej-${esc(e.peranan)}"><span class="nama-ejen">${peranan(e.peranan)}</span> <span class="kiraan">${d.guna ? t("dunia.panggilan", { n: nombor(e.jumlah) }) : t("fakta.tiada")}</span></li>`).join("");
   const tirai = `
-  <div class="tirai" aria-hidden="true">
-    <div class="tirai-ejen"><p class="tirai-tajuk">${t("tirai.ejen")}</p><ul>${ejen}</ul></div>
-    <div class="tirai-kain"><span class="meterai"></span></div>
-    <div class="tirai-cf"><p class="tirai-tajuk">${t("tirai.cf")}</p>
-      <p class="tirai-angka">${d.zon === null ? t("fakta.tiada") : t("tirai.zon", { n: nombor(d.zon) })}</p>
-      <p class="tirai-angka">${d.akaun === null ? "" : t("tirai.akaun", { n: nombor(d.akaun) })}</p></div>
-  </div>
-  <p class="tirai-kapsyen">${t("tirai.meterai")}</p>`;
+  <figure class="dunia">
+    <canvas id="dunia" width="192" height="104" role="img" aria-label="${labelDunia}" data-dunia="${esc(dunia)}">${labelDunia}</canvas>
+    <figcaption>
+      <ul class="dunia-ejen">${petunjukEjen}</ul>
+      <p class="dunia-cf"><span class="meterai-kecil" aria-hidden="true"></span>${t("tirai.meterai")}. ${d.zon === null ? t("fakta.tiada") : t("tirai.zon", { n: nombor(d.zon) })}${d.akaun === null ? "" : `, ${t("tirai.akaun", { n: nombor(d.akaun) })}`}.</p>
+    </figcaption>
+  </figure>`;
 
   const jumlahSehari = d.hari.map((_, i) => (d.guna ?? []).reduce((a, g) => a + (g.sehari[i] ?? 0), 0));
   const maks = Math.max(0, ...jumlahSehari);
@@ -94,6 +101,7 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
     return did ? [`<li class="identiti"><span class="nama-ejen">${t(`identiti.${jenis}`)}</span><code>${esc(did)}</code><span class="kiraan">${t(`identiti.${jenis}_nota`)}</span></li>`] : [];
   }).join("");
   const KOD = "\u0000";
+  const FAIL = "\u0001";
   const semakSendiri = !d.terakhir ? "" : `<p>${t("kaedah.semak", {
     seq: d.terakhir.seq_no, masa: masa(d.terakhir.masa), arahan: KOD }).replace(KOD, "<code>tabir log</code>")}</p>`;
   const akar = esc(o.akar ?? "");
@@ -109,6 +117,9 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   const senaraiEjen = d.ejen.map((e) =>
     `<li class="ej-${esc(e.peranan)}"><span class="nama-ejen">${peranan(e.peranan)}</span><code>${esc(e.did)}</code><span class="kiraan">${d.guna ? t("ejen.panggilan", { n: nombor(e.jumlah), hari: nHari }) : t("fakta.tiada")}</span></li>`).join("");
 
+  const v = o.video;
+  const video = !v?.url ? "" : `<section class="bahagian video"><h2>${t("video.tajuk")}</h2><p class="sub">${t("video.sub")}</p>
+  <p><a class="butang" href="${esc(v.url)}">${t("video.pautan", { tempoh: v.tempoh })}</a></p></section>`;
   const lain = o.bahasa === "en" ? "ms" : "en";
   return `<!doctype html>
 <html lang="${o.bahasa}">
@@ -147,6 +158,7 @@ ${d.contoh ? `<p class="contoh" role="note">${t("contoh")}</p>` : ""}
   </div>
   <div class="wira-lukisan">${tirai}</div>
 </section>
+${video}
 <section id="angka" class="bahagian">
   <h2>${t("carta.tajuk")}</h2>
   <p class="sub">${t("carta.sub", { n: nHari })}</p>
@@ -156,6 +168,16 @@ ${d.contoh ? `<p class="contoh" role="note">${t("contoh")}</p>` : ""}
 <section class="bahagian"><dl class="grid-fakta">${fakta}</dl></section>
 <section class="bahagian"><h2>${t("perubahan.tajuk")}</h2>${perubahan}</section>
 <section class="bahagian"><h2>${t("ejen.tajuk")}</h2><p class="sub">${t("ejen.sub")}</p><ul class="senarai-ejen">${identiti}${senaraiEjen}</ul></section>
+<section class="bahagian cuba"><h2>${t("cuba.tajuk")}</h2>
+  <p class="sub">${t("cuba.sub")}</p>
+  <pre><code>git clone ${esc(o.pautanRepo)} &amp;&amp; cd tabir
+bash demo/run.sh</code></pre>
+  <p>${t("cuba.perlu")}</p>
+  <p>${t("cuba.sebenar", { arahan: KOD }).replace(KOD, "<code>tabir rahsia meterai</code>")}</p>
+</section>
+<section class="bahagian soalan"><h2>${t("soalan.tajuk")}</h2>
+  ${[1, 2, 3, 4, 5].map((n) => `<details><summary>${t(`soalan.${n}.s`)}</summary><p>${t(`soalan.${n}.j`, { arahan: KOD, fail: FAIL }).replace(KOD, "<code>tabir log</code>").replace(FAIL, `<a href="${akar}data.json">data.json</a>`)}</p></details>`).join("\n  ")}
+</section>
 <section class="bahagian kaedah"><h2>${t("kaedah.tajuk")}</h2>
   <p>${t("kaedah.sebenar")}</p>
   <p>${t("kaedah.kekerapan", { dns: nombor(d.kekerapan.dns_minit), tetapan: nombor(d.kekerapan.tetapan_jam) })}</p>
@@ -166,7 +188,7 @@ ${d.contoh ? `<p class="contoh" role="note">${t("contoh")}</p>` : ""}
 </section>
 </main>
 <footer class="kaki"><div><p>${t("kaki.dijana", { masa: masa(d.dijana) })}</p><p><a href="${esc(o.pautanRepo)}">${t("kaki.repo")}</a></p></div></footer>
-<script>document.getElementById("tema").addEventListener("click",function(){var r=document.documentElement,g=r.dataset.tema||(matchMedia("(prefers-color-scheme: dark)").matches?"gelap":"cerah"),n=g==="gelap"?"cerah":"gelap";r.dataset.tema=n;try{localStorage.setItem("tabir-tema",n)}catch(e){}});</script>
+${o.dunia ? `<script>${o.dunia}</script>\n` : ""}<script>document.getElementById("tema").addEventListener("click",function(){var r=document.documentElement,g=r.dataset.tema||(matchMedia("(prefers-color-scheme: dark)").matches?"gelap":"cerah"),n=g==="gelap"?"cerah":"gelap";r.dataset.tema=n;try{localStorage.setItem("tabir-tema",n)}catch(e){}});</script>
 </body>
 </html>
 `;

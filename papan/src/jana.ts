@@ -34,7 +34,7 @@ export interface FailSiap {
   isi: string | Buffer;
 }
 
-type KonfigPapan = { papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "kos_baca">> };
+type KonfigPapan = { papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "kos_baca" | "video">> };
 
 /** The configured public address with one trailing slash, or "" when none is set. Only https is accepted. */
 export function urlAwam(k: KonfigPapan): string {
@@ -64,6 +64,14 @@ export function tandaJenama(svg: string): string {
   return svg.replace(buka[0], `<svg class="tanda" ${viewBox} aria-hidden="true" focusable="false">`).trim();
 }
 
+/** The walkthrough video link from the config; none = no video section. */
+export function pautanVideo(k: KonfigPapan): { url: string; tempoh: string } | undefined {
+  const url = (k.papan.video?.url ?? "").trim();
+  if (!url) return undefined;
+  if (!/^https:\/\/[^/\s"<>]+(\/[^\s"<>]*)?$/.test(url)) throw new Error("papan.video.url: an https:// address");
+  return { url, tempoh: (k.papan.video?.tempoh ?? "").trim() };
+}
+
 /** Render both pages in memory. Throws PapanBocor before anything is written if a zone, host or IP would leak. */
 export function janaHalaman(s: Sumber, k: KonfigPapan): HalamanSiap[] {
   return binaSemua(s, k).halaman;
@@ -75,6 +83,8 @@ function binaSemua(s: Sumber, k: KonfigPapan): { halaman: HalamanSiap[]; data: D
   semakData(data, zon);
   const url = urlAwam(k);
   const css = readFileSync(join(AKAR, "src", "gaya.css"), "utf8");
+  const dunia = readFileSync(join(AKAR, "src", "dunia.js"), "utf8");
+  const video = pautanVideo(k);
   const tanda = tandaJenama(readFileSync(join(AKAR, "..", "brand", "logo.svg"), "utf8"));
   const en = muatKamusPapan("en");
   const halaman: HalamanSiap[] = [];
@@ -85,7 +95,7 @@ function binaSemua(s: Sumber, k: KonfigPapan): { halaman: HalamanSiap[]; data: D
     const html = bina(data, {
       bahasa: b, t: dariKamus(kamus, en), css, tanda,
       pautanLain: b === "en" ? "ms/" : "../", pautanRepo: k.papan.pautan_repo,
-      akar: b === "en" ? "" : "../", urlAwam: url,
+      akar: b === "en" ? "" : "../", urlAwam: url, dunia, video,
     });
     // The public address is the owner's own choice and may sit in a watched zone; everything else is checked.
     semakHalaman(url ? html.replaceAll(url, "") : html, zon, fail);

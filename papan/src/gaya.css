@@ -2,6 +2,7 @@
   --kertas: #e9ecf4; --lapik: #f6f7fb; --dakwat: #1a1f36; --kelabu: #555c78; --garis: #c9cddc;
   --nila: #3b3a8f; --nila-2: #5654b0; --nila-3: #2a2970; --hijau: #17694f; --kesumba: #a3304a; --kunyit: #8a5a00;
   --ej-pengawal: var(--nila); --ej-siasat: #0f6a74; --ej-interaktif: var(--kunyit); --ej-deploy: #7a3e8f;
+  --kulit-1: #f0c39c; --kulit-2: #a86a43; --rambut: #2e2119;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -63,41 +64,24 @@ h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 
 @media (min-width: 62rem) {
   .wira { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 3rem; align-items: center; }
-  .wira .tirai { margin-top: 0; }
+  .wira .dunia { margin-top: 0; }
 }
-.tirai {
-  display: grid; grid-template-columns: minmax(0, 1fr) clamp(4.5rem, 16vw, 9rem) minmax(0, 1fr);
-  align-items: center; margin-top: 2.25rem; min-height: 15rem;
-}
-.tirai-tajuk { margin: 0 0 .5rem; color: var(--kelabu); font-size: .85rem; }
-.tirai-ejen { text-align: right; }
-.tirai-ejen .tirai-tajuk { padding-right: 1.5rem; }
-.tirai-ejen ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
-.tirai-ejen li { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: .5rem; padding-right: 1.5rem; }
-.tirai-ejen li::before { content: ""; flex: 1 1 0; min-width: .5rem; height: 2px; background: var(--ej, var(--kelabu)); order: 2; transform-origin: left; animation: tarik .9s cubic-bezier(.3, .7, .2, 1) both; animation-delay: calc(var(--i) * 90ms); }
-.tirai-ejen li::after { content: ""; position: absolute; right: 0; width: .55rem; height: .55rem; border-radius: 50%; background: var(--ej, var(--kelabu)); }
-.tirai-ejen li .nama-ejen { order: 1; font-weight: 600; }
 
-.tirai-kain {
-  position: relative; align-self: stretch; border-radius: .4rem .4rem 1.2rem 1.2rem;
-  border-top: 5px solid var(--dakwat);
-  background: repeating-linear-gradient(90deg, var(--nila-3) 0 6%, var(--nila-2) 9%, var(--nila) 12%, var(--nila-2) 15%, var(--nila-3) 20%);
+/* The hero's pixel world: a canvas scaled in whole steps, so pixels stay square. */
+.dunia { margin: 2rem 0 0; }
+.dunia canvas {
+  display: block; width: 100%; height: auto; aspect-ratio: 192 / 104;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  border: 1px solid var(--garis); border-radius: .5rem; background: var(--kertas);
 }
-.meterai {
-  position: absolute; left: 50%; top: 50%; width: 3.25rem; height: 3.25rem; margin: -1.625rem 0 0 -1.625rem;
-  border-radius: 50%; background: var(--lapik); border: 3px solid var(--meterai);
-  box-shadow: 0 0 0 4px var(--lapik);
-}
-.meterai::before { content: ""; position: absolute; left: 50%; top: 28%; width: .7rem; height: .7rem; margin-left: -.35rem; border-radius: 50%; background: var(--meterai); }
-.meterai::after { content: ""; position: absolute; left: 50%; top: 45%; width: .3rem; height: .8rem; margin-left: -.15rem; border-radius: 0 0 .15rem .15rem; background: var(--meterai); }
-.tirai-kapsyen { margin: .75rem 0 0; text-align: center; color: var(--kelabu); font-size: .9rem; }
-
-.tirai-cf { position: relative; padding-left: 1.5rem; }
-.tirai-cf::before { content: ""; position: absolute; left: 0; top: 50%; width: 1rem; height: 2px; background: var(--dakwat); }
-.tirai-cf .tirai-tajuk { color: var(--dakwat); font: 600 1.15rem/1.2 var(--serif); }
-.tirai-angka { margin: 0; color: var(--kelabu); }
-
-@keyframes tarik { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.dunia figcaption { margin-top: .9rem; font-size: .92rem; }
+.dunia-ejen { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; padding: 0; margin: 0 0 .5rem; }
+.dunia-ejen li { display: inline-flex; align-items: center; gap: .45rem; }
+.dunia-ejen li::before { content: ""; width: .7rem; height: .7rem; background: var(--ej, var(--kelabu)); }
+.dunia-ejen .nama-ejen { font-weight: 600; }
+.dunia-ejen .kiraan, .dunia-cf { color: var(--kelabu); }
+.dunia-cf { display: flex; align-items: center; gap: .5rem; margin: 0; }
+.meterai-kecil { flex: none; width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--meterai); }
 
 .ej-pengawal { --ej: var(--ej-pengawal); }
 .ej-siasat { --ej: var(--ej-siasat); }
@@ -167,6 +151,19 @@ thead th { font-weight: 600; }
 .senarai-ejen code { font: .88rem var(--mono); color: var(--kelabu); }
 .senarai-ejen .kiraan { text-align: right; }
 
+.butang {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.2rem; border-radius: 999px;
+  background: var(--nila); color: var(--kertas); font-weight: 600; text-decoration: none;
+}
+.butang:hover { text-decoration: underline; text-underline-offset: .2em; }
+.cuba p { max-width: 64ch; }
+pre { margin: 0 0 1rem; padding: 1rem 1.2rem; max-width: 46rem; overflow-x: auto; background: var(--lapik); border: 1px solid var(--garis); border-radius: .4rem; }
+code { font: .9em var(--mono); }
+pre code { font-size: .9rem; line-height: 1.6; }
+.soalan details { max-width: 64ch; border-bottom: 1px solid var(--garis); }
+.soalan summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; padding-block: .5rem; font-weight: 600; }
+.soalan details p { margin: 0 0 1rem; }
+
 .kaedah h2 { margin-bottom: 1rem; }
 .kaedah p { max-width: 64ch; margin: 0 0 .8rem; }
 .kaki { padding-block: 0 3rem; color: var(--kelabu); font-size: .9rem; }
@@ -176,17 +173,10 @@ thead th { font-weight: 600; }
 @media (max-width: 40rem) {
   .panjang { display: none; }
   .pendek { display: inline; }
-  .tirai { min-height: 12rem; }
-  .tirai-ejen li, .tirai-ejen .tirai-tajuk { padding-right: 1rem; }
   .senarai-ejen li { grid-template-columns: minmax(0, 1fr) auto; }
   .senarai-ejen code { grid-column: 1 / -1; grid-row: 2; }
   .carta .nilai-paksi { font-size: 26px; }
   .carta .jarang { display: none; }
-  .tirai { grid-template-columns: minmax(0, 1.25fr) 3.25rem minmax(0, 1fr); font-size: .92rem; }
-  .tirai-cf { padding-left: .75rem; }
-  .tirai-cf::before { width: .5rem; }
-  .tirai-cf .tirai-tajuk { font-size: .95rem; }
-  .meterai { width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; }
   .senarai-ejen li { grid-template-columns: minmax(0, 1fr); }
   .senarai-ejen code { grid-row: auto; }
   .senarai-ejen .kiraan { text-align: left; }
