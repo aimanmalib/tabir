@@ -96,5 +96,8 @@
   "soalan.4.s": "Can I check these numbers myself?",
   "soalan.4.j": "Yes. Anyone in the organisation can run {arahan} and find the same sequence numbers. Every count on this page is also in {fail}.",
   "soalan.5.s": "Can I run it on my own Cloudflare?",
-  "soalan.5.j": "Yes, as your own install: one Terminal 3 tenant and one config folder. There is no hosted service and no shared multi-user setup."
+  "soalan.5.j": "Yes, as your own install: one Terminal 3 tenant and one config folder. There is no hosted service and no shared multi-user setup.",
+  "video.guna": "usage: {skrip} --data <dashboard data file> --log <tabir log --json file> --keluar <scene file> [--n 8]",
+  "video.ditolak": "Scene data not written: {jenis} found in {medan}.",
+  "video.ralat": "Scene data not written: {mesej}"
 }

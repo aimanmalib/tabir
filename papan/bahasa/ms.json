@@ -96,5 +96,8 @@
   "soalan.4.s": "Bolehkah saya menyemak angka ini sendiri?",
   "soalan.4.j": "Boleh. Sesiapa dalam organisasi boleh menjalankan {arahan} dan menemui nombor jujukan yang sama. Setiap angka di halaman ini juga ada dalam {fail}.",
   "soalan.5.s": "Bolehkah saya menjalankannya atas Cloudflare saya sendiri?",
-  "soalan.5.j": "Boleh, sebagai pemasangan anda sendiri: satu penyewa Terminal 3 dan satu folder config. Tiada servis dihoskan dan tiada susunan berbilang pengguna."
+  "soalan.5.j": "Boleh, sebagai pemasangan anda sendiri: satu penyewa Terminal 3 dan satu folder config. Tiada servis dihoskan dan tiada susunan berbilang pengguna.",
+  "video.guna": "guna: {skrip} --data <fail data papan> --log <fail tabir log --json> --keluar <fail babak> [--n 8]",
+  "video.ditolak": "Data babak tidak ditulis: {jenis} ditemui dalam {medan}.",
+  "video.ralat": "Data babak tidak ditulis: {mesej}"
 }
