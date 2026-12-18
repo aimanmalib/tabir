@@ -22,7 +22,7 @@ export interface Sumber {
    */
   semakan?: { dari: string; hingga: string; t3: number; log: number; terpotong: boolean } | null;
   /** Lines of larian.jsonl (one per watcher run). */
-  larian: { tamat: string; status: StatusLarian; zon: number }[] | null;
+  larian: { masa: string; status: StatusLarian; zon: number }[] | null;
   /** Lines of sejarah.jsonl: changes, and triage outcomes (`baris: "keputusan"`). */
   sejarah: Record<string, unknown>[] | null;
   periksa: { masa: string; padanan: number } | null;
@@ -114,10 +114,10 @@ export function kumpul(s: Sumber, nHari: number, kos: KosBaca = { kredit: null, 
   }
 
   const larian = s.larian?.filter((l) => l.status !== "dilangkau") ?? [];
-  const akhir = larian.reduce<(typeof larian)[number] | undefined>((a, l) => (!a || l.tamat > a.tamat ? l : a), undefined);
+  const akhir = larian.reduce<(typeof larian)[number] | undefined>((a, l) => (!a || l.masa > a.masa ? l : a), undefined);
   // A run lists every zone before it reads them, so a run that stopped part-way (out of credit) still counted them.
   const lengkap = larian.filter((l) => l.zon > 0);
-  const zonAkhir = lengkap.reduce<(typeof larian)[number] | undefined>((a, l) => (!a || l.tamat > a.tamat ? l : a), undefined);
+  const zonAkhir = lengkap.reduce<(typeof larian)[number] | undefined>((a, l) => (!a || l.masa > a.masa ? l : a), undefined);
 
   return {
     contoh: s.contoh === true,
@@ -135,7 +135,7 @@ export function kumpul(s: Sumber, nHari: number, kos: KosBaca = { kredit: null, 
       : null,
     zon: zonAkhir ? zonAkhir.zon : null,
     akaun: s.akaun,
-    larianTerakhir: akhir ? { masa: akhir.tamat, status: akhir.status } : null,
+    larianTerakhir: akhir ? { masa: akhir.masa, status: akhir.status } : null,
     perubahan: s.sejarah ? kiraPerubahan(s.sejarah, hari[0] ?? "") : null,
     periksa: s.periksa,
     kekerapan: s.kekerapan,

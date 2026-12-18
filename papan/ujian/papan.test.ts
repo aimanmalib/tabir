@@ -33,9 +33,9 @@ function kecil(): Sumber {
       { hari: "2026-10-01", peranan: "siasat", ejen: did("b"), fungsi: "cf-baca", jumlah: 99, dinafikan: 3, ralat: 0 },
     ],
     larian: [
-      { tamat: "2026-11-16T14:17:40Z", status: "ok", zon: 5 },
-      { tamat: "2026-11-16T15:17:40Z", status: "gagal", zon: 0 },
-      { tamat: "2026-11-16T15:30:00Z", status: "dilangkau", zon: 0 },
+      { masa: "2026-11-16T14:17:40Z", status: "ok", zon: 5 },
+      { masa: "2026-11-16T15:17:40Z", status: "gagal", zon: 0 },
+      { masa: "2026-11-16T15:30:00Z", status: "dilangkau", zon: 0 },
     ],
     sejarah: [
       tukar("2026-11-15", "kedai.example.test", "r1"), kep("2026-11-15", "kedai.example.test", "r1", "dijangka"),
@@ -67,7 +67,7 @@ describe("dashboard counts", () => {
     const d = kumpul(kecil(), 3);
     expect(d.zon).toBe(5);
     const s = kecil();
-    s.larian!.push({ tamat: "2026-11-16T16:00:00Z", status: "gagal", zon: 9 });
+    s.larian!.push({ masa: "2026-11-16T16:00:00Z", status: "gagal", zon: 9 });
     expect(kumpul(s, 3).zon).toBe(9);
     expect(d.larianTerakhir).toEqual({ masa: "2026-11-16T15:17:40Z", status: "gagal" });
   });

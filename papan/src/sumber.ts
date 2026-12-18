@@ -39,7 +39,7 @@ export function akaunDimeterai(k: Pick<Konfig, "rahsia">): number {
 }
 
 function larian(baris: Record<string, unknown>[] | null): Sumber["larian"] {
-  return baris && baris.map((l) => ({ tamat: String(l.tamat), status: l.status as StatusLarian, zon: Number(l.zon) || 0 }));
+  return baris && baris.map((l) => ({ masa: String(l.tamat), status: l.status as StatusLarian, zon: Number(l.zon) || 0 }));
 }
 
 /** Tenant balance at the end of the newest run that read it (larian.jsonl `baki`), or null. */

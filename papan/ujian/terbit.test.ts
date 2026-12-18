@@ -17,7 +17,7 @@ function sumber(): Sumber {
     dijana: "2026-11-16T16:20:00Z",
     ejen: [{ peranan: "pengawal", did: did("a") }],
     guna: [{ hari: "2026-11-16", peranan: "pengawal", ejen: did("a"), fungsi: "cf-baca", jumlah: 12, dinafikan: 1, ralat: 0 }],
-    larian: [{ tamat: "2026-11-16T15:00:00Z", status: "ok", zon: 5 }],
+    larian: [{ masa: "2026-11-16T15:00:00Z", status: "ok", zon: 5 }],
     sejarah: [{ masa: "2026-11-16T15:00:00Z", larian: "r", zon_id: "f".repeat(32), zon: ZON, selepas: { id: "1" } }],
     periksa: { masa: "2026-11-16T15:00:00Z", padanan: 0 },
     akaun: 2,

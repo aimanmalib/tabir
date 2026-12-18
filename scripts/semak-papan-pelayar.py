@@ -70,7 +70,7 @@ def bina(tmp: Path) -> list[tuple[str, Path]]:
     hasil = []
     for st in STATUS:
         s = json.loads(json.dumps(asal))
-        akhir = max(s["larian"], key=lambda l: l["tamat"])
+        akhir = max(s["larian"], key=lambda l: l["masa"])
         akhir["status"] = st
         if st == "gagal":
             s["semakan"]["t3"] += 12

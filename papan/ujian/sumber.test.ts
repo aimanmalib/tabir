@@ -132,7 +132,7 @@ describe("building the sources", () => {
       mesti_kelabu: false, jenis: "ditambah", medan: [], sebelum: null, selepas: { id: "1" },
     }) + "\n");
     const s = await binaSumber(new Palsu(log, () => 3), k, SEKARANG);
-    expect(s.larian).toEqual([{ tamat: "2026-11-16T15:17:40Z", status: "ok", zon: 7 }]);
+    expect(s.larian).toEqual([{ masa: "2026-11-16T15:17:40Z", status: "ok", zon: 7 }]);
     const halaman = janaHalaman(s, k);
     expect(halaman.map((h) => h.fail)).toEqual(["index.html", "ms/index.html"]);
     for (const h of halaman) {
