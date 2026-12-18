@@ -84,6 +84,14 @@ describe("dashboard counts", () => {
     expect(en?.html).toContain(muatKamusPapan("en")["fakta.tiada"]);
     expect(en?.html).toContain(muatKamusPapan("en")["wira.belum"]);
   });
+
+  it("counts zero changes when a run compared in the window and no change was ever written", () => {
+    const tiada = { jumlah: 0, dijangka: 0, perlu_semak: 0, mencurigakan: 0, belum: 0 };
+    const lari = (status: "ok" | "asas" | "gagal", masa = "2026-11-16T15:00:00Z") => kumpul({ ...kecil(), sejarah: null, larian: [{ masa, status, zon: 5 }] }, 3).perubahan;
+    expect(lari("ok")).toEqual(tiada);
+    // A baseline or failed run compared nothing, and a run before the window says nothing about it.
+    expect([lari("asas"), lari("gagal"), lari("ok", "2026-11-01T15:00:00Z")]).toEqual([null, null, null]);
+  });
 });
 
 describe("leak guard", () => {

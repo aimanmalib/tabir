@@ -136,7 +136,9 @@ export function kumpul(s: Sumber, nHari: number, kos: KosBaca = { kredit: null, 
     zon: zonAkhir ? zonAkhir.zon : null,
     akaun: s.akaun,
     larianTerakhir: akhir ? { masa: akhir.masa, status: akhir.status } : null,
-    perubahan: s.sejarah ? kiraPerubahan(s.sejarah, hari[0] ?? "") : null,
+    // The watcher writes the history file only when it finds a change: no file after a run that compared = none found.
+    perubahan: s.sejarah ? kiraPerubahan(s.sejarah, hari[0] ?? "")
+      : larian.some((l) => l.status === "ok" && l.masa.slice(0, 10) >= (hari[0] ?? "")) ? kiraPerubahan([], "") : null,
     periksa: s.periksa,
     kekerapan: s.kekerapan,
     identiti: {
