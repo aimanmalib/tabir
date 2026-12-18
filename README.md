@@ -2,10 +2,13 @@
 
 <h1 align="center">Tabir</h1>
 
-<p align="center"><b>Cloudflare for AI agents, with the token sealed in a Terminal 3 contract.</b><br>
-<img src="https://img.shields.io/badge/licence-MIT-181818" alt="MIT licence"> <img src="https://img.shields.io/badge/runs%20on-Terminal%203%20TEE-ff2f00" alt="Runs on Terminal 3 TEE"> <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-181818" alt="Node 22.18 or newer"><br>
-<a href="#try-it-offline">Try it offline</a> · <a href="#run-it-on-your-own-tenant">Run it</a> · <a href="#tests">Tests</a> · <a href="#limitations">Limitations</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
-Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a></p>
+<p align="center"><img src="https://img.shields.io/badge/licence-MIT-181818" alt="MIT licence"> <img src="https://img.shields.io/badge/runs%20on-Terminal%203%20TEE-ff2f00" alt="Runs on Terminal 3 TEE"> <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-181818" alt="Node 22.18 or newer"></p>
+
+<p align="center"><b>Cloudflare for AI agents, with the token sealed in a Terminal 3 contract.</b> · <i>Cloudflare untuk ejen AI, dengan token dimeterai dalam kontrak Terminal 3.</i><br>
+<a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="#try-it-offline">Offline demo</a> · <a href="#limitations">Limitations</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://github.com/sasateguh">Sasa Teguh</a></p>
+
+On 18 December 2026 at 01:07 UTC the live dashboard showed 118 testnet contract calls, equal to Terminal 3's own count, across 85 Cloudflare zones in 2 sealed accounts.
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Tabir dashboard on desktop, offline demo data"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Tabir dashboard on iPhone, offline demo data"></p>
 
@@ -19,6 +22,16 @@ Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a></p>
 
 **Tabir lets AI agents read Cloudflare without ever holding a Cloudflare token.** The token is sealed inside a Terminal 3
 TEE contract. Each agent has its own DID and can only call the functions its grant allows.
+
+## Judges in 2 minutes
+
+1. **Open the live dashboard**, the website link in this repository's About panel. It is rebuilt every hour from Terminal 3:
+   the org, tenant and four agent DIDs, calls per agent per day, refused calls, tenant credit and the newest activity-log
+   `seq_no`. Its call count is checked against Terminal 3's own daily count, and the page says whether they match.
+2. **Run the offline demo** (below). One command, no install, no keys. It shows an agent's purge attempt being refused.
+3. **Read the contract.** [`kontrak/src/fungsi.rs`](kontrak/src/fungsi.rs) holds the path allowlist; the token never leaves the TEE.
+4. **Read the rules we keep.** [What Tabir will not do](#what-tabir-will-not-do) and [Limitations](#limitations), including
+   why the watcher pauses itself when credit runs low.
 
 Built for the **Terminal 3 Build+Scale Agent Micro Grant** (DoraHacks, November to December 2026). The first commit of this
 repository is `eea2000`. Everything after it was written for this event.
@@ -66,7 +79,8 @@ Tabir closes that gap without giving the agents a secret.
 - An hourly posture guard compares every visible zone against a baseline and the written policy. When something changes,
   the `siasat` agent (a non-interactive Claude session limited to read-only `tabir` commands) explains the change and says
   whether it was expected.
-- A bilingual (English and Bahasa Melayu) dashboard on GitHub Pages shows aggregate usage. It never shows zone names.
+- A bilingual (English and Bahasa Melayu) dashboard, served from our own host and rebuilt every hour, shows aggregate
+  usage. It never shows zone names.
 
 ## Where we use Terminal 3
 

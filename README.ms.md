@@ -2,10 +2,13 @@
 
 <h1 align="center">Tabir</h1>
 
-<p align="center"><b>Cloudflare untuk ejen AI, dengan token dimeterai dalam kontrak Terminal 3.</b><br>
-<img src="https://img.shields.io/badge/lesen-MIT-181818" alt="Lesen MIT"> <img src="https://img.shields.io/badge/berjalan%20di-Terminal%203%20TEE-ff2f00" alt="Berjalan di Terminal 3 TEE"> <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-181818" alt="Node 22.18 atau lebih baharu"><br>
-<a href="#cuba-tanpa-talian">Cuba tanpa talian</a> · <a href="#jalankan-pada-penyewa-sendiri">Jalankan</a> · <a href="#ujian">Ujian</a> · <a href="#batasan">Batasan</a> · <a href="README.md">English</a><br>
-Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a></p>
+<p align="center"><img src="https://img.shields.io/badge/lesen-MIT-181818" alt="Lesen MIT"> <img src="https://img.shields.io/badge/berjalan%20di-Terminal%203%20TEE-ff2f00" alt="Berjalan di Terminal 3 TEE"> <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-181818" alt="Node 22.18 atau lebih baharu"></p>
+
+<p align="center"><b>Cloudflare untuk ejen AI, dengan token dimeterai dalam kontrak Terminal 3.</b> · <i>Cloudflare for AI agents, with the token sealed in a Terminal 3 contract.</i><br>
+<a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#cuba-tanpa-talian">Demo tanpa talian</a> · <a href="#batasan">Batasan</a> · <a href="README.md">English</a><br>
+Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://github.com/sasateguh">Sasa Teguh</a></p>
+
+Pada 18 Disember 2026 jam 01:07 UTC, papan langsung memaparkan 118 panggilan kontrak testnet, sama dengan kiraan Terminal 3 sendiri, merentas 85 zon Cloudflare dalam 2 akaun yang dimeterai.
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Papan Tabir di desktop, data demo luar talian"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Papan Tabir di iPhone, data demo luar talian"></p>
 
@@ -13,6 +16,19 @@ Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a></p>
 
 **Tabir membolehkan ejen AI membaca Cloudflare tanpa pernah memegang token Cloudflare.** Token itu dimeterai di dalam
 kontrak TEE Terminal 3. Setiap ejen ada DID sendiri dan hanya boleh memanggil fungsi yang dibenarkan oleh gerannya.
+
+## Juri dalam 2 minit
+
+1. **Buka papan langsung**, pautan laman web dalam panel About repo ini. Ia dibina semula setiap jam daripada Terminal 3:
+   DID org, penyewa dan empat ejen, panggilan setiap ejen sehari, panggilan ditolak, kredit penyewa dan `seq_no` log
+   aktiviti terbaharu. Kiraan panggilannya disemak dengan kiraan harian Terminal 3 sendiri, dan halaman itu menyatakan sama
+   ada keduanya sepadan.
+2. **Jalankan demo tanpa talian** (di bawah). Satu arahan, tiada pemasangan, tiada kunci. Ia menunjukkan percubaan purge oleh
+   ejen ditolak.
+3. **Baca kontrak.** [`kontrak/src/fungsi.rs`](kontrak/src/fungsi.rs) memegang senarai laluan yang dibenarkan; token tidak pernah
+   keluar dari TEE.
+4. **Baca peraturan yang kami pegang.** [Apa yang Tabir tidak akan buat](#apa-yang-tabir-tidak-akan-buat) dan
+   [Batasan](#batasan), termasuk sebab pengawal menjeda dirinya bila kredit hampir habis.
 
 Dibina untuk **Terminal 3 Build+Scale Agent Micro Grant** (DoraHacks, November hingga Disember 2026). Komit pertama repo ini
 ialah `eea2000`. Semua selepasnya ditulis untuk acara ini.
@@ -61,7 +77,8 @@ Tabir menutup jurang itu tanpa memberi ejen sebarang token.
 - Pengawal postur setiap jam membandingkan setiap zon yang kelihatan dengan garis asas dan dasar bertulis. Bila ada
   perubahan, ejen `siasat` (sesi Claude bukan interaktif yang terhad kepada arahan `tabir` baca sahaja) menerangkan
   perubahan itu dan menyatakan sama ada ia dijangka.
-- Papan dwibahasa (BM dan EN) di GitHub Pages memaparkan penggunaan agregat. Ia tidak pernah memaparkan nama zon.
+- Papan dwibahasa (BM dan EN), dihos pada pelayan kami sendiri dan dibina semula setiap jam, memaparkan penggunaan
+  agregat. Ia tidak pernah memaparkan nama zon.
 
 ## Di mana kami guna Terminal 3
 

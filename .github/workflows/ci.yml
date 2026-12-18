@@ -29,3 +29,14 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: bash demo/run.sh
+  demo-bash32:
+    name: offline demo under bash 3.2 (macOS default shell)
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: /bin/bash --version | head -1
+      - run: /bin/bash demo/run.sh
