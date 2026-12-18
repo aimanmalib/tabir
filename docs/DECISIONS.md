@@ -19,5 +19,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0013](decisions/0013-pixel-world-hero.md) | A pixel world on a canvas as the dashboard hero | accepted | 2026-12-18 |
 | [0014](decisions/0014-watcher-tops-up-more-than-once.md) | The watcher may top its agent up more than once in a run | accepted | 2026-12-18 |
 | [0015](decisions/0015-triage-and-interactive-agents-read-for-real.md) | The triage and interactive agents read Cloudflare for real | accepted | 2026-12-18 |
+| [0016](decisions/0016-no-outside-members-yet.md) | Outside users run their own tenant, not a seat in ours | accepted | 2026-12-18 |
 
 A new decision adds a file in `decisions/` and a row here.

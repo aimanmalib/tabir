@@ -147,7 +147,9 @@ run spends real credits.
 - **Signed usage reports are not used.** Their body format is not documented, so the dashboard counts calls from the
   activity log and checks them against the official daily count.
 - **The triage agent is advisory.** `siasat` explains a change and suggests an action. It cannot act, and a person decides.
-- **Single tenant.** One Terminal 3 tenant and one config folder. There is no hosted service and no multi-user setup.
+- **Single tenant.** One Terminal 3 tenant and one config folder. There is no hosted service and no multi-user setup:
+  a tenant can read every entry in its own secrets map, so a member's token sealed there would not be private. Other
+  people run their own tenant (ADR-0016).
 
 ## What Tabir will not do
 

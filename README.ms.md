@@ -149,7 +149,8 @@ kerana setiap larian membelanjakan kredit sebenar.
 - **Ejen siasat hanya menasihati.** `siasat` menerangkan perubahan dan mencadangkan tindakan. Ia tidak boleh bertindak;
   manusia yang memutuskan.
 - **Satu penyewa.** Satu penyewa Terminal 3 dan satu folder config. Tiada perkhidmatan berhos dan tiada persediaan
-  berbilang pengguna.
+  berbilang pengguna: penyewa boleh membaca setiap entri dalam peta rahsianya sendiri, jadi token ahli yang dimeterai di
+  situ tidak peribadi. Orang lain menjalankan penyewa mereka sendiri (ADR-0016).
 
 ## Apa yang Tabir tidak akan buat
 
