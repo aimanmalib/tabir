@@ -5,7 +5,7 @@
 <p align="center"><img src="https://img.shields.io/badge/lesen-MIT-181818" alt="Lesen MIT"> <img src="https://img.shields.io/badge/berjalan%20di-Terminal%203%20TEE-ff2f00" alt="Berjalan di Terminal 3 TEE"> <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-181818" alt="Node 22.18 atau lebih baharu"></p>
 
 <p align="center"><b>Cloudflare untuk ejen AI, dengan token dimeterai dalam kontrak Terminal 3.</b> · <i>Cloudflare for AI agents, with the token sealed in a Terminal 3 contract.</i><br>
-<a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#cuba-tanpa-talian">Demo tanpa talian</a> · <a href="#batasan">Batasan</a> · <a href="README.md">English</a><br>
+<a href="https://tabir.sasateguh.com/">Papan langsung</a> · <a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#cuba-tanpa-talian">Demo tanpa talian</a> · <a href="#batasan">Batasan</a> · <a href="README.md">English</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://github.com/sasateguh">Sasa Teguh</a></p>
 
 Pada 18 Disember 2026 jam 01:07 UTC, papan langsung memaparkan 118 panggilan kontrak testnet, sama dengan kiraan Terminal 3 sendiri, merentas 85 zon Cloudflare dalam 2 akaun yang dimeterai.
@@ -19,7 +19,7 @@ kontrak TEE Terminal 3. Setiap ejen ada DID sendiri dan hanya boleh memanggil fu
 
 ## Juri dalam 2 minit
 
-1. **Buka papan langsung**, pautan laman web dalam panel About repo ini. Ia dibina semula setiap jam daripada Terminal 3:
+1. **Buka [papan langsung](https://tabir.sasateguh.com/).** Ia dibina semula setiap jam daripada Terminal 3:
    DID org, penyewa dan empat ejen, panggilan setiap ejen sehari, panggilan ditolak, kredit penyewa dan `seq_no` log
    aktiviti terbaharu. Kiraan panggilannya disemak dengan kiraan harian Terminal 3 sendiri, dan halaman itu menyatakan sama
    ada keduanya sepadan.
