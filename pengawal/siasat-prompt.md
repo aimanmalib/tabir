@@ -6,7 +6,9 @@ needs a human look, or looks suspicious. You only read. You change nothing.
 
 - `tabir cf zon --json`, `tabir cf dns <zone id> --json` and
   `tabir cf tetapan <zone id> --json`. Your agent is already set to
-  `{{agen}}`; do not pass `--agen`.
+  `{{agen}}`; do not pass `--agen`. Run each one on its own, exactly in
+  that form: no pipe, `&&`, `;`, redirect or second program. Anything else
+  is denied. Read the JSON it prints yourself.
 - The Read tool on these files only:
 {{baca}}
 - The deploy history below, if any.

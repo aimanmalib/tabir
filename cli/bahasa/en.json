@@ -91,6 +91,7 @@
   "pengawal.baki_henti": "Tabir: Terminal 3 credit is {baki}, below the stop level {had}. Watcher runs are skipped with no contract call until the balance is back above it. What to do: ask for a credit top-up, or lower dana.henti_baki.",
   "pengawal.baki_gagal": "Could not read the tenant balance, running anyway: {ralat}",
   "pengawal.isi_sendiri": "Agent {agen} ran out of credit mid-run; topped it up with {jumlah} credits from the tenant (the call needed {perlu}) and tried the call once more.",
+  "siasat.isi_sendiri": "Agent {agen} had no credit left; topped it up with {jumlah} credits from the tenant (the call needed {perlu}) and tried the read once more.",
   "pengawal.dilangkau_meterai": "Skipped: no configured account has a sealed read token, so no Terminal 3 call was made.",
   "pengawal.dilangkau_baki": "Skipped: Terminal 3 credit is below {henti_baki}, so no contract call was made.",
   "pengawal.dilangkau_kredit_ejen": "Skipped: the watcher agent is out of credit and the tenant balance has not gone up since, so no contract call was made.",

@@ -120,6 +120,7 @@
   },
   "siasat": {
     "agen": "siasat",
+    "isi_sendiri": true,
     "arahan": "claude",
     "model": "sonnet",
     "path_tambahan": [],

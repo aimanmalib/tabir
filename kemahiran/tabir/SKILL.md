@@ -13,7 +13,8 @@ hold it, and you do not need it.
 
 Run `tabir cf …` with the agent you were given (`--agen <name>`, or the
 `TABIR_AGEN` already set in your environment). Add `--json` when you will
-read the output yourself.
+read the output yourself. Run each `tabir` command on its own: a session
+that only allows `tabir cf …` denies a pipe, `&&` or a second program.
 
 - `tabir cf zon --json`: zones in every configured account.
 - `tabir cf dns <zone id> --json`: every DNS record of one zone.

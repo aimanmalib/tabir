@@ -91,6 +91,7 @@
   "pengawal.baki_henti": "Tabir: kredit Terminal 3 ialah {baki}, di bawah paras henti {had}. Larian pengawal dilangkau tanpa panggilan kontrak sehingga baki kembali melepasinya. Apa perlu dibuat: minta tambah nilai kredit, atau turunkan dana.henti_baki.",
   "pengawal.baki_gagal": "Baki penyewa tidak dapat dibaca, larian diteruskan: {ralat}",
   "pengawal.isi_sendiri": "Kredit ejen {agen} habis di tengah larian; diisi {jumlah} kredit dari penyewa (panggilan memerlukan {perlu}) dan panggilan itu dicuba sekali lagi.",
+  "siasat.isi_sendiri": "Kredit ejen {agen} habis; diisi {jumlah} kredit dari penyewa (panggilan memerlukan {perlu}) dan bacaan itu dicuba sekali lagi.",
   "pengawal.dilangkau_meterai": "Dilangkau: tiada akaun dalam config yang ada token baca dimeterai, jadi tiada panggilan Terminal 3 dibuat.",
   "pengawal.dilangkau_baki": "Dilangkau: kredit Terminal 3 di bawah {henti_baki}, jadi tiada panggilan kontrak dibuat.",
   "pengawal.dilangkau_kredit_ejen": "Dilangkau: kredit ejen pengawal habis dan baki penyewa belum naik sejak itu, jadi tiada panggilan kontrak dibuat.",

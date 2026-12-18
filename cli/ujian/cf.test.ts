@@ -1,3 +1,5 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { lari, rumahSementara, type Rumah } from "./bantu.ts";
 
@@ -16,6 +18,15 @@ describe("tabir cf (mock)", () => {
       expect(z.id).toMatch(/^[0-9a-f]{32}$/);
       expect(z.name.endsWith(".example.test")).toBe(true);
     }
+  });
+
+  it("reads only sealed accounts once any token is sealed, so an unsealed label does not fail the command", async () => {
+    writeFileSync(join(r.konfig, "cincangan.json"), JSON.stringify({ cf_kedua: "0".repeat(64) }));
+    const k = await lari(["cf", "zon", "--json"], r.env);
+    expect(k.kod).toBe(0);
+    const zon = JSON.parse(k.keluar) as { akaun: string }[];
+    expect(zon.length).toBeGreaterThan(0);
+    expect(new Set(zon.map((z) => z.akaun))).toEqual(new Set(["kedua"]));
   });
 
   it("limits to one account with --akaun", async () => {

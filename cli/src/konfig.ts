@@ -45,6 +45,8 @@ export interface Konfig {
 export interface KonfigSiasat {
   /** Agent identity the triage session reads Cloudflare as. */
   agen: string;
+  /** A `tabir cf` read inside the triage session tops its agent up once from the tenant when it ran dry (never below dana.henti_baki). */
+  isi_sendiri: boolean;
   /** Claude Code launcher (`claude`, or a wrapper that picks an account). Empty = queue only, no triage. */
   arahan: string;
   model: string;

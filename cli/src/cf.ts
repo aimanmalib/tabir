@@ -1,6 +1,7 @@
 // `tabir cf zon|dns|tetapan|purge`: Cloudflare through the tabir-cf contract.
 import { KontrakRalat, TabirRalat, type CfRespons } from "./klien.ts";
 import { cetak, pilihAgen, type Konteks } from "./konteks.ts";
+import { bacaCincangan, pecahAkaun } from "./rahsia.ts";
 
 interface Zon {
   akaun: string;
@@ -27,10 +28,17 @@ export async function semuaHalaman(kx: Konteks, agen: string, akaun: string, lal
   return keluar;
 }
 
+/**
+ * Accounts to read: --akaun, else the accounts the watcher reads (sealed ones,
+ * same rule as the watcher, so one unsealed label does not fail the whole
+ * command). Before anything is sealed, the configured list as is.
+ */
 function senaraiAkaun(kx: Konteks, akaun: string | undefined): string[] {
   if (akaun) return [akaun];
-  if (kx.k.akaun.length === 0) throw new TabirRalat("ralat.tiada_akaun", {}, 2);
-  return kx.k.akaun;
+  const adaMeterai = Object.keys(bacaCincangan(kx.k.rahsia.cincangan_fail)).length > 0;
+  const senarai = adaMeterai ? pecahAkaun(kx.k).aktif : kx.k.akaun;
+  if (senarai.length === 0) throw new TabirRalat("ralat.tiada_akaun", {}, 2);
+  return senarai;
 }
 
 export async function zon(kx: Konteks, akaun: string | undefined, agen = pilihAgen(kx)): Promise<Zon[]> {

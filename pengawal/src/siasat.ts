@@ -3,7 +3,7 @@
 // `siasat` agent) and Read a short list of files; everything else is denied.
 // The change itself is untrusted data, escaped so it cannot close its marker.
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { KonfigSiasat } from "../../cli/src/konfig.ts";
@@ -133,9 +133,25 @@ export function binaPrompt(templat: string, skill: string, b: Bahan): string {
   return templat.replace(/\{\{([a-z_]+)\}\}/g, (m, n: string) => isi[n] ?? m);
 }
 
+/**
+ * Read rules for the listed files. A symlinked file is checked against its
+ * target, so the target gets a rule of its own (a live triage was denied a
+ * symlinked reference file before this).
+ */
+export function aturanBaca(baca: string[], sebenar: (f: string) => string = realpathSync): string[] {
+  const laluan = baca.flatMap((f) => {
+    try {
+      return [f, sebenar(f)];
+    } catch {
+      return [f];
+    }
+  });
+  return [...new Set(laluan)].map((f) => `Read(/${f})`);
+}
+
 /** Arguments for Claude Code; the prompt goes through stdin (the tool lists are variadic). */
-export function hujahClaude(k: KonfigSiasat, baca: string[]): string[] {
-  const benar = [...BASH_BENAR, ...baca.map((f) => `Read(/${f})`)];
+export function hujahClaude(k: KonfigSiasat, baca: string[], sebenar?: (f: string) => string): string[] {
+  const benar = [...BASH_BENAR, ...aturanBaca(baca, sebenar)];
   return [
     "-p", "--model", k.model, "--output-format", "stream-json", "--verbose",
     "--tools", ALAT_ADA, "--allowedTools", benar.join(","), "--disallowedTools", ALAT_DILARANG.join(","),

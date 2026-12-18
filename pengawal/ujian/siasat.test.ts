@@ -1,5 +1,5 @@
 // The triage session: output schema, prompt safety, tool limits, launch.
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -8,7 +8,7 @@ import { TabirRalat } from "../../cli/src/klien.ts";
 import { muat } from "../../cli/src/konfig.ts";
 import { pilihAgen, type Konteks } from "../../cli/src/konteks.ts";
 import {
-  bacaStrim, binaPrompt, dataSelamat, hujahClaude, lantai, nampakSuntikan, repoUntuk, sahkan, siasat, SiasatRalat,
+  bacaStrim, binaPrompt, dataSelamat, FAIL_PROMPT, FAIL_SKILL, hujahClaude, lantai, nampakSuntikan, repoUntuk, sahkan, siasat, SiasatRalat,
   type Jalankan,
 } from "../src/siasat.ts";
 import { perubahan, strim } from "./bantu-siasat.ts";
@@ -88,6 +88,25 @@ describe("session limits", () => {
     expect(nilai("--setting-sources")).toBe("project");
     expect(h).toContain("--strict-mcp-config");
     expect(h).not.toContain(SAH.sebab);
+  });
+
+  it("gives a symlinked reference file a Read rule for its target too", () => {
+    const d = mkdtempSync(join(tmpdir(), "siasat-pautan-"));
+    try {
+      writeFileSync(join(d, "asal.md"), "x");
+      symlinkSync(join(d, "asal.md"), join(d, "pautan.md"));
+      const h = hujahClaude(k, [join(d, "pautan.md")]);
+      const benar = h[h.indexOf("--allowedTools") + 1]?.split(",") ?? [];
+      expect(benar).toContain(`Read(/${join(d, "pautan.md")})`);
+      expect(benar).toContain(`Read(/${realpathSync(join(d, "asal.md"))})`);
+    } finally {
+      rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  it("tells the session to run each tabir command alone (a pipe is denied)", () => {
+    expect(readFileSync(FAIL_PROMPT, "utf8")).toMatch(/no pipe/);
+    expect(readFileSync(FAIL_SKILL, "utf8")).toMatch(/on its own/);
   });
 
   it("pins the CLI to the siasat agent: another agent's key cannot be borrowed", () => {

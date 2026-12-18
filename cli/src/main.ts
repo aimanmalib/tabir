@@ -6,6 +6,7 @@ import { perintahDns, perintahPurge, perintahTetapan, perintahZon } from "./cf.t
 import { KontrakRalat, TabirRalat, type T3Klien } from "./klien.ts";
 import { muat, type Konfig } from "./konfig.ts";
 import type { Konteks } from "./konteks.ts";
+import { klienIsiSendiri } from "./isi.ts";
 import { perintahGuna, perintahLog } from "./log.ts";
 import { OlokKlien } from "./olok.ts";
 import { perintahMeterai, perintahPeriksa } from "./rahsia.ts";
@@ -19,6 +20,7 @@ export interface Io {
   klien?: (k: Konfig) => T3Klien;
   penyedia?: (k: Konfig) => PenyediaT3;
   sekarang?: () => number;
+  tidur?: (ms: number) => Promise<void>;
 }
 
 const PILIHAN = {
@@ -46,6 +48,25 @@ export async function klienLalai(k: Konfig, env: NodeJS.ProcessEnv, sekarang: ()
   if (env.TABIR_OLOK === "1") return new OlokKlien(undefined, sekarang);
   const { T3nKlien } = await import("./t3n.ts");
   return new T3nKlien(k);
+}
+
+/**
+ * Inside a `siasat` triage session (TABIR_AGEN_KUNCI pins the triage agent) a
+ * `tabir cf` read whose agent ran dry tops it up once from the tenant and
+ * tries again, so the verdict rests on the read and not on an empty agent.
+ * Outside a triage session, and for purge, the client is returned as is.
+ */
+export function klienPerintah(
+  klien: T3Klien, k: Konfig, env: NodeJS.ProcessEnv, perintah: string, sub: string | undefined,
+  o: { t: Terjemah; tulisRalat: (teks: string) => void; tidur: (ms: number) => Promise<void> },
+): T3Klien {
+  const agen = k.siasat.agen;
+  if (perintah !== "cf" || sub === "purge" || !k.siasat.isi_sendiri || !agen || env.TABIR_AGEN_KUNCI !== agen) return klien;
+  return klienIsiSendiri(klien, {
+    isi: k.dana.isi, maks: 1, baki: () => klien.bakiPenyewa(), henti_baki: k.dana.henti_baki,
+    tunggu: () => o.tidur(k.pengawal.isi_tunggu_ms),
+    dicatat: (i) => o.tulisRalat(o.t("siasat.isi_sendiri", { agen, jumlah: i.jumlah, perlu: i.perlu })),
+  });
 }
 
 async function penyediaLalai(k: Konfig, env: NodeJS.ProcessEnv): Promise<PenyediaT3> {
@@ -77,7 +98,9 @@ export async function jalan(argv: string[], env: NodeJS.ProcessEnv, io: Io): Pro
     const sekarang = io.sekarang ?? Date.now;
     const kx: Konteks = {
       k, t, env, json: v.json, agenBendera: v.agen, tulis: io.tulis,
-      klien: io.klien ? io.klien(k) : await klienLalai(k, env, sekarang),
+      klien: klienPerintah(io.klien ? io.klien(k) : await klienLalai(k, env, sekarang), k, env, perintah, sub, {
+        t, tulisRalat: io.tulisRalat, tidur: io.tidur ?? ((ms) => new Promise((r) => setTimeout(r, ms))),
+      }),
       bacaRahsia: io.bacaRahsia ?? ((g) => bacaRahsiaTersembunyi(g)),
       sekarang,
     };
