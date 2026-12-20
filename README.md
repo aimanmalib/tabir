@@ -5,7 +5,7 @@
 <p align="center"><img src="https://img.shields.io/badge/licence-MIT-181818" alt="MIT licence"> <img src="https://img.shields.io/badge/runs%20on-Terminal%203%20TEE-ff2f00" alt="Runs on Terminal 3 TEE"> <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-181818" alt="Node 22.18 or newer"></p>
 
 <p align="center"><b>Cloudflare for AI agents, with the token sealed in a Terminal 3 contract.</b> · <i>Cloudflare untuk ejen AI, dengan token dimeterai dalam kontrak Terminal 3.</i><br>
-<a href="https://tabir.sasateguh.com/">Live dashboard</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="#try-it-offline">Offline demo</a> · <a href="#limitations">Limitations</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+<a href="https://youtu.be/gqc1GM8CotM"><b>▶︎ Demo video, 75 s</b></a> · <a href="https://tabir.sasateguh.com/">Live dashboard</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="#try-it-offline">Offline demo</a> · <a href="#limitations">Limitations</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://github.com/sasateguh">Sasa Teguh</a></p>
 
 On 18 December 2026 at 01:07 UTC the live dashboard showed 118 testnet contract calls, equal to Terminal 3's own count, across 85 Cloudflare zones in 2 sealed accounts.
