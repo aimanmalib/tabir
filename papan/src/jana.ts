@@ -9,6 +9,7 @@ import { PapanBocor, semakData, semakHalaman } from "./kawal.ts";
 import { bina } from "./halaman.ts";
 import { binaJalankan } from "./jalankan.ts";
 import { kumpul, namaZon, type DataPapan, type Sumber } from "./model.ts";
+import { nilaiPemilikan } from "./pemilikan.ts";
 import { binaSumber } from "./sumber.ts";
 
 const AKAR = fileURLToPath(new URL("..", import.meta.url));
@@ -39,7 +40,7 @@ export interface FailSiap {
 }
 
 type KonfigPapan = {
-  papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "kos_baca" | "video">>;
+  papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "kos_baca" | "video" | "pemilikan">>;
   operator?: Pick<Konfig["operator"], "kredit">;
 };
 
@@ -117,7 +118,7 @@ const bacaKad = (): Buffer => readFileSync(join(AKAR, "..", "brand", KAD_BRAND))
 
 function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: HalamanSiap[]; data: DataPapan; zon: string[] } {
   const zon = namaZon(s);
-  const data = kumpul(s, k.papan.hari, k.papan.kos_baca);
+  const data = kumpul(s, k.papan.hari, k.papan.kos_baca, k.papan.pemilikan);
   semakData(data, zon);
   const url = urlAwam(k);
   const css = readFileSync(join(AKAR, "src", "gaya.css"), "utf8");
@@ -228,6 +229,9 @@ export async function jalanProses(
       writeFileSync(f, JSON.stringify(s, null, 1) + "\n", { mode: 0o600 });
     }
     tulis(fail, keluar);
+    // A present but unusable owner list hides the line; say why instead of dropping it silently.
+    const am = nilaiPemilikan(s.zonDibaca, k.papan.pemilikan).amaran;
+    if (am) process.stderr.write(`${t(`jana.pemilikan_${am.jenis}`, am.jenis === "bentuk" ? { medan: am.medan } : am.jenis === "luar" ? { n: am.n } : {})}\n`);
     process.stdout.write(`${fail.map((h) => join(keluar, h.fail)).join("\n")}\n`);
     if (s.semakan && (s.semakan.terpotong || s.semakan.t3 !== s.semakan.log)) {
       process.stderr.write(`${t("jana.semakan_beza", { t3: s.semakan.t3, log: s.semakan.log })}\n`);

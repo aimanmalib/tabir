@@ -12,6 +12,7 @@ import { bacaCincangan, periksa } from "../../cli/src/rahsia.ts";
 import { bacaRekod } from "../../cli/src/rekod.ts";
 import { senaraiEjen } from "../../cli/src/sedia.ts";
 import { senaraiHari, type StatusLarian, type Sumber } from "./model.ts";
+import { zonDibaca } from "./pemilikan.ts";
 
 const HARI_MS = 86_400_000;
 
@@ -103,5 +104,6 @@ export async function binaSumber(klien: T3Klien, k: KonfigSumber, sekarang: numb
     kredit: kreditTerakhir(barisLarian),
     terakhir: baru ? { seq_no: baru.seq_no, masa: new Date(baru.timestamp_ms).toISOString().replace(/\.\d+Z$/, "Z") } : null,
     operator: { did: operator, panggilan: entri.filter((e) => luar.has(e.actor.toLowerCase())).length },
+    zonDibaca: zonDibaca(k.state),
   };
 }

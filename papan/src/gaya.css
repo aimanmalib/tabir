@@ -138,6 +138,7 @@ thead th { font-weight: 600; }
 .fakta.larian-gagal { border-top-color: var(--kesumba); }
 .fakta.larian-ok, .fakta.larian-asas { border-top-color: var(--hijau); }
 .fakta .nota { font-size: .9rem; }
+.fakta .pemilik-zon { display: block; margin-top: .5rem; color: var(--dakwat); }
 
 .pecahan { display: flex; height: .9rem; gap: 3px; max-width: 46rem; }
 .pecahan span { border-radius: 2px; min-width: 6px; }

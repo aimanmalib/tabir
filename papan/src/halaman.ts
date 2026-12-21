@@ -87,9 +87,13 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
 
   const larian = d.larianTerakhir;
   const kr = d.kredit;
+  // Zones by owner: only with a valid owner list (papan.pemilikan); zones it does not name are said, not dropped.
+  const pm = d.pemilikan;
+  const pemilik = !pm ? "" : `<span class="pemilik-zon">${[t("fakta.pemilikan", { sendiri: nombor(pm.sendiri), klien: nombor(pm.klien) }),
+    pm.tidak_dikelas > 0 ? t("fakta.pemilikan_lain", { n: nombor(pm.tidak_dikelas) }) : ""].filter(Boolean).join(" ")}</span>`;
   const fakta = [
     ["fakta.dinafikan", atauTiada(d.dinafikan), notaNafi, "nafi"],
-    ["fakta.zon", atauTiada(d.zon), t("fakta.zon_nota"), ""],
+    ["fakta.zon", atauTiada(d.zon), `${t("fakta.zon_nota")}${pemilik}`, ""],
     ["fakta.akaun", atauTiada(d.akaun), t("fakta.akaun_nota"), ""],
     ["fakta.larian", larian ? t(`larian.${larian.status}`) : atauTiada(null), larian ? esc(masa(larian.masa)) : "", larian ? `larian-${larian.status}` : "", "teks"],
     ["fakta.kos", atauTiada(kr.kos), kr.kos === null ? "" : t("fakta.kos_nota", { hari: kr.diukur ? labelHari(kr.diukur) : "?" }), "kredit"],
