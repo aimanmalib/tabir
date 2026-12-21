@@ -9,7 +9,7 @@ import type { Konfig } from "./konfig.ts";
 import { bacaRekod, didPenyewa, namaKanonik } from "./rekod.ts";
 import {
   KontrakRalat, KreditRalat, TabirRalat,
-  type Aktiviti, type BacaInput, type Baki, type CfRespons, type HalamanAktiviti, type PilihanLog,
+  type Aktiviti, type BacaInput, type Baki, type CfRespons, type HalamanAktiviti, type HasilLog, type PilihanLog,
   type PurgeInput, type T3Klien,
 } from "./klien.ts";
 
@@ -18,24 +18,30 @@ const HALAMAN_MAKS = 1000;
 
 /**
  * Walk the activity log page by page, newest first, until the window ends
- * (`next_seq` null) or `had` rows are in. A short or empty page with a live
- * cursor is normal (the node caps how much it decrypts per call), so only the
- * cursor ends the walk. A cursor that does not move down also ends it, so a
- * misbehaving node cannot hold the caller in a loop.
+ * (`next_seq` null), `had` rows are in or `halamanMaks` pages were read. A
+ * short or empty page with a live cursor is normal (the node caps how much it
+ * decrypts per call), so only the cursor ends the walk. A cursor that does not
+ * move down also ends it, so a misbehaving node cannot hold the caller in a
+ * loop. Any stop other than the cursor ending is reported as `terpotong`.
  */
 export async function semuaHalaman(
   ambil: (sebelum: number | undefined, had: number) => Promise<HalamanAktiviti>,
   had: number,
-): Promise<Aktiviti[]> {
-  const keluar: Aktiviti[] = [];
+  halamanMaks: number = Infinity,
+): Promise<HasilLog> {
+  const entri: Aktiviti[] = [];
   let sebelum: number | undefined;
-  while (keluar.length < had) {
-    const h = await ambil(sebelum, Math.min(HALAMAN_MAKS, had - keluar.length));
-    keluar.push(...h.entri.slice(0, had - keluar.length));
-    if (h.next_seq === null || (sebelum !== undefined && h.next_seq >= sebelum)) break;
+  for (let halaman = 0; ; ) {
+    const h = await ambil(sebelum, Math.min(HALAMAN_MAKS, had - entri.length));
+    halaman++;
+    const muat = h.entri.slice(0, had - entri.length);
+    entri.push(...muat);
+    if (h.next_seq === null) return { entri, terpotong: muat.length < h.entri.length };
+    if ((sebelum !== undefined && h.next_seq >= sebelum) || entri.length >= had || halaman >= halamanMaks) {
+      return { entri, terpotong: true };
+    }
     sebelum = h.next_seq;
   }
-  return keluar;
 }
 
 function didOrg(k: Konfig): string {
@@ -213,7 +219,7 @@ export class T3nKlien implements T3Klien {
     return this.kontrak(agen, "cf-purge-url", input);
   }
 
-  async log(dariMs: number, had: number, pilihan: PilihanLog = {}): Promise<Aktiviti[]> {
+  async log(dariMs: number, had: number, pilihan: PilihanLog = {}): Promise<HasilLog> {
     try {
       const klien = await this.buka(bacaKunciPenyewa(this.k));
       return await semuaHalaman(async (sebelum, limit) => {
@@ -231,7 +237,7 @@ export class T3nKlien implements T3Klien {
             ...(e.custom ? { custom: e.custom } : {}),
           })),
         };
-      }, had);
+      }, had, pilihan.halamanMaks);
     } catch (e) {
       terjemahRalat(e);
     }

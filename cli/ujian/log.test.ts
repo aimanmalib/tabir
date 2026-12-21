@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { Aktiviti } from "../src/klien.ts";
+import type { Aktiviti, HalamanAktiviti, HasilLog, PilihanLog } from "../src/klien.ts";
 import { ringkasGuna } from "../src/log.ts";
+import { OlokKlien } from "../src/olok.ts";
+import { semuaHalaman } from "../src/t3n.ts";
 import { lari, rumahSementara, type Rumah } from "./bantu.ts";
 
 let r: Rumah;
@@ -11,7 +13,63 @@ const e = (ms: number, actor: string, fn: string, outcome: string): Aktiviti => 
   seq_no: ms, timestamp_ms: ms, actor, contract: "tabir-cf", function: fn, outcome, custom: { ejen_peranan: actor },
 });
 
+const SEKARANG = Date.UTC(2026, 10, 16, 12, 0, 0);
+
+/** A node that serves `jumlah` rows, one per minute back from now, `saiz` rows a page, through the real cursor walk. */
+class Berhalaman extends OlokKlien {
+  readonly diminta: (number | undefined)[] = [];
+  readonly pilihan: PilihanLog[] = [];
+  private readonly jumlah: number;
+  private readonly saiz: number;
+  constructor(jumlah: number, saiz: number) {
+    super("/tiada", () => SEKARANG);
+    this.jumlah = jumlah;
+    this.saiz = saiz;
+  }
+  override async log(dariMs: number, had: number, pilihan: PilihanLog = {}): Promise<HasilLog> {
+    this.pilihan.push(pilihan);
+    const semua = Array.from({ length: this.jumlah }, (_, i) =>
+      e(SEKARANG - i * 60_000, "did:t3n:pengawal", "cf-baca", "success")).map((x, i) => ({ ...x, seq_no: this.jumlah - i }))
+      .filter((x) => x.timestamp_ms >= dariMs);
+    return semuaHalaman(async (sebelum): Promise<HalamanAktiviti> => {
+      this.diminta.push(sebelum);
+      const baki = semua.filter((x) => sebelum === undefined || x.seq_no < sebelum);
+      const halaman = baki.slice(0, this.saiz);
+      return { entri: halaman, next_seq: baki.length > this.saiz ? (halaman.at(-1)?.seq_no ?? null) : null };
+    }, had, pilihan.halamanMaks);
+  }
+}
+
 describe("tabir log / guna", () => {
+  it("reads every page of the window, past 500 rows", async () => {
+    const klien = new Berhalaman(1300, 300);
+    const h = await lari(["guna", "--hari", "1", "--json"], r.env, { klien: () => klien });
+    expect(h.kod).toBe(0);
+    expect(h.ralat).toBe("");
+    const g = JSON.parse(h.keluar) as { hari: string; jumlah: number }[];
+    expect(g.reduce((n, x) => n + x.jumlah, 0)).toBe(1300);
+    expect(klien.diminta).toHaveLength(5);
+    const log = JSON.parse((await lari(["log", "--jam", "24", "--json"], r.env, { klien: () => new Berhalaman(1300, 300) })).keluar);
+    expect(log).toHaveLength(1300);
+  });
+
+  it("warns and exits non-zero when the page cap cuts the window short", async () => {
+    const rumah = rumahSementara({ akaun: ["utama"], log: { had_halaman: 2 } });
+    try {
+      for (const bahasa of ["en", "ms"]) {
+        const klien = new Berhalaman(1300, 300);
+        const h = await lari(["guna", "--hari", "1", "--json"], { ...rumah.env, TABIR_BAHASA: bahasa }, { klien: () => klien });
+        expect(h.kod).toBe(3);
+        expect(klien.pilihan[0]?.halamanMaks).toBe(2);
+        expect(klien.diminta).toHaveLength(2);
+        expect(JSON.parse(h.keluar).reduce((n: number, x: { jumlah: number }) => n + x.jumlah, 0)).toBe(600);
+        expect(h.ralat).toMatch(bahasa === "en" ? /Truncated: stopped after 2 pages/ : /Terpotong: berhenti selepas 2 halaman/);
+      }
+    } finally {
+      rumah.buang();
+    }
+  });
+
   it("shows only entries inside the --jam window", async () => {
     const satu = JSON.parse((await lari(["log", "--jam", "1", "--json"], r.env)).keluar) as Aktiviti[];
     const sehari = JSON.parse((await lari(["log", "--json"], r.env)).keluar) as Aktiviti[];

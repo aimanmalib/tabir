@@ -71,7 +71,7 @@ export async function binaSumber(klien: T3Klien, k: KonfigSumber, sekarang: numb
   const hariIni = Date.parse(`${dijana.slice(0, 10)}T00:00:00Z`);
   const ejen = senaraiEjen(k);
 
-  const entri = await klien.log(dari, k.papan.had_log, { ejenSahaja: true });
+  const { entri, terpotong } = await klien.log(dari, k.papan.had_log, { ejenSahaja: true });
   // Name each row by the agent's DID when the call carried no role label.
   const peranan = new Map(ejen.map((e) => [e.did, e.peranan]));
   const guna = ringkasGuna(entri).map((g) => ({ ...g, peranan: peranan.get(g.ejen) ?? g.peranan }));
@@ -84,7 +84,7 @@ export async function binaSumber(klien: T3Klien, k: KonfigSumber, sekarang: numb
       hingga: new Date(hariIni - HARI_MS).toISOString().slice(0, 10),
       t3: await klien.kiraAktiviti(dari, hariIni),
       log: entri.filter((e) => e.timestamp_ms < hariIni).length,
-      terpotong: entri.length >= k.papan.had_log,
+      terpotong,
     };
   }
 

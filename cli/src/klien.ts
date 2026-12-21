@@ -48,6 +48,15 @@ export interface PilihanLog {
   hinggaMs?: number;
   /** Keep only calls made by agents (the rows Terminal 3 counts for the org). */
   ejenSahaja?: boolean;
+  /** Most pages to read before giving up (each page is one request); unset = no page cap. */
+  halamanMaks?: number;
+}
+
+/** Rows read from the activity log, and whether the walk stopped before the window ended. */
+export interface HasilLog {
+  entri: Aktiviti[];
+  /** True when a row or page cap (or a cursor that stopped moving) ended the walk with older rows still in the window. */
+  terpotong: boolean;
 }
 
 export interface Baki {
@@ -61,8 +70,8 @@ export interface T3Klien {
   cfBaca(agen: string, input: BacaInput): Promise<CfRespons>;
   /** Call `cf-purge-url` as the given agent. */
   cfPurge(agen: string, input: PurgeInput): Promise<CfRespons>;
-  /** Org activity log since `dariMs`, newest first, all pages up to `had` rows (tenant key). */
-  log(dariMs: number, had: number, pilihan?: PilihanLog): Promise<Aktiviti[]>;
+  /** Org activity log since `dariMs`, newest first, all pages up to `had` rows or `pilihan.halamanMaks` pages (tenant key). */
+  log(dariMs: number, had: number, pilihan?: PilihanLog): Promise<HasilLog>;
   /** Terminal 3's own count of calls the org's agents made in `[dariMs, hinggaMs)`, whole UTC days (tenant key). */
   kiraAktiviti(dariMs: number, hinggaMs: number): Promise<number>;
   /** Write one value into the tenant `secrets` map (tenant key). */

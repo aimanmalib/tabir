@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Aktiviti, HalamanAktiviti, PilihanLog } from "../../cli/src/klien.ts";
+import type { Aktiviti, HalamanAktiviti, HasilLog, PilihanLog } from "../../cli/src/klien.ts";
 import { muat, type Konfig } from "../../cli/src/konfig.ts";
 import { OlokKlien } from "../../cli/src/olok.ts";
 import { semuaHalaman } from "../../cli/src/t3n.ts";
@@ -32,9 +32,10 @@ class Palsu extends OlokKlien {
     this.senarai = senarai;
     this.kiraan = kiraan;
   }
-  override async log(dariMs: number, had: number, pilihan?: PilihanLog): Promise<Aktiviti[]> {
+  override async log(dariMs: number, had: number, pilihan?: PilihanLog): Promise<HasilLog> {
     this.panggilanLog.push({ dariMs, had, pilihan });
-    return this.senarai.filter((e) => e.timestamp_ms >= dariMs).slice(0, had);
+    const semua = this.senarai.filter((e) => e.timestamp_ms >= dariMs);
+    return { entri: semua.slice(0, had), terpotong: semua.length > had };
   }
   override async kiraAktiviti(dariMs: number, hinggaMs: number): Promise<number> {
     this.panggilanKira.push([dariMs, hinggaMs]);
@@ -70,18 +71,29 @@ describe("reading the activity log", () => {
     ];
     const diminta: (number | undefined)[] = [];
     const r = await semuaHalaman(async (sebelum) => (diminta.push(sebelum), halaman.shift()!), 100);
-    expect(r.map((e) => e.seq_no)).toEqual([9, 8, 5]);
+    expect(r.entri.map((e) => e.seq_no)).toEqual([9, 8, 5]);
+    expect(r.terpotong).toBe(false);
     expect(diminta).toEqual([undefined, 7, 5]);
   });
 
   it("stops at the row cap and when the cursor does not move down", async () => {
     let n = 0;
     const tetap = async (): Promise<HalamanAktiviti> => (n++, { entri: [entri(1, 1, "x")], next_seq: 4 });
-    expect(await semuaHalaman(tetap, 100)).toHaveLength(2);
+    expect(await semuaHalaman(tetap, 100)).toMatchObject({ entri: { length: 2 }, terpotong: true });
     expect(n).toBe(2);
     const banyak = async (_s: number | undefined, had: number): Promise<HalamanAktiviti> =>
       ({ entri: Array.from({ length: had + 5 }, (_, i) => entri(i, i, "x")), next_seq: 1 });
-    expect(await semuaHalaman(banyak, 3)).toHaveLength(3);
+    expect(await semuaHalaman(banyak, 3)).toMatchObject({ entri: { length: 3 }, terpotong: true });
+  });
+
+  it("stops at the page cap and says the window was cut short", async () => {
+    let n = 0;
+    const tanpaHujung = async (s: number | undefined): Promise<HalamanAktiviti> =>
+      (n++, { entri: [entri(s ?? 100, 1, "x")], next_seq: (s ?? 100) - 1 });
+    expect(await semuaHalaman(tanpaHujung, Infinity, 4)).toMatchObject({ entri: { length: 4 }, terpotong: true });
+    expect(n).toBe(4);
+    const habis = async (): Promise<HalamanAktiviti> => ({ entri: [entri(1, 1, "x")], next_seq: null });
+    expect(await semuaHalaman(habis, Infinity, 1)).toMatchObject({ entri: { length: 1 }, terpotong: false });
   });
 });
 
@@ -117,7 +129,7 @@ describe("building the sources", () => {
   it("marks a disagreement, and a log cut at its cap, as not matching", async () => {
     const beza = await binaSumber(new Palsu(log, () => 5), k, SEKARANG);
     expect(kumpul(beza, k.papan.hari).semakan).toMatchObject({ t3: 5, log: 3, sepadan: false });
-    k.papan.had_log = 4;
+    k.papan.had_log = log.length - 1;
     const potong = await binaSumber(new Palsu(log, () => 3), k, SEKARANG);
     expect(potong.semakan?.terpotong).toBe(true);
     expect(kumpul(potong, k.papan.hari).semakan?.sepadan).toBe(false);

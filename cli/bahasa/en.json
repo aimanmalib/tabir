@@ -22,6 +22,7 @@
   "lajur.jumlah": "Calls",
   "lajur.dinafikan": "Denied",
   "lajur.ralat": "Errors",
+  "log.terpotong": "Truncated: stopped after {halaman} pages of the activity log, so older rows in this window are missing. Use a shorter window, or raise log.had_halaman in tabir.json.",
   "lajur.fail": "File",
   "lajur.baris": "Line",
   "lajur.agen": "Agent",

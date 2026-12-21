@@ -20,7 +20,8 @@ export interface Konfig {
   agen: { lalai: string; folder: string; nama: string[] };
   state: string;
   cf: { per_halaman: number; had_halaman: number };
-  log: { jam: number; had: number };
+  /** Activity log: default window in hours, most pages read per command (each page is one request). */
+  log: { jam: number; had_halaman: number };
   guna: { hari: number };
   /** Agent top-up (ambang/isi) and the watcher's tenant-balance guard in whole credits (0 = off). */
   dana: { ambang: number; isi: number; amaran_peratus: number; amaran_baki: number; henti_baki: number };

@@ -22,6 +22,7 @@
   "lajur.jumlah": "Panggilan",
   "lajur.dinafikan": "Dinafikan",
   "lajur.ralat": "Ralat",
+  "log.terpotong": "Terpotong: berhenti selepas {halaman} halaman log aktiviti, jadi baris lebih lama dalam tetingkap ini tiada. Guna tetingkap lebih pendek, atau naikkan log.had_halaman dalam tabir.json.",
   "lajur.fail": "Fail",
   "lajur.baris": "Baris",
   "lajur.agen": "Ejen",

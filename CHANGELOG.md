@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `tabir log` and `tabir guna` read every page of the window instead of stopping at 500 rows. A page cap in the config
+  (`log.had_halaman`) bounds the walk; a window cut short prints a Truncated warning and exits 3 (ADR-0019).
+
 ## [0.1.0] - 2026-12-21
 
 First tagged version, as it runs on the live dashboard.

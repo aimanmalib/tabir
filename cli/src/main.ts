@@ -85,6 +85,15 @@ function mesejRalat(t: Terjemah, e: unknown): { mesej: string; kod: number } {
   return { mesej: t("ralat.tidak_dijangka", { mesej: e instanceof Error ? e.message : String(e) }), kod: 1 };
 }
 
+/** Exit code when the activity log ran past the page cap: the rows printed are not the whole window. */
+const KOD_TERPOTONG = 3;
+
+function terpotong(io: Io, t: Terjemah, k: Konfig, ya: boolean): number {
+  if (!ya) return 0;
+  io.tulisRalat(t("log.terpotong", { halaman: k.log.had_halaman }));
+  return KOD_TERPOTONG;
+}
+
 export async function jalan(argv: string[], env: NodeJS.ProcessEnv, io: Io): Promise<number> {
   const t = penterjemah(pilihBahasa(env));
   try {
@@ -117,8 +126,8 @@ export async function jalan(argv: string[], env: NodeJS.ProcessEnv, io: Io): Pro
           case "purge": await perintahPurge(kx, wajib(lain[0], "zon"), lain.slice(1), v.akaun); return 0;
           default: throw new TabirRalat("ralat.perintah_tidak_dikenali", { perintah: `cf ${sub ?? ""}`.trim() }, 2);
         }
-      case "log": await perintahLog(kx, nombor(v.jam, k.log.jam, "--jam")); return 0;
-      case "guna": await perintahGuna(kx, nombor(v.hari, k.guna.hari, "--hari")); return 0;
+      case "log": return terpotong(io, t, k, await perintahLog(kx, nombor(v.jam, k.log.jam, "--jam")));
+      case "guna": return terpotong(io, t, k, await perintahGuna(kx, nombor(v.hari, k.guna.hari, "--hari")));
       case "rahsia":
         if (sub !== "meterai") throw new TabirRalat("ralat.perintah_tidak_dikenali", { perintah: `rahsia ${sub ?? ""}`.trim() }, 2);
         await perintahMeterai(kx, wajib(lain[0], "label"), v.purge);

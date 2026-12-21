@@ -22,5 +22,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0016](decisions/0016-no-outside-members-yet.md) | Outside users run their own tenant, not a seat in ours | accepted | 2026-12-18 |
 | [0017](decisions/0017-large-share-card-and-post-media.md) | A large share card and post media served from the dashboard folder | accepted | 2026-12-21 |
 | [0018](decisions/0018-credits-and-refusals-counted-from-the-run-log.md) | Credits and refusals on the dashboard are counted from the run log | accepted | 2026-12-21 |
+| [0019](decisions/0019-activity-log-reads-every-page.md) | `tabir log` and `tabir guna` read every page of the window | accepted | 2026-12-21 |
 
 A new decision adds a file in `decisions/` and a row here.

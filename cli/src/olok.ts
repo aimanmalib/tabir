@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   KontrakRalat, TabirRalat,
-  type Aktiviti, type BacaInput, type Baki, type CfRespons, type PilihanLog, type PurgeInput, type T3Klien,
+  type Aktiviti, type BacaInput, type Baki, type CfRespons, type HasilLog, type PilihanLog, type PurgeInput, type T3Klien,
 } from "./klien.ts";
 
 export function folderFikstur(env: NodeJS.ProcessEnv = process.env): string {
@@ -72,8 +72,9 @@ export class OlokKlien implements T3Klien {
       .filter((e) => !ejenSahaja || e.caller_type !== "human");
   }
 
-  async log(dariMs: number, had: number, pilihan: PilihanLog = {}): Promise<Aktiviti[]> {
-    return this.aktiviti(dariMs, pilihan.hinggaMs ?? Infinity, pilihan.ejenSahaja === true).slice(0, had);
+  async log(dariMs: number, had: number, pilihan: PilihanLog = {}): Promise<HasilLog> {
+    const semua = this.aktiviti(dariMs, pilihan.hinggaMs ?? Infinity, pilihan.ejenSahaja === true);
+    return { entri: semua.slice(0, had), terpotong: semua.length > had };
   }
 
   async kiraAktiviti(dariMs: number, hinggaMs: number): Promise<number> {
