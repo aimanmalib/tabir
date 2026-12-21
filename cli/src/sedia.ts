@@ -7,6 +7,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSy
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TabirRalat } from "./klien.ts";
+import type { Konfig } from "./konfig.ts";
 import { cetak, pendekDid, type Konteks } from "./konteks.ts";
 import { bacaRekod, namaKanonik, tulisRekod, type RekodT3 } from "./rekod.ts";
 import { bacaCincangan } from "./rahsia.ts";
@@ -49,6 +50,14 @@ export function didAgen(fail: string): string | undefined {
   if (!existsSync(fail)) return undefined;
   const v = JSON.parse(readFileSync(fail, "utf8")) as { did?: unknown; kunci?: unknown };
   return typeof v.did === "string" && typeof v.kunci === "string" && v.kunci ? v.did : undefined;
+}
+
+/** Agents with a key file, in configured order. Only the DID is taken from each file. */
+export function senaraiEjen(k: Pick<Konfig, "agen">): { peranan: string; did: string }[] {
+  return k.agen.nama.flatMap((peranan) => {
+    const did = didAgen(join(k.agen.folder, `${peranan}.json`));
+    return did ? [{ peranan, did }] : [];
+  });
 }
 
 /** Grant rows: one per (agent, function). Purge only once a purge token is sealed. */

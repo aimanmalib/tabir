@@ -9,6 +9,8 @@ All notable changes to this project are documented here. The format follows
 
 - `tabir log` and `tabir guna` read every page of the window instead of stopping at 500 rows. A page cap in the config
   (`log.had_halaman`) bounds the walk; a window cut short prints a Truncated warning and exits 3 (ADR-0019).
+- `tabir log` and `tabir guna` name a configured agent's calls by its DID. Calls that failed before the contract labelled
+  them, and the watcher's calls from before the label existed, showed `-` as the role instead of the agent's name.
 
 ## [0.1.0] - 2026-12-21
 

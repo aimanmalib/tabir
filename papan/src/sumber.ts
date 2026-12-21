@@ -9,7 +9,7 @@ import type { Konfig } from "../../cli/src/konfig.ts";
 import { ringkasGuna } from "../../cli/src/log.ts";
 import { bacaCincangan, periksa } from "../../cli/src/rahsia.ts";
 import { bacaRekod } from "../../cli/src/rekod.ts";
-import { didAgen } from "../../cli/src/sedia.ts";
+import { senaraiEjen } from "../../cli/src/sedia.ts";
 import { senaraiHari, type StatusLarian, type Sumber } from "./model.ts";
 
 const HARI_MS = 86_400_000;
@@ -23,13 +23,7 @@ function bacaJsonl(fail: string): Record<string, unknown>[] | null {
     .map((x) => JSON.parse(x) as Record<string, unknown>);
 }
 
-/** Agents with a key file, in configured order. Only the DID is taken from each file. */
-export function senaraiEjen(k: Pick<Konfig, "agen">): Sumber["ejen"] {
-  return k.agen.nama.flatMap((peranan) => {
-    const did = didAgen(join(k.agen.folder, `${peranan}.json`));
-    return did ? [{ peranan, did }] : [];
-  });
-}
+export { senaraiEjen };
 
 /** Cloudflare accounts with a sealed read token (purge tokens are not accounts of their own). */
 export function akaunDimeterai(k: Pick<Konfig, "rahsia">): number {
@@ -72,9 +66,7 @@ export async function binaSumber(klien: T3Klien, k: KonfigSumber, sekarang: numb
   const ejen = senaraiEjen(k);
 
   const { entri, terpotong } = await klien.log(dari, k.papan.had_log, { ejenSahaja: true });
-  // Name each row by the agent's DID when the call carried no role label.
-  const peranan = new Map(ejen.map((e) => [e.did, e.peranan]));
-  const guna = ringkasGuna(entri).map((g) => ({ ...g, peranan: peranan.get(g.ejen) ?? g.peranan }));
+  const guna = ringkasGuna(entri, new Map(ejen.map((e) => [e.did, e.peranan])));
 
   // Whole UTC days only: Terminal 3 counts by day, and today is not over.
   let semakan: Sumber["semakan"] = null;

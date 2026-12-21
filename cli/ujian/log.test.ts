@@ -3,7 +3,9 @@ import type { Aktiviti, HalamanAktiviti, HasilLog, PilihanLog } from "../src/kli
 import { ringkasGuna } from "../src/log.ts";
 import { OlokKlien } from "../src/olok.ts";
 import { semuaHalaman } from "../src/t3n.ts";
-import { lari, rumahSementara, type Rumah } from "./bantu.ts";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { lari, rumahSementara, tokenPalsu, type Rumah } from "./bantu.ts";
 
 let r: Rumah;
 beforeEach(() => { r = rumahSementara(); });
@@ -91,6 +93,27 @@ describe("tabir log / guna", () => {
       { hari: "2026-11-16", peranan: "a", ejen: "a", fungsi: "cf-baca", jumlah: 2, dinafikan: 0, ralat: 1 },
       { hari: "2026-11-16", peranan: "a", ejen: "a", fungsi: "cf-purge-url", jumlah: 1, dinafikan: 1, ralat: 0 },
     ]);
+  });
+
+  it("names a configured agent's unlabelled calls by its DID, in guna and log", async () => {
+    // A call that failed before the contract labelled it carries no ejen_peranan.
+    const tanpa = (ms: number, actor: string, outcome: string): Aktiviti =>
+      ({ seq_no: ms, timestamp_ms: ms, actor, contract: "tabir-cf", function: "cf-baca", outcome });
+    const g = ringkasGuna([tanpa(SEKARANG, "did:t3n:9f2e71", "error"), e(SEKARANG + 1, "did:t3n:9f2e71", "cf-baca", "success"),
+      tanpa(SEKARANG, "did:t3n:luar", "success")], new Map([["did:t3n:9f2e71", "siasat"]]));
+    expect(g.map((x) => [x.ejen, x.peranan, x.jumlah, x.ralat])).toEqual([["did:t3n:luar", "-", 1, 0], ["did:t3n:9f2e71", "siasat", 2, 1]]);
+
+    mkdirSync(join(r.konfig, "agen"), { recursive: true });
+    writeFileSync(join(r.konfig, "agen", "siasat.json"), JSON.stringify({ did: "did:t3n:9f2e71", kunci: tokenPalsu() }));
+    const klien = new (class extends OlokKlien {
+      override async log(): Promise<HasilLog> {
+        return { entri: [tanpa(SEKARANG - 60_000, "did:t3n:9f2e71", "error")], terpotong: false };
+      }
+    })("/tiada", () => SEKARANG);
+    const guna = JSON.parse((await lari(["guna", "--hari", "1", "--json"], r.env, { klien: () => klien })).keluar) as { peranan: string }[];
+    expect(guna.map((x) => x.peranan)).toEqual(["siasat"]);
+    const log = (await lari(["log", "--jam", "1"], r.env, { klien: () => klien })).keluar;
+    expect(log.split("\n").filter((x) => x.includes("did:t3n:9f2e71")).map((x) => x.trim().split(/\s+/)[1])).toEqual(["siasat"]);
   });
 
   it("rejects a non-numeric window", async () => {
