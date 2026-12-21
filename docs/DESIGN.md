@@ -62,6 +62,10 @@ colours: it is the one asset whose fills are not palette properties.
  │ 4 agents · 6 accounts · 31 zones                         │
  │  agents ──────┤ ║║║ sealed ║║║ ├────── Cloudflare        │
  └──────────────────────────────────────────────────────────┘
+ One read, as the agent sees it   [tool frame: real `tabir cf dns example-zone`
+   output of one zone from the newest run, names and values hidden, capped by
+   papan.alat_baris; the run's last watcher call on the Terminal 3 log under it;
+   no completed run = no frame]
  [video: only when papan.video.url is set]
  Calls per agent per day     [pleated stacked bars, 14 days]
                              (table in <details>)

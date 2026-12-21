@@ -157,5 +157,21 @@
   "operator.baris_satu": "1 outside operator runs Tabir in their own tenant:",
   "operator.panggilan": "{n} of their calls in our activity log over {hari} days.",
   "operator.tiada_panggilan": "Their calls: not recorded in our activity log.",
-  "operator.pautan": "Run it on your Cloudflare"
+  "operator.pautan": "Run it on your Cloudflare",
+  "alat.tajuk": "One read, as the agent sees it",
+  "alat.label": "Output of tabir cf dns for one zone, scrollable",
+  "alat.lajur.nama": "Name",
+  "alat.lajur.jenis": "Type",
+  "alat.lajur.kandungan": "Content",
+  "alat.lajur.proxied": "Proxied",
+  "alat.lajur.ttl": "TTL",
+  "alat.ya": "yes",
+  "alat.tidak": "no",
+  "alat.sorok": "hidden",
+  "alat.lebih": "… {n} more records",
+  "alat.lebih_satu": "… 1 more record",
+  "alat.log": "Terminal 3 log",
+  "alat.nota": "What the watcher read for one of {zon} zones in its run that ended {masa}: {n} records, through the contract, with no token on its side. The zone, record names and values are hidden on this page.",
+  "alat.nota_log": "The line under it is the watcher's last call in that run, as Terminal 3 logged it ({n} calls in the run).",
+  "alat.nota_log_satu": "The line under it is the watcher's only call in that run, as Terminal 3 logged it."
 }

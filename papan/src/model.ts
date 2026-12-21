@@ -2,6 +2,7 @@
 // Sources hold zone names in the watcher's records; DataPapan keeps counts only.
 import type { Guna } from "../../cli/src/log.ts";
 import { pendekDid } from "../../cli/src/konteks.ts";
+import { kumpulAlat, type DataAlat, type SumberAlat } from "./alat.ts";
 import { nilaiPemilikan, type Pemilikan } from "./pemilikan.ts";
 
 export const KEPUTUSAN = ["dijangka", "perlu_semak", "mencurigakan", "belum"] as const;
@@ -52,6 +53,8 @@ export interface Sumber {
   operator?: { did: string[]; panggilan: number };
   /** Zone ids the watcher read in its last complete DNS run (P8a). Absent in older files and the sample. */
   zonDibaca?: string[] | null;
+  /** One zone's records from the watcher's newest run and its call on the log (the tool frame). Absent in older files. */
+  alat?: SumberAlat | null;
 }
 
 /** Measured cost of one contract read, from the config (`papan.kos_baca`), with the day it was measured. */
@@ -104,6 +107,8 @@ export interface DataPapan {
   operator: { bilangan: number; did: string[]; panggilan: number | null };
   /** Zones by owner from `papan.pemilikan`: counts only; null = no valid config (the page then shows no line). */
   pemilikan: Pemilikan | null;
+  /** The tool frame: record types, flags and TTLs of one zone and the run's log line; null = no frame. */
+  alat: DataAlat | null;
 }
 
 const HARI_MS = 86_400_000;
@@ -201,7 +206,9 @@ function mulaPengawal(larian: NonNullable<Sumber["larian"]>, dari: string): Data
   };
 }
 
-export function kumpul(s: Sumber, nHari: number, kos: KosBaca = { kredit: null, diukur: "" }, pemilikan?: unknown): DataPapan {
+export function kumpul(
+  s: Sumber, nHari: number, kos: KosBaca = { kredit: null, diukur: "" }, pemilikan?: unknown, alatBaris = 4,
+): DataPapan {
   const hari = senaraiHari(s.dijana, nHari);
   const indeks = new Map(hari.map((h, i) => [h, i]));
   const perananEjen = s.ejen.map((e) => e.peranan);
@@ -283,6 +290,7 @@ export function kumpul(s: Sumber, nHari: number, kos: KosBaca = { kredit: null, 
       panggilan: s.operator && s.operator.panggilan > 0 ? s.operator.panggilan : null,
     },
     pemilikan: nilaiPemilikan(s.zonDibaca, pemilikan).kiraan,
+    alat: kumpulAlat(s.alat, alatBaris),
   };
 }
 
@@ -290,5 +298,6 @@ export function kumpul(s: Sumber, nHari: number, kos: KosBaca = { kredit: null, 
 export function namaZon(s: Sumber): string[] {
   const nama = new Set<string>();
   for (const b of s.sejarah ?? []) if (typeof b.zon === "string" && b.zon) nama.add(b.zon);
+  if (s.alat?.zon) nama.add(s.alat.zon);
   return [...nama];
 }

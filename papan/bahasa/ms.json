@@ -157,5 +157,21 @@
   "operator.baris_satu": "1 operator luar menjalankan Tabir dalam penyewa mereka sendiri:",
   "operator.panggilan": "{n} panggilan mereka dalam log aktiviti kami sepanjang {hari} hari.",
   "operator.tiada_panggilan": "Panggilan mereka: tidak direkod dalam log aktiviti kami.",
-  "operator.pautan": "Jalankan pada Cloudflare anda"
+  "operator.pautan": "Jalankan pada Cloudflare anda",
+  "alat.tajuk": "Satu bacaan, seperti ejen melihatnya",
+  "alat.label": "Output tabir cf dns untuk satu zon, boleh ditatal",
+  "alat.lajur.nama": "Nama",
+  "alat.lajur.jenis": "Jenis",
+  "alat.lajur.kandungan": "Kandungan",
+  "alat.lajur.proxied": "Proksi",
+  "alat.lajur.ttl": "TTL",
+  "alat.ya": "ya",
+  "alat.tidak": "tidak",
+  "alat.sorok": "disorok",
+  "alat.lebih": "… {n} rekod lagi",
+  "alat.lebih_satu": "… 1 rekod lagi",
+  "alat.log": "Log Terminal 3",
+  "alat.nota": "Apa yang pengawal baca untuk satu daripada {zon} zon dalam larian yang tamat {masa}: {n} rekod, melalui kontrak, tanpa token di pihaknya. Zon, nama rekod dan nilai disorok di halaman ini.",
+  "alat.nota_log": "Baris di bawahnya ialah panggilan terakhir pengawal dalam larian itu, seperti yang dilog Terminal 3 ({n} panggilan dalam larian).",
+  "alat.nota_log_satu": "Baris di bawahnya ialah satu-satunya panggilan pengawal dalam larian itu, seperti yang dilog Terminal 3."
 }

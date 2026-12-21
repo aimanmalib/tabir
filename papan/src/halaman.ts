@@ -1,4 +1,5 @@
 // One static page per language. All text comes from papan/bahasa; all colour from gaya.css.
+import { binaAlat } from "./alat.ts";
 import { esc, svgCarta } from "./carta.ts";
 import { bungkus, type PilihanKerangka } from "./kerangka.ts";
 import { KEPUTUSAN, type DataPapan } from "./model.ts";
@@ -156,6 +157,7 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   </div>
   <div class="wira-lukisan">${tirai}</div>
 </section>
+${binaAlat(d.alat, { t: o.t, nombor, zon: d.zon })}
 ${video}
 <section id="angka" class="bahagian">
   <h2>${t("carta.tajuk")}</h2>

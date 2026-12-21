@@ -37,7 +37,7 @@ function data(): DataPapan {
     kredit: { baki: 5000, masa: null, kos: 41, diukur: "2026-12-17" },
     terakhir: null,
     operator: { bilangan: 0, did: [], panggilan: null },
-    pemilikan: null,
+    pemilikan: null, alat: null,
   };
 }
 

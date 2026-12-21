@@ -96,6 +96,22 @@ h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 .ej-interaktif { --ej: var(--ej-interaktif); }
 .ej-deploy { --ej: var(--ej-deploy); }
 
+/* Tool frame: real `tabir cf dns` output from the watcher's newest run, values hidden; the run's Terminal 3 log line under it. */
+.bingkai-alat figure { margin: 0; max-width: 46rem; }
+.terminal {
+  background: var(--lapik); border: 1px solid var(--garis); border-radius: .5rem;
+  font: .82rem/1.6 var(--mono); font-variant-numeric: tabular-nums;
+}
+.terminal pre { margin: 0; padding: 1rem 1.1rem .75rem; font: inherit; width: max-content; min-width: 100%; max-width: none; overflow: visible; border: 0; border-radius: 0; background: none; }
+.terminal code { font: inherit; }
+.terminal .arahan { display: inline-block; margin-bottom: .35rem; font-weight: 600; color: var(--dakwat); }
+.terminal .prom { color: var(--ej-pengawal); }
+.terminal .sorok { color: var(--kelabu); }
+.t3-baris { margin: 0; padding: .6rem 1.1rem .8rem; border-top: 1px dashed var(--garis); white-space: pre; width: max-content; min-width: 100%; }
+@media (max-width: 30rem) { .terminal { font-size: .74rem; } }
+.t3-label { font: 600 .8rem var(--sans); color: var(--ej-pengawal); margin-right: .5rem; }
+.terminal ::selection { background: var(--nila); color: var(--kertas); }
+.bingkai-alat figcaption { margin-top: .8rem; font-size: .92rem; color: var(--kelabu); max-width: 64ch; }
 /* Sections */
 .bahagian { padding-block: 2.5rem; border-top: 1px solid var(--garis); }
 .wira + .bahagian { margin-top: 1.5rem; }

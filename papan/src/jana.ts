@@ -40,7 +40,7 @@ export interface FailSiap {
 }
 
 type KonfigPapan = {
-  papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "kos_baca" | "video" | "pemilikan">>;
+  papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "kos_baca" | "video" | "pemilikan" | "alat_baris">>;
   operator?: Pick<Konfig["operator"], "kredit">;
 };
 
@@ -118,7 +118,7 @@ const bacaKad = (): Buffer => readFileSync(join(AKAR, "..", "brand", KAD_BRAND))
 
 function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: HalamanSiap[]; data: DataPapan; zon: string[] } {
   const zon = namaZon(s);
-  const data = kumpul(s, k.papan.hari, k.papan.kos_baca, k.papan.pemilikan);
+  const data = kumpul(s, k.papan.hari, k.papan.kos_baca, k.papan.pemilikan, k.papan.alat_baris);
   semakData(data, zon);
   const url = urlAwam(k);
   const css = readFileSync(join(AKAR, "src", "gaya.css"), "utf8");

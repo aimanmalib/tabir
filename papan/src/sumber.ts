@@ -11,6 +11,7 @@ import { bacaOperator, failOperator } from "../../cli/src/operator.ts";
 import { bacaCincangan, periksa } from "../../cli/src/rahsia.ts";
 import { bacaRekod } from "../../cli/src/rekod.ts";
 import { senaraiEjen } from "../../cli/src/sedia.ts";
+import { bacaAlat } from "./alat.ts";
 import { senaraiHari, type StatusLarian, type Sumber } from "./model.ts";
 import { zonDibaca } from "./pemilikan.ts";
 
@@ -105,5 +106,6 @@ export async function binaSumber(klien: T3Klien, k: KonfigSumber, sekarang: numb
     terakhir: baru ? { seq_no: baru.seq_no, masa: new Date(baru.timestamp_ms).toISOString().replace(/\.\d+Z$/, "Z") } : null,
     operator: { did: operator, panggilan: entri.filter((e) => luar.has(e.actor.toLowerCase())).length },
     zonDibaca: zonDibaca(k.state),
+    alat: bacaAlat(k.state, barisLarian, entri, ejen.find((e) => e.peranan === k.pengawal.agen)?.did),
   };
 }

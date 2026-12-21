@@ -41,6 +41,8 @@ export interface Konfig {
     kos_baca: { kredit: number | null; diukur: string };
     /** Walkthrough video (url empty = no video section) and its length as the page shows it. */
     video: { url: string; tempoh: string };
+    /** Records shown in the dashboard's tool frame (one zone of the watcher's newest run). */
+    alat_baris: number;
     /** Zones by owner (P8a): `{ sumber, zon: { <zone id>: "sendiri" | "klien" } }`; absent = no line. Checked by papan. */
     pemilikan?: unknown;
   };
