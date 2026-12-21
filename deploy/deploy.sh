@@ -4,6 +4,7 @@
 #   deploy/deploy.sh --jana     rebuild the pages only (the hourly job); the running container serves them at once
 #   deploy/deploy.sh --status   exit 0 only when the container is healthy and the public pages answer 200 with live data
 #   deploy/deploy.sh --undur    take it down: remove the container and the route (the built pages stay on disk)
+# With TABIR_PAPAN_PURGE=1 every good build ends with deploy/purge.sh: changed static files only, fail-open.
 # Host values live in deploy/hos.env (not tracked; see deploy/hos.env.contoh).
 set -euo pipefail
 D="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -37,6 +38,17 @@ jana() {  # writes through a temporary folder and swaps it in; a failed build le
   [ -s "$TABIR_PAPAN_KELUARAN/index.html" ] || { warn "no index.html in $TABIR_PAPAN_KELUARAN"; return 1; }
   ! grep -q -i -F 'Sample data' "$TABIR_PAPAN_KELUARAN/index.html" || { warn "built page carries the sample banner"; return 1; }
   media
+  purge
+}
+
+purge() {  # opt-in; never fails the build: a missing zone or a failed purge is a warning and the next build tries again
+  [ "${TABIR_PAPAN_PURGE:-}" = 1 ] || return 0
+  [ -n "${TABIR_PAPAN_PURGE_ZON:-}" ] || { warn "TABIR_PAPAN_PURGE=1 but TABIR_PAPAN_PURGE_ZON is empty: no purge"; return 0; }
+  local tabir=("$TABIR_PAPAN_NODE" "$REPO/cli/bin/tabir.mjs")
+  [ -z "${TABIR_PAPAN_TABIR:-}" ] || tabir=("$TABIR_PAPAN_TABIR")
+  bash "$D/purge.sh" "$TABIR_PAPAN_KELUARAN" "https://$HOS/" "$TABIR_PAPAN_PURGE_ZON" -- "${tabir[@]}" \
+    || warn "purge step stopped (exit $?); the pages are built"
+  return 0
 }
 
 media() {  # after a good build only: copy TABIR_PAPAN_MEDIA in as $MEDIA (temp name, then rename); unset = remove it

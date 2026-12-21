@@ -25,5 +25,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0019](decisions/0019-activity-log-reads-every-page.md) | `tabir log` and `tabir guna` read every page of the window | accepted | 2026-12-21 |
 | [0020](decisions/0020-outside-operators-join-for-credits-only.md) | Outside operators join the org for credits only | accepted | 2026-12-21 |
 | [0021](decisions/0021-zones-by-owner-from-the-owners-list.md) | Zones by owner come from the owner's own list | accepted | 2026-12-21 |
+| [0022](decisions/0022-deploy-purges-changed-static-files.md) | The deploy purges changed static files only | accepted | 2026-12-21 |
 
 A new decision adds a file in `decisions/` and a row here.
