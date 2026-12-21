@@ -82,6 +82,11 @@ export interface T3Klien {
   baki(agen: string[]): Promise<Baki[]>;
   /** Move credits from the org to one agent (tenant key). */
   isiDana(agen: string, jumlah: number): Promise<void>;
+  /**
+   * Add an outside operator to the org, then move `kredit` credits to them from the org's balance
+   * (tenant key). Returns the ledger sequence number of the transfer.
+   */
+  tambahOperator(did: string, kredit: number, nota: string): Promise<{ seq_no: number }>;
 }
 
 /**

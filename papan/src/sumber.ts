@@ -7,6 +7,7 @@ import { join } from "node:path";
 import type { T3Klien } from "../../cli/src/klien.ts";
 import type { Konfig } from "../../cli/src/konfig.ts";
 import { ringkasGuna } from "../../cli/src/log.ts";
+import { bacaOperator, failOperator } from "../../cli/src/operator.ts";
 import { bacaCincangan, periksa } from "../../cli/src/rahsia.ts";
 import { bacaRekod } from "../../cli/src/rekod.ts";
 import { senaraiEjen } from "../../cli/src/sedia.ts";
@@ -84,6 +85,8 @@ export async function binaSumber(klien: T3Klien, k: KonfigSumber, sekarang: numb
   const rekod = bacaRekod(k.t3.rekod_fail);
   const barisLarian = bacaJsonl(join(k.state, "larian.jsonl"));
 
+  const operator = bacaOperator(failOperator(k)).map((o) => o.did);
+  const luar = new Set(operator);
   const imbas = periksa(k);
   return {
     dijana,
@@ -99,5 +102,6 @@ export async function binaSumber(klien: T3Klien, k: KonfigSumber, sekarang: numb
     identiti: { org: rekod.org_did, penyewa: rekod.penyewa_did },
     kredit: kreditTerakhir(barisLarian),
     terakhir: baru ? { seq_no: baru.seq_no, masa: new Date(baru.timestamp_ms).toISOString().replace(/\.\d+Z$/, "Z") } : null,
+    operator: { did: operator, panggilan: entri.filter((e) => luar.has(e.actor.toLowerCase())).length },
   };
 }

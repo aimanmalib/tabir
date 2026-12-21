@@ -132,7 +132,7 @@ describe("leak guard", () => {
   it("builds both pages from the sample with no zone name, host or IP in them", () => {
     const s = sumber();
     const halaman = janaHalaman(s, KONFIG);
-    expect(halaman.map((h) => h.fail)).toEqual(["index.html", "ms/index.html"]);
+    expect(halaman.map((h) => h.fail)).toEqual(["index.html", "ms/index.html", "run/index.html", "ms/run/index.html"]);
     const zon = new Set((s.sejarah ?? []).map((b) => String(b.zon)));
     expect(zon.size).toBeGreaterThan(0);
     for (const h of halaman) {
@@ -161,7 +161,7 @@ describe("pages", () => {
   it("show the brand mark inline in the header, before the name and hidden from screen readers", () => {
     for (const h of [en, ms]) {
       const kepala = h?.html.match(/<header class="kepala">[\s\S]*?<\/header>/)?.[0] ?? "";
-      expect(kepala).toMatch(/<p class="jenama"><svg class="tanda" viewBox="[^"]+" aria-hidden="true" focusable="false">[\s\S]*<\/svg><span>tabir<\/span><\/p>/);
+      expect(kepala).toMatch(/<p class="jenama"><a href="\.\/"><svg class="tanda" viewBox="[^"]+" aria-hidden="true" focusable="false">[\s\S]*<\/svg><span>tabir<\/span><\/a><\/p>/);
       expect(kepala.match(/<svg\b[^>]*>/)?.[0]).not.toMatch(/xmlns=|width=|height=/);
     }
   });

@@ -152,6 +152,24 @@ function tangkapRalat(kunci: string, ke: RalatDitangkap): Fetch {
   };
 }
 
+/** The two SDK calls an operator needs, as the session exposes them. */
+export interface SesiOrg {
+  addOrganisationMember(orgDid: string, userDid: string): Promise<void>;
+  fundAgent(agentDid: string, amount: number, options?: { note?: string; fromOrg?: string }): Promise<{ seqNo: number }>;
+}
+
+/**
+ * Membership first, then credits from the org's own balance: `fundAgent` only reaches a member of `fromOrg`.
+ * The note is a fixed label from the config; it lands on both parties' ledgers, so it never carries a name.
+ */
+export async function sambungOperator(
+  sesi: SesiOrg, org: string, did: string, unit: number, nota: string,
+): Promise<{ seq_no: number }> {
+  await sesi.addOrganisationMember(org, did);
+  const r = await sesi.fundAgent(did, unit, { note: nota, fromOrg: org });
+  return { seq_no: r.seqNo };
+}
+
 export class T3nKlien implements T3Klien {
   protected readonly k: Konfig;
   private readonly sesi = new Map<string, Promise<T3nClient>>();
@@ -288,6 +306,16 @@ export class T3nKlien implements T3Klien {
       const klien = await this.buka(bacaKunciPenyewa(this.k));
       const sdk = await import("@terminal3/t3n-sdk");
       await klien.fundAgent(bacaKunciAgen(this.k, agen).did, sdk.toBaseUnits(jumlah), { note: "tabir dana" });
+    } catch (e) {
+      terjemahRalat(e);
+    }
+  }
+
+  async tambahOperator(did: string, kredit: number, nota: string): Promise<{ seq_no: number }> {
+    try {
+      const klien = await this.buka(bacaKunciPenyewa(this.k));
+      const sdk = await import("@terminal3/t3n-sdk");
+      return await sambungOperator(klien, didOrg(this.k), did, sdk.toBaseUnits(kredit), nota);
     } catch (e) {
       terjemahRalat(e);
     }

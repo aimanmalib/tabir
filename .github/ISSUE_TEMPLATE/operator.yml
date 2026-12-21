@@ -1,0 +1,33 @@
+name: Operator credits
+description: Ask for one-time Terminal 3 credits to run Tabir on your own Cloudflare
+title: "Operator credits: "
+labels: [operator]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tabir runs in your own Terminal 3 tenant. We send a one-time amount of credits to your Terminal 3 DID.
+        To receive them, your DID joins our Terminal 3 organisation as a member; that only lets us send the credits.
+        Never paste a Cloudflare token, API key or tenant key here.
+  - type: input
+    id: did
+    attributes:
+      label: Your Terminal 3 DID
+      description: did:t3n followed by 40 hex characters.
+      placeholder: did:t3n:0123456789abcdef0123456789abcdef01234567
+    validations:
+      required: true
+  - type: input
+    id: zones
+    attributes:
+      label: About how many Cloudflare zones will you watch?
+      placeholder: "5"
+    validations:
+      required: true
+  - type: checkboxes
+    id: token
+    attributes:
+      label: Token
+      options:
+        - label: My Cloudflare token stays sealed in my own tenant. I will not send it to anyone.
+          required: true

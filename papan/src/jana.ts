@@ -7,6 +7,7 @@ import type { T3Klien } from "../../cli/src/klien.ts";
 import { muat, type Konfig } from "../../cli/src/konfig.ts";
 import { PapanBocor, semakData, semakHalaman } from "./kawal.ts";
 import { bina } from "./halaman.ts";
+import { binaJalankan } from "./jalankan.ts";
 import { kumpul, namaZon, type DataPapan, type Sumber } from "./model.ts";
 import { binaSumber } from "./sumber.ts";
 
@@ -37,7 +38,10 @@ export interface FailSiap {
   isi: string | Buffer;
 }
 
-type KonfigPapan = { papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "kos_baca" | "video">> };
+type KonfigPapan = {
+  papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "kos_baca" | "video">>;
+  operator?: Pick<Konfig["operator"], "kredit">;
+};
 
 /** The configured public address with one trailing slash, or "" when none is set. Only https is accepted. */
 export function urlAwam(k: KonfigPapan): string {
@@ -123,20 +127,23 @@ function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: H
   const kadKongsi = { fail: KAD_FAIL, ...saizPng(bacaKad()) };
   const en = muatKamusPapan("en");
   const halaman: HalamanSiap[] = [];
+  const jalan: HalamanSiap[] = [];
   for (const b of ["en", "ms"] as const) {
     const kamus = b === "en" ? en : muatKamusPapan("ms");
     semakData(kamus, zon, `bahasa/${b}`);
     const fail = b === "en" ? "index.html" : "ms/index.html";
-    const html = bina(data, {
-      bahasa: b, t: dariKamus(kamus, en), css, tanda,
-      pautanLain: b === "en" ? "ms/" : "../", pautanRepo: p.repoAwam === false ? "" : k.papan.pautan_repo,
-      akar: b === "en" ? "" : "../", urlAwam: url, dunia, video, kadKongsi,
+    const asas = { bahasa: b, t: dariKamus(kamus, en), css, tanda, pautanRepo: p.repoAwam === false ? "" : k.papan.pautan_repo, urlAwam: url, dunia, kadKongsi };
+    const html = bina(data, { ...asas, pautanLain: b === "en" ? "ms/" : "../", akar: b === "en" ? "" : "../", video });
+    const run = binaJalankan(data, {
+      ...asas, pautanLain: b === "en" ? "../ms/run/" : "../../run/", akar: b === "en" ? "../" : "../../", kredit: k.operator?.kredit,
     });
-    // The public address is the owner's own choice and may sit in a watched zone; everything else is checked.
-    semakHalaman(url ? html.replaceAll(url, "") : html, zon, fail);
     halaman.push({ fail, html });
+    jalan.push({ fail: fail.replace("index.html", "run/index.html"), html: run });
   }
-  return { halaman, data, zon };
+  // The public address is the owner's own choice and may sit in a watched zone; everything else is checked.
+  for (const h of [...halaman, ...jalan]) semakHalaman(url ? h.html.replaceAll(url, "") : h.html, zon, h.fail);
+  // Dashboards first, then the run pages.
+  return { halaman: [...halaman, ...jalan], data, zon };
 }
 
 /**

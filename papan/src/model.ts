@@ -44,6 +44,11 @@ export interface Sumber {
   kredit?: { baki: number; masa: string } | null;
   /** Newest agent call in the activity log window: its sequence number, so a reader with access can find it. */
   terakhir?: { seq_no: number; masa: string } | null;
+  /**
+   * Outside operators funded on a written request (`tabir operator`, ADR-0020), and the activity-log rows in the
+   * window whose actor is one of them. Absent in older files.
+   */
+  operator?: { did: string[]; panggilan: number };
 }
 
 /** Measured cost of one contract read, from the config (`papan.kos_baca`), with the day it was measured. */
@@ -92,6 +97,8 @@ export interface DataPapan {
   identiti: { org: string | null; penyewa: string | null };
   kredit: { baki: number | null; masa: string | null; kos: number | null; diukur: string | null };
   terakhir: { seq_no: number; masa: string } | null;
+  /** Outside operators: how many, their short DIDs, and their calls in the log window (null = none recorded, never a guess). */
+  operator: { bilangan: number; did: string[]; panggilan: number | null };
 }
 
 const HARI_MS = 86_400_000;
@@ -265,6 +272,11 @@ export function kumpul(s: Sumber, nHari: number, kos: KosBaca = { kredit: null, 
       diukur: kos.kredit === null ? null : kos.diukur || null,
     },
     terakhir: s.terakhir ?? null,
+    operator: {
+      bilangan: s.operator?.did.length ?? 0,
+      did: (s.operator?.did ?? []).map(pendekDid),
+      panggilan: s.operator && s.operator.panggilan > 0 ? s.operator.panggilan : null,
+    },
   };
 }
 

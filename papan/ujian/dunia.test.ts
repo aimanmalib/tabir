@@ -85,7 +85,7 @@ describe("video, try and questions", () => {
 
   it("shows the offline demo command and five questions in both languages", () => {
     const p = muka();
-    for (const html of Object.values(p)) {
+    for (const html of [p["index.html"], p["ms/index.html"]].map(String)) {
       expect(html).toContain("bash demo/run.sh");
       expect(html.match(/<details><summary>/g)?.length).toBe(5);
       expect(html).toContain('<a href="');

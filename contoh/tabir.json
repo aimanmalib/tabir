@@ -31,6 +31,11 @@
     "amaran_baki": 50000,
     "henti_baki": 12000
   },
+  "operator": {
+    "kredit": 2000,
+    "had_kredit": 5000,
+    "had_bilangan": 5
+  },
   "periksa": {
     "laluan": [
       "{konfig}",

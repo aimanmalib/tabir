@@ -36,6 +36,7 @@ function data(): DataPapan {
     identiti: { org: null, penyewa: pendekDid(PENYEWA) },
     kredit: { baki: 5000, masa: null, kos: 41, diukur: "2026-12-17" },
     terakhir: null,
+    operator: { bilangan: 0, did: [], panggilan: null },
   };
 }
 

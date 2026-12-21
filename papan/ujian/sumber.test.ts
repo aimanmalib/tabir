@@ -62,6 +62,16 @@ beforeEach(() => {
 
 afterEach(() => rmSync(tmp, { recursive: true, force: true }));
 
+describe("outside operators", () => {
+  it("lists recorded operators and counts only their rows in the log", async () => {
+    const luar = did("c");
+    writeFileSync(join(k.state, "operator.jsonl"), JSON.stringify({ did: luar, masa: "2026-11-15T00:00:00Z", kredit: 1, permintaan: "x/1", seq_no: 1 }) + "\n");
+    const log = [entri(3, SEKARANG - 1000, luar), entri(2, SEKARANG - 2000, did("a")), entri(1, SEKARANG - 3000, luar)];
+    const s = await binaSumber(new Palsu(log, () => 0), k, SEKARANG);
+    expect(s.operator).toEqual({ did: [luar], panggilan: 2 });
+  });
+});
+
 describe("reading the activity log", () => {
   it("follows the cursor through short and empty pages until it ends", async () => {
     const halaman: HalamanAktiviti[] = [
@@ -146,10 +156,10 @@ describe("building the sources", () => {
     const s = await binaSumber(new Palsu(log, () => 3), k, SEKARANG);
     expect(s.larian).toEqual([{ masa: "2026-11-16T15:17:40Z", status: "ok", zon: 7 }]);
     const halaman = janaHalaman(s, k);
-    expect(halaman.map((h) => h.fail)).toEqual(["index.html", "ms/index.html"]);
+    expect(halaman.map((h) => h.fail)).toEqual(["index.html", "ms/index.html", "run/index.html", "ms/run/index.html"]);
     for (const h of halaman) {
       expect(h.html).not.toContain("rahsia-pelanggan");
-      expect(h.html).toContain('class="semakan semakan-sama"');
+      if (!h.fail.includes("run/")) expect(h.html).toContain('class="semakan semakan-sama"');
     }
   });
 

@@ -1,31 +1,37 @@
 // One static page per language. All text comes from papan/bahasa; all colour from gaya.css.
-import type { Terjemah } from "../../cli/src/bahasa.ts";
 import { esc, svgCarta } from "./carta.ts";
+import { bungkus, type PilihanKerangka } from "./kerangka.ts";
 import { KEPUTUSAN, type DataPapan } from "./model.ts";
 
-export interface PilihanHalaman {
-  bahasa: "en" | "ms";
-  t: Terjemah;
-  css: string;
-  /** Inline SVG brand mark (brand/logo.svg), shown before the name in the header. */
-  tanda: string;
-  /** Relative link to the same page in the other language. */
-  pautanLain: string;
+export interface PilihanHalaman extends PilihanKerangka {
   /** Repository link; "" = not public yet, so no source link and no clone command. */
   pautanRepo: string;
-  /** Relative path from this page to the folder root ("" or "../"). */
-  akar?: string;
-  /** Public address with a trailing slash; "" = no share card. */
-  urlAwam?: string;
-  /** The large share image published beside the pages: its file name and pixel size (read from the PNG). */
-  kadKongsi?: { fail: string; lebar: number; tinggi: number };
-  /** The hero's pixel world script (papan/src/dunia.js), inlined; "" = the canvas stays still. */
-  dunia?: string;
   /** Walkthrough video link and its length as shown ("75 s"); no url = no video section. */
   video?: { url: string; tempoh: string };
 }
 
-const LOKAL = { en: "en-GB", ms: "ms-MY" } as const;
+export const LOKAL = { en: "en-GB", ms: "ms-MY" } as const;
+
+/** The hero's pixel world: a canvas fed counts only (role, calls, zones, refused), never a name, with a text legend. */
+export function tiraiDunia(d: DataPapan, o: Pick<PilihanHalaman, "bahasa" | "t">): string {
+  const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
+  const nombor = (n: number) => n.toLocaleString(LOKAL[o.bahasa]);
+  const peranan = (p: string) => (o.t(`peranan.${p}`) === `peranan.${p}` ? esc(p) : t(`peranan.${p}`));
+  const dunia = JSON.stringify({
+    ejen: d.ejen.map((e) => ({ p: e.peranan, n: d.guna ? e.jumlah : 0 })), zon: d.zon ?? 0, nafi: d.dinafikan ?? 0,
+  });
+  const labelDunia = t("dunia.label", { ejen: nombor(d.ejen.length), hari: nombor(d.hari.length) });
+  const petunjukEjen = d.ejen.map((e) =>
+    `<li class="ej-${esc(e.peranan)}"><span class="nama-ejen">${peranan(e.peranan)}</span> <span class="kiraan">${d.guna ? t("dunia.panggilan", { n: nombor(e.jumlah) }) : t("fakta.tiada")}</span></li>`).join("");
+  return `
+  <figure class="dunia">
+    <canvas id="dunia" width="192" height="104" role="img" aria-label="${labelDunia}" data-dunia="${esc(dunia)}">${labelDunia}</canvas>
+    <figcaption>
+      <ul class="dunia-ejen">${petunjukEjen}</ul>
+      <p class="dunia-cf"><span class="meterai-kecil" aria-hidden="true"></span>${t("tirai.meterai")}. ${d.zon === null ? t("fakta.tiada") : t("tirai.zon", { n: nombor(d.zon) })}${d.akaun === null ? "" : `, ${t("tirai.akaun", { n: nombor(d.akaun) })}`}.</p>
+    </figcaption>
+  </figure>`;
+}
 
 export function bina(d: DataPapan, o: PilihanHalaman): string {
   const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
@@ -42,21 +48,7 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   const wira = !p ? t("wira.belum") : p.padanan === 0 ? t("wira.sifar") : t("wira.ada", { n: nombor(p.padanan) });
   const keadaanWira = !p ? "belum" : p.padanan === 0 ? "sifar" : "ada";
 
-  // The hero is a pixel world on a canvas; it gets counts only (role, calls, zones, refused), never a name.
-  const dunia = JSON.stringify({
-    ejen: d.ejen.map((e) => ({ p: e.peranan, n: d.guna ? e.jumlah : 0 })), zon: d.zon ?? 0, nafi: d.dinafikan ?? 0,
-  });
-  const labelDunia = t("dunia.label", { ejen: nombor(d.ejen.length), hari: nombor(d.hari.length) });
-  const petunjukEjen = d.ejen.map((e) =>
-    `<li class="ej-${esc(e.peranan)}"><span class="nama-ejen">${peranan(e.peranan)}</span> <span class="kiraan">${d.guna ? t("dunia.panggilan", { n: nombor(e.jumlah) }) : t("fakta.tiada")}</span></li>`).join("");
-  const tirai = `
-  <figure class="dunia">
-    <canvas id="dunia" width="192" height="104" role="img" aria-label="${labelDunia}" data-dunia="${esc(dunia)}">${labelDunia}</canvas>
-    <figcaption>
-      <ul class="dunia-ejen">${petunjukEjen}</ul>
-      <p class="dunia-cf"><span class="meterai-kecil" aria-hidden="true"></span>${t("tirai.meterai")}. ${d.zon === null ? t("fakta.tiada") : t("tirai.zon", { n: nombor(d.zon) })}${d.akaun === null ? "" : `, ${t("tirai.akaun", { n: nombor(d.akaun) })}`}.</p>
-    </figcaption>
-  </figure>`;
+  const tirai = tiraiDunia(d, o);
 
   const jumlahSehari = d.hari.map((_, i) => (d.guna ?? []).reduce((a, g) => a + (g.sehari[i] ?? 0), 0));
   const maks = Math.max(0, ...jumlahSehari);
@@ -124,18 +116,6 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   const semakSendiri = !d.terakhir ? "" : `<p>${t("kaedah.semak", {
     seq: d.terakhir.seq_no, masa: masa(d.terakhir.masa), arahan: KOD }).replace(KOD, "<code>tabir log</code>")}</p>`;
   const akar = esc(o.akar ?? "");
-  const url = o.urlAwam ?? "";
-  const imej = o.kadKongsi ?? { fail: "og.png", lebar: 512, tinggi: 512 };
-  const kad = !url ? "" : `
-<meta property="og:type" content="website">
-<meta property="og:url" content="${esc(url + (o.bahasa === "en" ? "" : "ms/"))}">
-<meta property="og:image" content="${esc(url + imej.fail)}">
-<meta property="og:image:width" content="${imej.lebar}">
-<meta property="og:image:height" content="${imej.tinggi}">
-<meta property="og:image:alt" content="${t("laman.og_alt")}">
-<meta name="twitter:image" content="${esc(url + imej.fail)}">`;
-  // A wide image gets the large card; the square icon fallback keeps the small one.
-  const jenisKad = url && imej.lebar > imej.tinggi ? "summary_large_image" : "summary";
 
   // Credits: what was actually moved to the agents leads; the estimate (calls × measured cost) is labelled as one.
   const pd = d.pindahan;
@@ -152,39 +132,17 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   const senaraiEjen = d.ejen.map((e) =>
     `<li class="ej-${esc(e.peranan)}"><span class="nama-ejen">${peranan(e.peranan)}</span><code>${esc(e.did)}</code><span class="kiraan">${d.guna ? t("ejen.panggilan", { n: nombor(e.jumlah), hari: nHari }) : t("fakta.tiada")}</span></li>`).join("");
 
+  // Outside operators funded on a written request (ADR-0020): shown only once there is one; their calls only when the log shows them.
+  const op = d.operator;
+  const operator = op.bilangan < 1 ? "" : `<p class="operator-luar">${t(op.bilangan === 1 ? "operator.baris_satu" : "operator.baris", { n: nombor(op.bilangan) })} ${
+    op.did.map((x) => `<code>${esc(x)}</code>`).join(", ")}. ${op.panggilan === null ? t("operator.tiada_panggilan") : t("operator.panggilan", { n: nombor(op.panggilan), hari: nHari })} <a href="run/">${t("operator.pautan")}</a></p>`;
   const v = o.video;
   const video = !v?.url ? "" : `<section class="bahagian video"><h2>${t("video.tajuk")}</h2><p class="sub">${t("video.sub")}</p>
   <p><a class="butang" href="${esc(v.url)}">${t("video.pautan", { tempoh: v.tempoh })}</a></p></section>`;
-  const lain = o.bahasa === "en" ? "ms" : "en";
-  return `<!doctype html>
-<html lang="${o.bahasa}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${t("laman.tajuk")}</title>
-<meta name="description" content="${t("laman.perihal")}">
-<meta name="color-scheme" content="light dark">
-<meta property="og:title" content="${t("laman.tajuk")}">
-<meta property="og:description" content="${t("laman.perihal")}">
-<meta property="og:locale" content="${o.bahasa === "en" ? "en_GB" : "ms_MY"}">
-<meta name="twitter:card" content="${jenisKad}">${kad}
-<link rel="icon" href="${akar}favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="${akar}og.png">
-<link rel="alternate" hreflang="${lain}" href="${esc(o.pautanLain)}">
-<script>try{var s=localStorage.getItem("tabir-tema");if(s)document.documentElement.dataset.tema=s}catch(e){}</script>
-<style>${o.css}</style>
-</head>
-<body>
-<a class="langkau" href="#angka">${t("laman.langkau")}</a>
-<header class="kepala">
-  <p class="jenama">${o.tanda}<span>tabir</span></p>
-  <nav class="alat">
-    <a href="${esc(o.pautanLain)}" hreflang="${lain}" lang="${lain}"><span class="panjang">${t("laman.bahasa_lain")}</span><span class="pendek">${t("laman.bahasa_lain_pendek")}</span></a>
-    <button type="button" id="tema" aria-label="${t("laman.tema")}" title="${t("laman.tema")}"><span class="ikon-tema" aria-hidden="true"></span></button>
-  </nav>
-</header>
-<main>
-${d.contoh ? `<p class="contoh" role="note">${t("contoh")}</p>` : ""}
+  return bungkus(o, {
+    tajuk: "laman.tajuk", perihal: "laman.perihal", langkau: { kunci: "laman.langkau", ke: "angka" }, laluan: "",
+    nav: { href: "run/", panjang: "jalankan.nav", pendek: "jalankan.nav_pendek" }, rumah: "./",
+    utama: `${d.contoh ? `<p class="contoh" role="note">${t("contoh")}</p>` : ""}
 <section class="wira wira-${keadaanWira}">
   <div class="wira-teks">
   <h1>${wira}</h1>
@@ -204,7 +162,7 @@ ${video}
 </section>
 <section class="bahagian"><dl class="grid-fakta">${fakta}</dl></section>
 <section class="bahagian"><h2>${t("perubahan.tajuk")}</h2>${perubahan}</section>
-<section class="bahagian"><h2>${t("ejen.tajuk")}</h2><p class="sub">${t("ejen.sub")}</p><ul class="senarai-ejen">${identiti}${senaraiEjen}</ul>${jadualKredit}</section>
+<section class="bahagian"><h2>${t("ejen.tajuk")}</h2><p class="sub">${t("ejen.sub")}</p><ul class="senarai-ejen">${identiti}${senaraiEjen}</ul>${operator}${jadualKredit}</section>
 ${!o.pautanRepo ? "" : `<section class="bahagian cuba"><h2>${t("cuba.tajuk")}</h2>
   <p class="sub">${t("cuba.sub")}</p>
   <pre><code>git clone ${esc(o.pautanRepo)} &amp;&amp; cd tabir
@@ -222,11 +180,7 @@ bash demo/run.sh</code></pre>
   ${semakSendiri}
   <p>${t("kaedah.data", { fail: KOD }).replace(KOD, `<a href="${akar}data.json">data.json</a>`)}</p>
   <p>${t("kaedah.privasi")}</p>
-</section>
-</main>
-<footer class="kaki"><div><p>${t("kaki.dijana", { masa: masa(d.dijana) })}</p>${o.pautanRepo ? `<p><a href="${esc(o.pautanRepo)}">${t("kaki.repo")}</a></p>` : ""}</div></footer>
-${o.dunia ? `<script>${o.dunia}</script>\n` : ""}<script>document.getElementById("tema").addEventListener("click",function(){var r=document.documentElement,g=r.dataset.tema||(matchMedia("(prefers-color-scheme: dark)").matches?"gelap":"cerah"),n=g==="gelap"?"cerah":"gelap";r.dataset.tema=n;try{localStorage.setItem("tabir-tema",n)}catch(e){}});</script>
-</body>
-</html>
-`;
+</section>`,
+    kaki: `<div><p>${t("kaki.dijana", { masa: masa(d.dijana) })}</p>${o.pautanRepo ? `<p><a href="${esc(o.pautanRepo)}">${t("kaki.repo")}</a></p>` : ""}</div>`,
+  });
 }

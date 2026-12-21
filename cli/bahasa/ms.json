@@ -1,5 +1,5 @@
 {
-  "bantuan": "tabir: Cloudflare untuk ejen AI, melalui kontrak Terminal 3. Ejen tidak pernah memegang token.\n\nGuna:\n  tabir cf zon [--akaun A]          senarai zon\n  tabir cf dns <zon>                rekod DNS satu zon (nama atau id)\n  tabir cf tetapan <zon>            tetapan zon\n  tabir cf purge <zon> <url…>       purge URL (perlu --agen dinyatakan, biasanya deploy)\n  tabir log [--jam N]               log aktiviti Terminal 3 bagi N jam lepas\n  tabir guna [--hari N]             panggilan setiap ejen setiap hari\n  tabir rahsia meterai <label> [--purge]   meterai token Cloudflare (input tersembunyi)\n  tabir periksa-rahsia              imbas fail untuk token yang dimeterai (ikut cincangan)\n  tabir dana [--cuba] [--agen A]    isi semula ejen (--agen: satu ejen; --cuba: larian kering)\n  tabir init [--t3]                 cipta folder config dan state (--t3: sediakan Terminal 3)\n\nPilihan:\n  --agen <nama>   ejen yang bertindak (atau TABIR_AGEN)\n  --json          output JSON\n  TABIR_BAHASA=ms mesej Bahasa Melayu · TABIR_OLOK=1 olok-olok luar talian dari fikstur",
+  "bantuan": "tabir: Cloudflare untuk ejen AI, melalui kontrak Terminal 3. Ejen tidak pernah memegang token.\n\nGuna:\n  tabir cf zon [--akaun A]          senarai zon\n  tabir cf dns <zon>                rekod DNS satu zon (nama atau id)\n  tabir cf tetapan <zon>            tetapan zon\n  tabir cf purge <zon> <url…>       purge URL (perlu --agen dinyatakan, biasanya deploy)\n  tabir log [--jam N]               log aktiviti Terminal 3 bagi N jam lepas\n  tabir guna [--hari N]             panggilan setiap ejen setiap hari\n  tabir rahsia meterai <label> [--purge]   meterai token Cloudflare (input tersembunyi)\n  tabir periksa-rahsia              imbas fail untuk token yang dimeterai (ikut cincangan)\n  tabir dana [--cuba] [--agen A]    isi semula ejen (--agen: satu ejen; --cuba: larian kering)\n  tabir operator tambah <did> --permintaan <pautan> [--kredit N] [--cuba]\n                                    biayai operator luar yang meminta secara bertulis\n  tabir operator senarai            operator yang sudah dibiayai\n  tabir init [--t3]                 cipta folder config dan state (--t3: sediakan Terminal 3)\n\nPilihan:\n  --agen <nama>   ejen yang bertindak (atau TABIR_AGEN)\n  --json          output JSON\n  TABIR_BAHASA=ms mesej Bahasa Melayu · TABIR_OLOK=1 olok-olok luar talian dari fikstur",
   "umum.tiada_baris": "(tiada apa untuk dipapar)",
   "umum.ya": "ya",
   "umum.tidak": "tidak",
@@ -151,5 +151,18 @@
   "demo.tajuk_papan": "bina papan awam dari data contoh",
   "demo.siap": "Siap. Buka papan: {fail}",
   "demo.gagal": "Demo berhenti: \"{arahan}\" keluar dengan kod {kod}.",
-  "demo.perlu_node": "Demo ini perlukan Node 22.18 atau lebih baharu dalam PATH, atau TABIR_NODE yang menunjuk kepadanya."
+  "demo.perlu_node": "Demo ini perlukan Node 22.18 atau lebih baharu dalam PATH, atau TABIR_NODE yang menunjuk kepadanya.",
+  "lajur.did": "DID",
+  "lajur.kredit": "Kredit",
+  "lajur.permintaan": "Permintaan",
+  "operator.akan_tambah": "akan ditambah ke org dan dibiayai (larian cuba)",
+  "operator.ditambah": "ditambah ke org dan dibiayai (seq lejar {seq})",
+  "operator.did_salah": "Bukan DID Terminal 3: {did}. Dijangka did:t3n: diikuti 40 aksara hex.",
+  "operator.permintaan_wajib": "--permintaan wajib: pautan atau rujukan permintaan bertulis yang operator ini hantar.",
+  "operator.permintaan_salah": "--permintaan mesti satu pautan atau rujukan, tanpa ruang dan tanpa apa-apa yang menyerupai token.",
+  "operator.did_sendiri": "{did} ialah penyewa, organisasi atau ejen kita sendiri, bukan operator luar.",
+  "operator.did_ada": "{did} sudah direkod sebagai operator. Setiap operator dibiayai sekali.",
+  "operator.kredit_had": "{kredit} kredit melebihi had seorang operator ({had}, operator.had_kredit).",
+  "operator.bilangan_had": "Had bilangan operator sudah dicapai ({had}, operator.had_bilangan).",
+  "operator.baki_rendah": "Tidak dibiayai: penyewa memegang {baki} kredit, dan menghantar {kredit} akan menurunkannya di bawah lantai {lantai} (dana.henti_baki)."
 }

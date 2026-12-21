@@ -103,4 +103,12 @@ export class OlokKlien implements T3Klien {
     void agen;
     void jumlah;
   }
+
+  async tambahOperator(did: string, kredit: number, nota: string): Promise<{ seq_no: number }> {
+    // The mock adds no member and moves no credits; sequence 0 marks the record as offline.
+    void did;
+    void kredit;
+    void nota;
+    return { seq_no: 0 };
+  }
 }

@@ -38,7 +38,7 @@ afterEach(() => rmSync(tmp, { recursive: true, force: true }));
 describe("published folder", () => {
   it("holds both pages, the counts, a real icon, a share image under 300 KB and an open robots.txt", () => {
     const fail = janaKeluaran(sumber(), konfig(URL_AWAM));
-    expect(fail.map((f) => f.fail)).toEqual(["favicon.svg", "og.png", "kad.png", "robots.txt", "data.json", "index.html", "ms/index.html"]);
+    expect(fail.map((f) => f.fail)).toEqual(["favicon.svg", "og.png", "kad.png", "robots.txt", "data.json", "index.html", "ms/index.html", "run/index.html", "ms/run/index.html"]);
     const isi = Object.fromEntries(fail.map((f) => [f.fail, f.isi]));
     expect(String(isi["favicon.svg"])).toMatch(/^<svg/);
     const png = isi["og.png"] as Buffer;
@@ -66,8 +66,8 @@ describe("published folder", () => {
     const sebelum = statSync(keluar).ino;
     tulis(janaKeluaran(sumber(), konfig()), keluar);
     expect(statSync(keluar).ino).toBe(sebelum);
-    expect(readdirSync(keluar).sort()).toEqual(["data.json", "favicon.svg", "index.html", "kad.png", "ms", "og.png", "robots.txt"]);
-    expect(readdirSync(join(keluar, "ms"))).toEqual(["index.html"]);
+    expect(readdirSync(keluar).sort()).toEqual(["data.json", "favicon.svg", "index.html", "kad.png", "ms", "og.png", "robots.txt", "run"]);
+    expect(readdirSync(join(keluar, "ms")).sort()).toEqual(["index.html", "run"]);
   });
 });
 

@@ -9,6 +9,7 @@ import type { Konteks } from "./konteks.ts";
 import { klienIsiSendiri } from "./isi.ts";
 import { perintahGuna, perintahLog } from "./log.ts";
 import { OlokKlien } from "./olok.ts";
+import { perintahOperatorSenarai, perintahOperatorTambah } from "./operator.ts";
 import { perintahMeterai, perintahPeriksa } from "./rahsia.ts";
 import { perintahSediaT3, type PenyediaT3 } from "./sedia.ts";
 import { bacaRahsiaTersembunyi } from "./tersembunyi.ts";
@@ -30,6 +31,8 @@ const PILIHAN = {
   jam: { type: "string" },
   hari: { type: "string" },
   purge: { type: "boolean", default: false },
+  permintaan: { type: "string" },
+  kredit: { type: "string" },
   cuba: { type: "boolean", default: false },
   t3: { type: "boolean", default: false },
   bantuan: { type: "boolean", short: "h", default: false },
@@ -134,6 +137,14 @@ export async function jalan(argv: string[], env: NodeJS.ProcessEnv, io: Io): Pro
         return 0;
       case "periksa-rahsia": return perintahPeriksa(kx);
       case "dana": await perintahDana(kx, v.cuba); return 0;
+      case "operator":
+        switch (sub) {
+          case "tambah":
+            await perintahOperatorTambah(kx, wajib(lain[0], "did"), v.permintaan, nombor(v.kredit, k.operator.kredit, "--kredit"), v.cuba);
+            return 0;
+          case "senarai": perintahOperatorSenarai(kx); return 0;
+          default: throw new TabirRalat("ralat.perintah_tidak_dikenali", { perintah: `operator ${sub ?? ""}`.trim() }, 2);
+        }
       case "init":
         perintahInit(kx);
         if (v.t3) await perintahSediaT3(kx, io.penyedia ? io.penyedia(k) : await penyediaLalai(k, env));

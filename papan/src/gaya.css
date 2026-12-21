@@ -40,6 +40,7 @@ h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 .kepala, main, .kaki { max-width: var(--lebar); margin: 0 auto; padding-inline: var(--sela); }
 .kepala { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
 .jenama { display: flex; align-items: center; gap: .6rem; margin: 0; font: 600 1.4rem/1 var(--serif); letter-spacing: .02em; }
+.jenama a { display: flex; align-items: center; gap: .6rem; color: inherit; text-decoration: none; }
 .tanda { flex: none; width: 2.25rem; height: 2.25rem; }
 .alat { display: flex; align-items: center; gap: .5rem; }
 .alat a, .alat button {
@@ -171,6 +172,13 @@ thead th { font-weight: 600; }
 }
 .butang:hover { text-decoration: underline; text-underline-offset: .2em; }
 .cuba p { max-width: 64ch; }
+/* Run page: plain reading measure; the setup is a real sequence, so the list keeps its own numbers. */
+.jalankan p { max-width: 64ch; }
+.langkah { max-width: 64ch; margin: 0 0 1.25rem; padding-left: 1.4rem; }
+.langkah li { padding-left: .3rem; margin-bottom: .7rem; }
+.langkah li::marker { font-family: var(--serif); font-weight: 600; color: var(--nila); }
+.operator-luar { max-width: 64ch; margin: 1rem 0 0; }
+.operator-luar code { overflow-wrap: anywhere; }
 pre { margin: 0 0 1rem; padding: 1rem 1.2rem; max-width: 46rem; overflow-x: auto; background: var(--lapik); border: 1px solid var(--garis); border-radius: .4rem; }
 code { font: .9em var(--mono); }
 pre code { font-size: .9rem; line-height: 1.6; }
@@ -185,6 +193,9 @@ pre code { font-size: .9rem; line-height: 1.6; }
 .kaki p { margin: 0; }
 
 @media (max-width: 40rem) {
+  .kepala { gap: .5rem; }
+  .alat { gap: .35rem; }
+  .alat a, .alat button { padding: 0 .7rem; }
   .panjang { display: none; }
   .pendek { display: inline; }
   .senarai-ejen li { grid-template-columns: minmax(0, 1fr) auto; }
