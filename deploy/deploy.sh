@@ -11,7 +11,8 @@ REPO="$(cd "$D/.." && pwd)"
 HOS_ENV="${TABIR_PAPAN_ENV:-$D/hos.env}"
 CTR=tabir-papan
 LALUAN=tabir-papan.yaml
-HALAMAN=("" ms/ data.json robots.txt og.png)
+HALAMAN=("" ms/ data.json robots.txt og.png kad.png)
+MEDIA=reel.mp4  # optional post media (TABIR_PAPAN_MEDIA): served for social APIs that need an https URL, never linked
 CUBAAN="${TABIR_PAPAN_CUBAAN:-12}"
 JEDA="${TABIR_PAPAN_JEDA:-10}"
 
@@ -35,6 +36,16 @@ jana() {  # writes through a temporary folder and swaps it in; a failed build le
   (cd "$REPO" && nice "$TABIR_PAPAN_NODE" papan/jana.js --t3 --keluar "$TABIR_PAPAN_KELUARAN")
   [ -s "$TABIR_PAPAN_KELUARAN/index.html" ] || { warn "no index.html in $TABIR_PAPAN_KELUARAN"; return 1; }
   ! grep -q -i -F 'Sample data' "$TABIR_PAPAN_KELUARAN/index.html" || { warn "built page carries the sample banner"; return 1; }
+  media
+}
+
+media() {  # after a good build only: copy TABIR_PAPAN_MEDIA in as $MEDIA (temp name, then rename); unset = remove it
+  local sasaran="$TABIR_PAPAN_KELUARAN/$MEDIA" sementara
+  if [ -z "${TABIR_PAPAN_MEDIA:-}" ]; then rm -f "$sasaran"; return 0; fi
+  [ -r "$TABIR_PAPAN_MEDIA" ] || { warn "TABIR_PAPAN_MEDIA is not readable: $TABIR_PAPAN_MEDIA"; return 1; }
+  cmp -s "$TABIR_PAPAN_MEDIA" "$sasaran" 2>/dev/null && return 0
+  sementara="$TABIR_PAPAN_KELUARAN/.$MEDIA.$$"
+  install -m 0644 "$TABIR_PAPAN_MEDIA" "$sementara" && mv -f "$sementara" "$sasaran"
 }
 
 laluan() {  # the route file Traefik watches, with this host filled in
@@ -65,7 +76,7 @@ sahkan() {  # Traefik reloads the route and the certificate may be issued on the
   for i in $(seq 1 "$CUBAAN"); do
     ok=1
     for p in "${HALAMAN[@]}"; do [ "$(kod "$p")" = 200 ] || ok=0; done
-    [ "$ok" = 1 ] && [ "$(contoh)" = 0 ] && { say "public: / ms/ data.json robots.txt og.png = 200, live data (try $i)"; return 0; }
+    [ "$ok" = 1 ] && [ "$(contoh)" = 0 ] && { say "public: ${HALAMAN[*]} = 200, live data (try $i)"; return 0; }
     sleep "$JEDA"
   done
   warn "public check failed: $(for p in "${HALAMAN[@]}"; do printf '/%s=%s ' "$p" "$(kod "$p")"; done)"

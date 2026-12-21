@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { jalanProses, janaHalaman, janaKeluaran, muatKamusPapan, semakAdaData, TiadaDataT3, tulis, urlAwam } from "../src/jana.ts";
+import { jalanProses, janaHalaman, janaKeluaran, muatKamusPapan, saizPng, semakAdaData, TiadaDataT3, tulis, urlAwam } from "../src/jana.ts";
 import { PapanBocor } from "../src/kawal.ts";
 import type { Sumber } from "../src/model.ts";
 
@@ -38,12 +38,15 @@ afterEach(() => rmSync(tmp, { recursive: true, force: true }));
 describe("published folder", () => {
   it("holds both pages, the counts, a real icon, a share image under 300 KB and an open robots.txt", () => {
     const fail = janaKeluaran(sumber(), konfig(URL_AWAM));
-    expect(fail.map((f) => f.fail)).toEqual(["favicon.svg", "og.png", "robots.txt", "data.json", "index.html", "ms/index.html"]);
+    expect(fail.map((f) => f.fail)).toEqual(["favicon.svg", "og.png", "kad.png", "robots.txt", "data.json", "index.html", "ms/index.html"]);
     const isi = Object.fromEntries(fail.map((f) => [f.fail, f.isi]));
     expect(String(isi["favicon.svg"])).toMatch(/^<svg/);
     const png = isi["og.png"] as Buffer;
     expect(png.subarray(1, 4).toString()).toBe("PNG");
     expect(png.length).toBeLessThan(300 * 1024);
+    const kad = isi["kad.png"] as Buffer;
+    expect(saizPng(kad)).toEqual({ lebar: 1200, tinggi: 630 });
+    expect(kad.length).toBeLessThan(300 * 1024);
     expect(isi["robots.txt"]).not.toMatch(/Disallow:\s*\//);
     const data = JSON.parse(String(isi["data.json"])) as Record<string, unknown>;
     expect(data).toMatchObject({ contoh: false, zon: 5, akaun: 2, dinafikan: 1, terakhir: { seq_no: 4821 } });
@@ -63,7 +66,7 @@ describe("published folder", () => {
     const sebelum = statSync(keluar).ino;
     tulis(janaKeluaran(sumber(), konfig()), keluar);
     expect(statSync(keluar).ino).toBe(sebelum);
-    expect(readdirSync(keluar).sort()).toEqual(["data.json", "favicon.svg", "index.html", "ms", "og.png", "robots.txt"]);
+    expect(readdirSync(keluar).sort()).toEqual(["data.json", "favicon.svg", "index.html", "kad.png", "ms", "og.png", "robots.txt"]);
     expect(readdirSync(join(keluar, "ms"))).toEqual(["index.html"]);
   });
 });
@@ -84,11 +87,21 @@ describe("share card", () => {
     const s = sumber();
     s.sejarah!.push({ masa: "2026-11-16T15:00:00Z", larian: "r", zon_id: "e".repeat(32), zon: "example.test", selepas: { id: "2" } });
     const [en, ms] = janaHalaman(s, konfig(URL_AWAM));
-    expect(en?.html).toContain(`<meta property="og:image" content="${URL_AWAM}og.png">`);
+    expect(en?.html).toContain(`<meta property="og:image" content="${URL_AWAM}kad.png">`);
+    for (const h of [en, ms]) {
+      expect(h?.html).toContain('<meta name="twitter:card" content="summary_large_image">');
+      expect(h?.html).toContain('<meta property="og:image:width" content="1200">');
+      expect(h?.html).toContain('<meta property="og:image:height" content="630">');
+      expect(h?.html).toContain(`<meta name="twitter:image" content="${URL_AWAM}kad.png">`);
+    }
     expect(ms?.html).toContain(`<meta property="og:url" content="${URL_AWAM}ms/">`);
     // The exemption is the configured address only: the zone anywhere else on the page is still refused.
     s.ejen[0]!.peranan = "example.test";
     expect(() => janaHalaman(s, konfig(URL_AWAM))).toThrow(PapanBocor);
+  });
+
+  it("reads the share image size from its PNG header and refuses anything else", () => {
+    expect(() => saizPng(Buffer.from("GIF89a not a png at all"))).toThrow(/not a PNG/);
   });
 
   it("accepts only an https address and adds the trailing slash", () => {

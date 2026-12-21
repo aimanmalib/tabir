@@ -1,6 +1,6 @@
 // deploy/deploy.sh refuses to run without every host value, and the tracked deploy files carry no host value.
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -63,5 +63,58 @@ describe("deploy/deploy.sh", () => {
     expect(conf.match(/^\s*location\b/gm)?.length).toBe(cache.length + 1);
     const kepala = readFileSync(join(DEPLOY, "nginx", "kepala.inc"), "utf8");
     expect(kepala).toContain("script-src 'self' 'unsafe-inline';");
+  });
+
+  describe("--jana with TABIR_PAPAN_MEDIA (stand-in generator)", () => {
+    // A fake "node" that writes the page the real generator would, or fails when FAIL_BUILD is set.
+    const sediakan = (media: string | null, gagal = false) => {
+      const keluar = join(tmp, "keluar");
+      const node = join(tmp, "node");
+      writeFileSync(node, `#!/usr/bin/env bash
+[ -n "${gagal ? "1" : ""}" ] && exit 1
+while [ $# -gt 0 ]; do [ "$1" = --keluar ] && k="$2"; shift; done
+mkdir -p "$k" && echo '<p>live</p>' > "$k/index.html"
+`);
+      chmodSync(node, 0o755);
+      const nilai = NILAI.map((v) => `${v}=${v === "TABIR_PAPAN_KELUARAN" ? keluar : v === "TABIR_PAPAN_NODE" ? node : "x"}`);
+      if (media !== null) nilai.push(`TABIR_PAPAN_MEDIA=${media}`);
+      return { keluar, env: nilai.join("\n") };
+    };
+
+    it("copies the media in as reel.mp4, readable by the web server, with no temp file left", () => {
+      const asal = join(tmp, "asal.mp4");
+      writeFileSync(asal, "fake mp4 bytes");
+      chmodSync(asal, 0o600);
+      const { keluar, env } = sediakan(asal);
+      const r = lari(env, "--jana");
+      expect(r.status, r.stderr).toBe(0);
+      expect(readFileSync(join(keluar, "reel.mp4"), "utf8")).toBe("fake mp4 bytes");
+      expect(statSync(join(keluar, "reel.mp4")).mode & 0o044).toBe(0o044);
+      expect(readdirSync(keluar).sort()).toEqual(["index.html", "reel.mp4"]);
+    });
+
+    it("writes no media without the variable, and removes an old copy", () => {
+      const { keluar, env } = sediakan(null);
+      expect(lari(env, "--jana").status).toBe(0);
+      expect(existsSync(join(keluar, "reel.mp4"))).toBe(false);
+      writeFileSync(join(keluar, "reel.mp4"), "old");
+      expect(lari(env, "--jana").status).toBe(0);
+      expect(existsSync(join(keluar, "reel.mp4"))).toBe(false);
+    });
+
+    it("copies nothing when the build fails", () => {
+      const asal = join(tmp, "asal.mp4");
+      writeFileSync(asal, "fake");
+      const { keluar, env } = sediakan(asal, true);
+      expect(lari(env, "--jana").status).not.toBe(0);
+      expect(existsSync(join(keluar, "reel.mp4"))).toBe(false);
+    });
+
+    it("fails when the media file is missing", () => {
+      const { env } = sediakan(join(tmp, "tiada.mp4"));
+      const r = lari(env, "--jana");
+      expect(r.status).toBe(1);
+      expect(r.stderr).toContain("TABIR_PAPAN_MEDIA");
+    });
   });
 });

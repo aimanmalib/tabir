@@ -16,6 +16,8 @@ export interface PilihanHalaman {
   akar?: string;
   /** Public address with a trailing slash; "" = no share card. */
   urlAwam?: string;
+  /** The large share image published beside the pages: its file name and pixel size (read from the PNG). */
+  kadKongsi?: { fail: string; lebar: number; tinggi: number };
   /** The hero's pixel world script (papan/src/dunia.js), inlined; "" = the canvas stays still. */
   dunia?: string;
   /** Walkthrough video link and its length as shown ("75 s"); no url = no video section. */
@@ -106,13 +108,17 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
     seq: d.terakhir.seq_no, masa: masa(d.terakhir.masa), arahan: KOD }).replace(KOD, "<code>tabir log</code>")}</p>`;
   const akar = esc(o.akar ?? "");
   const url = o.urlAwam ?? "";
+  const imej = o.kadKongsi ?? { fail: "og.png", lebar: 512, tinggi: 512 };
   const kad = !url ? "" : `
 <meta property="og:type" content="website">
 <meta property="og:url" content="${esc(url + (o.bahasa === "en" ? "" : "ms/"))}">
-<meta property="og:image" content="${esc(url)}og.png">
-<meta property="og:image:width" content="512">
-<meta property="og:image:height" content="512">
-<meta property="og:image:alt" content="${t("laman.og_alt")}">`;
+<meta property="og:image" content="${esc(url + imej.fail)}">
+<meta property="og:image:width" content="${imej.lebar}">
+<meta property="og:image:height" content="${imej.tinggi}">
+<meta property="og:image:alt" content="${t("laman.og_alt")}">
+<meta name="twitter:image" content="${esc(url + imej.fail)}">`;
+  // A wide image gets the large card; the square icon fallback keeps the small one.
+  const jenisKad = url && imej.lebar > imej.tinggi ? "summary_large_image" : "summary";
 
   const senaraiEjen = d.ejen.map((e) =>
     `<li class="ej-${esc(e.peranan)}"><span class="nama-ejen">${peranan(e.peranan)}</span><code>${esc(e.did)}</code><span class="kiraan">${d.guna ? t("ejen.panggilan", { n: nombor(e.jumlah), hari: nHari }) : t("fakta.tiada")}</span></li>`).join("");
@@ -132,7 +138,7 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
 <meta property="og:title" content="${t("laman.tajuk")}">
 <meta property="og:description" content="${t("laman.perihal")}">
 <meta property="og:locale" content="${o.bahasa === "en" ? "en_GB" : "ms_MY"}">
-<meta name="twitter:card" content="summary">${kad}
+<meta name="twitter:card" content="${jenisKad}">${kad}
 <link rel="icon" href="${akar}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${akar}og.png">
 <link rel="alternate" hreflang="${lain}" href="${esc(o.pautanLain)}">

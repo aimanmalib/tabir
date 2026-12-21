@@ -11,6 +11,9 @@ import { kumpul, namaZon, type DataPapan, type Sumber } from "./model.ts";
 import { binaSumber } from "./sumber.ts";
 
 const AKAR = fileURLToPath(new URL("..", import.meta.url));
+/** The large share card: drawn once by scripts/tangkap-kad.py into brand/, published under this name. */
+const KAD_BRAND = "og-1200x630.png";
+export const KAD_FAIL = "kad.png";
 
 export function muatKamusPapan(b: "en" | "ms"): Kamus {
   return JSON.parse(readFileSync(join(AKAR, "bahasa", `${b}.json`), "utf8")) as Kamus;
@@ -77,6 +80,16 @@ export function janaHalaman(s: Sumber, k: KonfigPapan): HalamanSiap[] {
   return binaSemua(s, k).halaman;
 }
 
+/** Width and height from a PNG header (IHDR); throws on anything that is not a PNG. */
+export function saizPng(isi: Buffer): { lebar: number; tinggi: number } {
+  if (isi.length < 24 || isi.subarray(1, 4).toString() !== "PNG" || isi.subarray(12, 16).toString() !== "IHDR") {
+    throw new Error(`brand/${KAD_BRAND}: not a PNG`);
+  }
+  return { lebar: isi.readUInt32BE(16), tinggi: isi.readUInt32BE(20) };
+}
+
+const bacaKad = (): Buffer => readFileSync(join(AKAR, "..", "brand", KAD_BRAND));
+
 function binaSemua(s: Sumber, k: KonfigPapan): { halaman: HalamanSiap[]; data: DataPapan; zon: string[] } {
   const zon = namaZon(s);
   const data = kumpul(s, k.papan.hari, k.papan.kos_baca);
@@ -86,6 +99,7 @@ function binaSemua(s: Sumber, k: KonfigPapan): { halaman: HalamanSiap[]; data: D
   const dunia = readFileSync(join(AKAR, "src", "dunia.js"), "utf8");
   const video = pautanVideo(k);
   const tanda = tandaJenama(readFileSync(join(AKAR, "..", "brand", "logo.svg"), "utf8"));
+  const kadKongsi = { fail: KAD_FAIL, ...saizPng(bacaKad()) };
   const en = muatKamusPapan("en");
   const halaman: HalamanSiap[] = [];
   for (const b of ["en", "ms"] as const) {
@@ -95,7 +109,7 @@ function binaSemua(s: Sumber, k: KonfigPapan): { halaman: HalamanSiap[]; data: D
     const html = bina(data, {
       bahasa: b, t: dariKamus(kamus, en), css, tanda,
       pautanLain: b === "en" ? "ms/" : "../", pautanRepo: k.papan.pautan_repo,
-      akar: b === "en" ? "" : "../", urlAwam: url, dunia, video,
+      akar: b === "en" ? "" : "../", urlAwam: url, dunia, video, kadKongsi,
     });
     // The public address is the owner's own choice and may sit in a watched zone; everything else is checked.
     semakHalaman(url ? html.replaceAll(url, "") : html, zon, fail);
@@ -105,7 +119,7 @@ function binaSemua(s: Sumber, k: KonfigPapan): { halaman: HalamanSiap[]; data: D
 }
 
 /**
- * Every file of the published folder: both pages, the counts as data.json, the icon, the share image and robots.txt.
+ * Every file of the published folder: both pages, the counts as data.json, the icon, the two share images and robots.txt.
  * Throws before anything is returned if a zone, host or IP would leak.
  */
 export function janaKeluaran(s: Sumber, k: KonfigPapan): FailSiap[] {
@@ -116,6 +130,7 @@ export function janaKeluaran(s: Sumber, k: KonfigPapan): FailSiap[] {
   return [
     { fail: "favicon.svg", isi: readFileSync(join(brand, "logo.svg")) },
     { fail: "og.png", isi: readFileSync(join(brand, "logo-512.png")) },
+    { fail: KAD_FAIL, isi: bacaKad() },
     { fail: "robots.txt", isi: "User-agent: *\nAllow: /\n" },
     { fail: "data.json", isi: json },
     ...halaman.map((h) => ({ fail: h.fail, isi: h.html })),
