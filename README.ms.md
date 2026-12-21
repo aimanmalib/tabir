@@ -8,11 +8,11 @@
 <a href="https://youtu.be/gqc1GM8CotM"><b>▶︎ Video demo, 75 s</b></a> · <a href="https://tabir.sasateguh.com/">Papan langsung</a> · <a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#cuba-tanpa-talian">Demo tanpa talian</a> · <a href="#batasan">Batasan</a> · <a href="README.md">English</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://github.com/sasateguh">Sasa Teguh</a></p>
 
-Pada 18 Disember 2026 jam 01:07 UTC, papan langsung memaparkan 118 panggilan kontrak testnet, sama dengan kiraan Terminal 3 sendiri, merentas 85 zon Cloudflare dalam 2 akaun yang dimeterai.
+Pada 21 Disember 2026 jam 07:42 UTC, papan langsung memaparkan 10,130 panggilan kontrak testnet daripada 3 DID ejen dan 412,000 kredit dipindah kepada ejen pengawal, merentas 85 zon Cloudflare dalam 2 akaun yang dimeterai.
 
-<p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Papan Tabir di desktop, data demo luar talian"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Papan Tabir di iPhone, data demo luar talian"></p>
+<p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Papan langsung Tabir di desktop, 21 Disember 2026"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Papan langsung Tabir di iPhone, 21 Disember 2026"></p>
 
-<p align="center"><i>Papan seperti yang dibina oleh demo luar talian, daripada data contoh yang disunting. Ia memaparkan bilangan sahaja, tidak pernah nama zon.</i></p>
+<p align="center"><i>Papan langsung pada 21 Disember 2026. Ia memaparkan bilangan sahaja, tidak pernah nama zon.</i></p>
 
 **Tabir membolehkan ejen AI membaca Cloudflare tanpa pernah memegang token Cloudflare.** Token itu dimeterai di dalam
 kontrak TEE Terminal 3. Setiap ejen ada DID sendiri dan hanya boleh memanggil fungsi yang dibenarkan oleh gerannya.
@@ -32,6 +32,35 @@ kontrak TEE Terminal 3. Setiap ejen ada DID sendiri dan hanya boleh memanggil fu
 
 Dibina untuk **Terminal 3 Build+Scale Agent Micro Grant** (DoraHacks, November hingga Disember 2026). Komit pertama repo ini
 ialah `eea2000`. Semua selepasnya ditulis untuk acara ini.
+
+## Traksi
+
+Daripada [papan langsung](https://tabir.sasateguh.com/) pada 2026-12-21 07:42 UTC. Ia dibina semula setiap jam daripada log
+aktiviti Terminal 3. Setiap panggilan ialah kerja operasi sebenar pada zon pengendali sendiri; tiada apa dijalankan untuk
+menaikkan kiraan.
+
+| Ejen | DID | Panggilan, 14 hari lalu | Anggaran kredit | Kredit dipindah |
+|---|---|---:|---:|---:|
+| pengawal | `did:t3n:01f1be…08d4` | 10,114 | 414,674 | 412,000 dalam 58 isian |
+| siasat | `did:t3n:928e82…4640` | 12 | 492 | tidak direkod |
+| interaktif | `did:t3n:d520b3…779c` | 4 | 164 | tidak direkod |
+| deploy | `did:t3n:23af86…e2aa` | 0 | 0 | tidak direkod |
+
+Anggaran kredit = panggilan × 41, kos satu bacaan yang diukur pada 17 Disember. Kredit dipindah = isian yang direkod log
+larian pengawal.
+
+- **Panggilan sehari:** 118 pada 17 Dis, 4,378 pada 18 Dis, 2,464 pada 19 Dis, 2,465 pada 20 Dis, dan 705 pada 21 Dis
+  hingga 07:42 UTC.
+- **Kenapa carta bermula 17 Disember:** pengawal mula hidup pada hari itu. Hingga 18 Disember ia menjeda dirinya 29 kali
+  dan tidak memanggil; sementara menunggu, penyewa memegang paling banyak 12,307 kredit.
+- **Panggilan ditolak, 91 semuanya.** 30: kredit ejen habis di tengah larian, ia diisi, dan cubaan semula berjaya.
+  56: isian 4,000 kredit lebih kecil daripada 10,000 yang diminta Terminal 3 untuk satu panggilan, jadi cubaan semula juga
+  ditolak. 5: tidak sepadan dengan isian pengawal (log aktiviti tidak menyebut sebab panggilan ditolak).
+- **Kadar:** DNS sejam sekali dan tetapan zon setiap 6 jam, kira-kira 100 bacaan sejam (2,464 dan 2,465 panggilan pada 19
+  dan 20 Disember). Kadar itu kekal di bawah had kadar yang diukur pada 17 Disember, kira-kira 14 bacaan dalam 30 saat
+  ([ADR-0010](docs/decisions/0010-watcher-tops-up-its-agent.md)).
+- **Semakan kiraan:** kiraan papan sama dengan kiraan harian Terminal 3 sendiri, 9,425 dan 9,425 bagi 8 hingga 20 Disember.
+- **Perubahan ditangkap:** 7 merentas 85 zon dalam 2 akaun. 4 dijangka dan 3 dihantar kepada pengendali untuk disemak.
 
 ## Cuba tanpa talian
 

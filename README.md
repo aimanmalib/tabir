@@ -8,11 +8,11 @@
 <a href="https://youtu.be/gqc1GM8CotM"><b>▶︎ Demo video, 75 s</b></a> · <a href="https://tabir.sasateguh.com/">Live dashboard</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="#try-it-offline">Offline demo</a> · <a href="#limitations">Limitations</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://github.com/sasateguh">Sasa Teguh</a></p>
 
-On 18 December 2026 at 01:07 UTC the live dashboard showed 118 testnet contract calls, equal to Terminal 3's own count, across 85 Cloudflare zones in 2 sealed accounts.
+On 21 December 2026 at 07:42 UTC the live dashboard showed 10,130 testnet contract calls from 3 agent DIDs and 412,000 credits moved to the watcher's agent, across 85 Cloudflare zones in 2 sealed accounts.
 
-<p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Tabir dashboard on desktop, offline demo data"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Tabir dashboard on iPhone, offline demo data"></p>
+<p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Tabir live dashboard on desktop, 21 December 2026"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Tabir live dashboard on iPhone, 21 December 2026"></p>
 
-<p align="center"><i>The dashboard as the offline demo builds it, from redacted sample data. It shows counts only, never zone names.</i></p>
+<p align="center"><i>The live dashboard on 21 December 2026. It shows counts only, never zone names.</i></p>
 
 <details><summary>Dark theme</summary>
 
@@ -35,6 +35,33 @@ TEE contract. Each agent has its own DID and can only call the functions its gra
 
 Built for the **Terminal 3 Build+Scale Agent Micro Grant** (DoraHacks, November to December 2026). The first commit of this
 repository is `eea2000`. Everything after it was written for this event.
+
+## Traction
+
+From the [live dashboard](https://tabir.sasateguh.com/) at 2026-12-21 07:42 UTC. It is rebuilt every hour from the Terminal 3
+activity log. Every call is real ops work on the operator's own zones; nothing runs to raise a count.
+
+| Agent | DID | Calls, last 14 days | Estimated credits | Credits moved |
+|---|---|---:|---:|---:|
+| watcher | `did:t3n:01f1be…08d4` | 10,114 | 414,674 | 412,000 in 58 top-ups |
+| triage | `did:t3n:928e82…4640` | 12 | 492 | not recorded |
+| interactive | `did:t3n:d520b3…779c` | 4 | 164 | not recorded |
+| deploy | `did:t3n:23af86…e2aa` | 0 | 0 | not recorded |
+
+Estimated credits = calls × 41, the cost of one read measured on 17 December. Credits moved = the top-ups the watcher's run
+log records.
+
+- **Calls per day:** 118 on 17 Dec, 4,378 on 18 Dec, 2,464 on 19 Dec, 2,465 on 20 Dec, and 705 on 21 Dec by 07:42 UTC.
+- **Why the chart starts on 17 December:** the watcher went live that day. Until 18 December it paused itself 29 times
+  instead of calling; while it waited, the tenant held at most 12,307 credits.
+- **Refused calls, 91 in all.** 30: the agent ran out of credit mid-run, was topped up, and the retry went through.
+  56: a top-up of 4,000 credits was smaller than the 10,000 Terminal 3 asked for one call, so the retry was refused too.
+  5: not matched to a watcher top-up (the activity log does not say why a call was refused).
+- **Pace:** DNS once an hour and zone settings every 6 hours, about 100 reads an hour (2,464 and 2,465 calls on 19 and
+  20 December). That stays under the rate limit measured on 17 December, about 14 reads in 30 seconds
+  ([ADR-0010](docs/decisions/0010-watcher-tops-up-its-agent.md)).
+- **Count check:** the dashboard's count equals Terminal 3's own daily count, 9,425 and 9,425 for 8 to 20 December.
+- **Changes caught:** 7 across 85 zones in 2 accounts. 4 were expected and 3 went to the operator for review.
 
 ## Try it offline
 
