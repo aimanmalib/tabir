@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-21
+
+First tagged version, as it runs on the live dashboard.
+
 ### Added
 
 - `tabir-cf`, a Rust contract for the Terminal 3 TEE with two functions: `cf-baca` (read-only Cloudflare GET through a
@@ -23,5 +27,12 @@ All notable changes to this project are documented here. The format follows
 - `demo/run.sh`: an offline walk-through against redacted fixtures, with no install and no keys.
 - CI on pull requests, Dependabot (the Terminal 3 SDK stays pinned), issue and pull request templates, a security
   policy and a code of conduct.
+- The watcher runs on a schedule, stops before the credit runs out, and tops up its own agent more than once a run.
+- The dashboard hero is a pixel world of the agents at work. The dashboard leads with the credits moved to the agents,
+  shows calls and credits per agent, splits refused calls by cause, and hides the source link while the repository is
+  private.
+- Shared dashboard links show a large card (1200x630) with no numbers in it.
+- Both READMEs lead with dated live numbers and have a Traction section.
 
-[Unreleased]: https://github.com/aimanmalib/tabir/commits/main
+[Unreleased]: https://github.com/aimanmalib/tabir/compare/v0.1.0...main
+[0.1.0]: https://github.com/aimanmalib/tabir/tree/v0.1.0
