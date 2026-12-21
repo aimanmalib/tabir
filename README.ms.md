@@ -120,6 +120,14 @@ Tabir menutup jurang itu tanpa memberi ejen sebarang token.
 | Angka papan dibaca semula dari Terminal 3, disemak dengan kiraannya sendiri | [`papan/src/sumber.ts`](papan/src/sumber.ts) |
 | Sebab setiap pilihan ini dibuat (Inggeris) | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 
+## Jalankan Tabir pada Cloudflare anda
+
+Jika laman web anda di Cloudflare dan anda mahu ejen menyemak rekod DNS dan tetapan zon tanpa memegang token API, anda
+boleh menjalankan Tabir dalam penyewa Terminal 3 anda sendiri. Token anda dimeterai dalam penyewa anda, bukan penyewa
+kami, dan kami tidak pernah memintanya. Kami menghantar kredit permulaan sekali kepada DID Terminal 3 sesiapa yang
+memintanya secara bertulis. Untuk siapa, apa yang anda jalankan, apa yang kami rekod dan cara meminta ada di
+[halaman operator](https://tabir.sasateguh.com/ms/run/).
+
 ## Jalankan pada penyewa sendiri
 
 Anda perlu kunci penyewa Terminal 3, Rust dengan sasaran `wasm32-wasip2`, Node 22.18 atau lebih baharu, dan token

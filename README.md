@@ -120,6 +120,13 @@ Tabir closes that gap without giving the agents a secret.
 | Dashboard numbers read back from Terminal 3, checked against its own count | [`papan/src/sumber.ts`](papan/src/sumber.ts) |
 | Why each of these choices was made | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 
+## Run Tabir on your Cloudflare
+
+If you keep websites on Cloudflare and want agents to check DNS records and zone settings without holding the API token,
+you can run Tabir in your own Terminal 3 tenant. Your token is sealed in your tenant, not ours, and we never ask for it.
+We send starting credits once to the Terminal 3 DID of anyone who asks in writing. Who it is for, what you run, what we
+record and how to ask are on the [operator page](https://tabir.sasateguh.com/run/).
+
 ## Run it on your own tenant
 
 You need a Terminal 3 tenant key, Rust with the `wasm32-wasip2` target, Node 22.18 or newer, and read-only Cloudflare
