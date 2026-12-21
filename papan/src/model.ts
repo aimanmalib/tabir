@@ -29,7 +29,7 @@ export interface Sumber {
     /** Tenant balance read at the start of the run. Absent in older files. */
     baki?: number;
     /** Credits the watcher moved to its own agent during the run, and how many top-ups that took. */
-    isi?: { jumlah: number; kali: number };
+    isi?: { jumlah: number; kali: number; perlu?: number };
   }[] | null;
   /** The role the watcher runs as: its top-ups (larian `isi`) belong to that agent. Absent in older files. */
   pengawal?: string;
@@ -67,10 +67,12 @@ export interface DataPapan {
   dinafikanSehari: number[] | null;
   dinafikan: number | null;
   /**
-   * Refused calls split by cause: `isi` = matched, day by day, by a watcher top-up (the agent ran out of credit
-   * mid-run, was topped up and the call was made again); `lain` = the rest (no top-up that day). Null without a log.
+   * Refused calls split by cause, matched day by day to the watcher's runs with a top-up: `isi` = runs that went on
+   * after it (one refusal per top-up), `kecil` = runs that still failed after it (each top-up plus the refused retry),
+   * `lain` = the rest, which the logs do not explain. `ukuran` = the size of one top-up and what Terminal 3 asked for,
+   * when every failed run shares them and the top-up was the smaller. Null without an activity log.
    */
-  penolakan: { isi: number; lain: number } | null;
+  penolakan: { isi: number; kecil: number; lain: number; ukuran: { isi: number; perlu: number } | null } | null;
   /** Credits moved to agents in recorded top-ups over the window, and how many top-ups. Null without a run log. */
   pindahan: { kredit: number; kali: number } | null;
   /**
@@ -116,20 +118,54 @@ function kiraPerubahan(sejarah: Record<string, unknown>[], dari: string): DataPa
   return k;
 }
 
-/** Watcher top-ups inside the window: per day (count), and in total (credits, count). Null without a run log or a watcher role. */
-function kiraIsi(s: Sumber, hari: string[], indeks: Map<string, number>): { sehari: number[]; kredit: number; kali: number } | null {
+/**
+ * Watcher top-ups inside the window, per run: refusals each run accounts for per day (a run that went on = one per
+ * top-up; a run that failed after its top-up = one per top-up plus the refused retry), credits and count in total.
+ * Null without a run log or a watcher role.
+ */
+function kiraIsi(s: Sumber, hari: string[], indeks: Map<string, number>): {
+  cukup: number[]; kecil: number[]; kredit: number; kali: number; ukuran: { isi: number; perlu: number } | null;
+} | null {
   if (!s.larian || !s.pengawal) return null;
-  const sehari = hari.map(() => 0);
+  const cukup = hari.map(() => 0);
+  const kecil = hari.map(() => 0);
+  const saiz = new Set<string>();
   let kredit = 0;
+  let kaliJumlah = 0;
   for (const l of s.larian) {
     const i = indeks.get(l.masa.slice(0, 10));
     if (i === undefined || !l.isi) continue;
     // Older lines have no count: a line with a top-up had at least one.
     const kali = Math.max(1, Math.floor(l.isi.kali) || 1);
-    sehari[i] = (sehari[i] ?? 0) + kali;
+    kaliJumlah += kali;
     kredit += l.isi.jumlah;
+    if (l.status === "gagal") {
+      kecil[i] = (kecil[i] ?? 0) + kali + 1;
+      saiz.add(`${l.isi.jumlah / kali}:${l.isi.perlu ?? ""}`);
+    } else {
+      cukup[i] = (cukup[i] ?? 0) + kali;
+    }
   }
-  return { sehari, kredit, kali: sehari.reduce((a, b) => a + b, 0) };
+  let ukuran: { isi: number; perlu: number } | null = null;
+  if (saiz.size === 1) {
+    const [isi, perlu] = [...saiz][0]!.split(":").map(Number) as [number, number];
+    if (perlu > 0 && isi < perlu) ukuran = { isi, perlu };
+  }
+  return { cukup, kecil, kredit, kali: kaliJumlah, ukuran };
+}
+
+/** Refusals per day matched to the runs that account for them; never more than were refused that day. */
+function pecahPenolakan(dinafikanSehari: number[], isi: ReturnType<typeof kiraIsi>): NonNullable<DataPapan["penolakan"]> {
+  const p = { isi: 0, kecil: 0, lain: 0, ukuran: isi?.ukuran ?? null };
+  dinafikanSehari.forEach((n, i) => {
+    const a = Math.min(n, isi?.cukup[i] ?? 0);
+    const b = Math.min(n - a, isi?.kecil[i] ?? 0);
+    p.isi += a;
+    p.kecil += b;
+    p.lain += n - a - b;
+  });
+  if (p.kecil === 0) p.ukuran = null;
+  return p;
 }
 
 /**
@@ -185,7 +221,6 @@ export function kumpul(s: Sumber, nHari: number, kos: KosBaca = { kredit: null, 
 
   const isi = kiraIsi(s, hari, indeks);
   const dinafikan = dinafikanSehari ? dinafikanSehari.reduce((a, b) => a + b, 0) : null;
-  const dipadan = dinafikanSehari && isi ? dinafikanSehari.reduce((a, n, i) => a + Math.min(n, isi.sehari[i] ?? 0), 0) : 0;
 
   return {
     contoh: s.contoh === true,
@@ -202,7 +237,7 @@ export function kumpul(s: Sumber, nHari: number, kos: KosBaca = { kredit: null, 
     guna,
     dinafikanSehari,
     dinafikan,
-    penolakan: dinafikan === null ? null : { isi: dipadan, lain: dinafikan - dipadan },
+    penolakan: dinafikanSehari ? pecahPenolakan(dinafikanSehari, isi) : null,
     pindahan: isi ? { kredit: isi.kredit, kali: isi.kali } : null,
     mula: mulaPengawal(semuaLarian, hari[0] ?? ""),
     semakan: s.semakan

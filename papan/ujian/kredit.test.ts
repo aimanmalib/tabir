@@ -61,13 +61,47 @@ describe("refusals by cause", () => {
     const d = kumpul(sumber(), 3, KOS);
     expect(d.dinafikan).toBe(4);
     // 15th: 3 refused, 2 top-ups -> 2 + 1. 16th: 1 refused, 1 top-up -> 1 + 0.
-    expect(d.penolakan).toEqual({ isi: 3, lain: 1 });
+    expect(d.penolakan).toEqual({ isi: 3, kecil: 0, lain: 1, ukuran: null });
+  });
+
+  // Shaped like the measured 18 Dec: 27 runs whose 4,000-credit top-up was smaller than the 10,000 one call asked for
+  // (each: the refusal, the top-up, the refused retry), 7 runs whose top-up covered the call, 61 refusals, a rich tenant.
+  function hari18(): Sumber {
+    const s = sumber();
+    s.dijana = "2026-11-18T23:00:00Z";
+    s.guna = [{ hari: "2026-11-18", peranan: "pengawal", ejen: did("a"), fungsi: "cf-baca", jumlah: 900, dinafikan: 61, ralat: 0 }];
+    const jam = (n: number) => `2026-11-18T${String(n).padStart(2, "0")}:00:00Z`;
+    s.larian = [
+      ...Array.from({ length: 27 }, (_, n) => ({ masa: `2026-11-18T02:${String(n + 10)}:00Z`, status: "gagal" as const, zon: 5, baki: 101_000_000, isi: { jumlah: 4_000, kali: 1, perlu: 10_000 } })),
+      ...Array.from({ length: 7 }, (_, n) => ({ masa: jam(n + 9), status: "ok" as const, zon: 5, baki: 101_000_000, isi: { jumlah: 10_000, kali: 1, perlu: 10_000 } })),
+    ];
+    return s;
+  }
+
+  it("counts a run that failed after a top-up smaller than one call as two refusals, not as a tenant short of credit", () => {
+    expect(kumpul(hari18(), 1, KOS).penolakan).toEqual({ isi: 7, kecil: 54, lain: 0, ukuran: { isi: 4_000, perlu: 10_000 } });
+  });
+
+  it("says the retry was refused after a small top-up, never that the tenant could not spare the credit", () => {
+    const [en, ms] = janaHalaman(hari18(), { papan: { ...KONFIG.papan, hari: 1, kos_baca: KOS } }).map((h) => h.html);
+    expect(en).toContain("Top-up of 4,000 credits was smaller than the 10,000 Terminal 3 asked for one call, so the retry was refused too: 54.");
+    expect(en).toContain("the retry went through: 7.");
+    for (const h of [en, ms]) {
+      expect(h).not.toMatch(/no top-up the same day|could not spare|Not matched to a watcher top-up|tidak dapat memberi/);
+    }
+    expect(ms).toContain("jadi cubaan semula juga ditolak: 54.");
+  });
+
+  it("names no top-up size when the failed runs do not share one", () => {
+    const s = hari18();
+    s.larian![0] = { ...s.larian![0]!, isi: { jumlah: 6_000, kali: 1, perlu: 10_000 } };
+    expect(kumpul(s, 1, KOS).penolakan?.ukuran).toBeNull();
   });
 
   it("never matches more top-ups than refusals on a day", () => {
     const s = sumber();
     s.guna = s.guna!.map((g) => ({ ...g, dinafikan: 0 }));
-    expect(kumpul(s, 3, KOS).penolakan).toEqual({ isi: 0, lain: 0 });
+    expect(kumpul(s, 3, KOS).penolakan).toEqual({ isi: 0, kecil: 0, lain: 0, ukuran: null });
   });
 
   it("is null without an activity log", () => {
@@ -103,7 +137,7 @@ describe("run lines read for the dashboard", () => {
       { tamat: "2026-11-15T02:00:00Z", status: "gagal", zon: 0, sebab: "zone kedai.example.test failed" },
       { tamat: "2026-11-15T03:00:00Z", status: "dilangkau", zon: 0, sebab: "kredit_ejen" },
     ])).toEqual([
-      { masa: "2026-11-15T01:00:00Z", status: "ok", zon: 3, baki: 100.5, isi: { jumlah: 4000, kali: 1 } },
+      { masa: "2026-11-15T01:00:00Z", status: "ok", zon: 3, baki: 100.5, isi: { jumlah: 4000, kali: 1, perlu: 10000 } },
       { masa: "2026-11-15T02:00:00Z", status: "gagal", zon: 0 },
       { masa: "2026-11-15T03:00:00Z", status: "dilangkau", zon: 0, sebab: "kredit_ejen" },
     ]);
@@ -120,10 +154,24 @@ describe("page", () => {
     expect(en).toMatch(/class="wira-kredit">.*30,000/s);
     expect(en).toContain("Calls and credits per agent");
     expect(en).toContain("6,150");
-    expect(en).toContain("3 were the watcher");
-    expect(en).toContain("1 had no top-up");
+    expect(en).toContain("the retry went through: 3.");
+    expect(en).toContain("does not say why a call was refused): 1.");
+    expect(en).toContain("in 3 top-ups");
     expect(en).not.toContain("had no grant for");
     expect(ms).toContain("Kredit digunakan");
+  });
+
+  it("says one top-up and one pause in the singular", () => {
+    const s = sumber();
+    s.larian = [
+      { masa: "2026-11-14T19:00:00Z", status: "dilangkau", zon: 0, sebab: "kredit_ejen", baki: 12_307.8 },
+      { masa: "2026-11-16T01:00:00Z", status: "ok", zon: 5, isi: { jumlah: 10_000, kali: 1 } },
+    ];
+    const [en, ms] = janaHalaman(s, { papan: { ...KONFIG.papan, kos_baca: KOS } }).map((h) => h.html);
+    expect(en).toContain("in one top-up");
+    expect(en).not.toContain("1 top-ups");
+    expect(en).toContain("paused itself once");
+    expect(ms).toContain("dalam satu isian");
   });
 
   it("drops the source link and the clone command when the repository is not public", () => {

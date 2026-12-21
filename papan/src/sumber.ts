@@ -43,13 +43,13 @@ const angka = (n: unknown): n is number => typeof n === "number" && Number.isFin
 /** Run lines as the dashboard needs them: no zone names, only status, counts, the tenant balance and the top-up. */
 export function larian(baris: Record<string, unknown>[] | null): Sumber["larian"] {
   return baris && baris.map((l) => {
-    const isi = l.isi as { jumlah?: unknown; kali?: unknown } | undefined;
+    const isi = l.isi as { jumlah?: unknown; kali?: unknown; perlu?: unknown } | undefined;
     return {
       masa: String(l.tamat), status: l.status as StatusLarian, zon: Number(l.zon) || 0,
       // Only the short skip reasons; a failure's message may quote an error, so it stays out.
       ...(l.status === "dilangkau" && typeof l.sebab === "string" ? { sebab: l.sebab } : {}),
       ...(angka(l.baki) ? { baki: l.baki } : {}),
-      ...(isi && angka(isi.jumlah) ? { isi: { jumlah: isi.jumlah, kali: angka(isi.kali) ? isi.kali : 1 } } : {}),
+      ...(isi && angka(isi.jumlah) ? { isi: { jumlah: isi.jumlah, kali: angka(isi.kali) ? isi.kali : 1, ...(angka(isi.perlu) ? { perlu: isi.perlu } : {}) } } : {}),
     };
   });
 }

@@ -23,13 +23,19 @@ calls and nothing explained the empty days before it.
 - An estimate is shown per agent as calls times the measured cost of a read
   (`papan.kos_baca` in the config), labelled as an estimate. No estimate is
   shown when no cost is configured.
-- Refusals are split day by day: a refusal is counted as "topped up and made
-  again" up to the number of watcher top-ups that day; the rest are counted
-  apart, as refusals with no top-up that day. The Terminal 3 log gives an
-  outcome but no reason, so this match by day is the closest honest split.
+- Refusals are matched, day by day, to the watcher's runs that recorded a
+  top-up. A run that went on after its top-up accounts for one refusal per
+  top-up ("topped up, the retry went through"). A run that still failed after
+  its top-up accounts for one refusal per top-up plus the refused retry ("the
+  retry was refused too"); when every such run moved the same amount and it was
+  less than the figure Terminal 3 asked for, the page names both. A day's
+  matches never exceed its refusals. The rest are shown as not matched to a
+  top-up, with no cause given: the Terminal 3 log gives an outcome but no
+  reason, so the page claims nothing it did not measure.
 - When the watcher's first run is inside the window, the page says on which
   day, and how many runs it skipped for credit before its first complete run,
-  with the highest tenant balance at those runs.
+  with the highest tenant balance at those paused runs (worded as "while it
+  waited", since an earlier failed run may have read more).
 - The run lines carry only status, counts, balance, top-up and a skip reason
   into the build. A failure message can quote an error and stays out.
 - The source link and the clone command appear only when the repository link

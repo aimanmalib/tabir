@@ -75,7 +75,7 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   const m = d.mula;
   const mula = !m || !d.guna ? "" : `<p class="mula">${t("carta.mula", { hari: labelHari(m.hari) })}${
     m.sampai && m.dijeda > 0 && m.bakiMaks !== null
-      ? ` ${t("carta.mula_jeda", { sampai: labelHari(m.sampai), baki: nombor(m.bakiMaks), n: nombor(m.dijeda) })}` : ""}</p>`;
+      ? ` ${t(m.dijeda === 1 ? "carta.mula_jeda_satu" : "carta.mula_jeda", { sampai: labelHari(m.sampai), baki: nombor(m.bakiMaks), n: nombor(m.dijeda) })}` : ""}</p>`;
 
   // Terminal 3's own count beside the log the chart is drawn from (whole UTC days).
   const sm = d.semakan;
@@ -87,6 +87,9 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   const pn = d.penolakan;
   const notaNafi = !pn ? "" : [
     pn.isi > 0 ? t("fakta.dinafikan_isi", { n: nombor(pn.isi) }) : "",
+    pn.kecil > 0 ? (pn.ukuran
+      ? t("fakta.dinafikan_kecil_angka", { n: nombor(pn.kecil), isi: nombor(pn.ukuran.isi), perlu: nombor(pn.ukuran.perlu) })
+      : t("fakta.dinafikan_kecil", { n: nombor(pn.kecil) })) : "",
     pn.lain > 0 ? t("fakta.dinafikan_lain", { n: nombor(pn.lain) }) : "",
   ].filter(Boolean).join(" ");
 
@@ -137,7 +140,7 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   // Credits: what was actually moved to the agents leads; the estimate (calls × measured cost) is labelled as one.
   const pd = d.pindahan;
   const kreditWira = !pd || pd.kali === 0 ? "" : `<dl class="wira-kredit"><div><dt>${t("kredit.tajuk")}</dt><dd class="angka">${nombor(pd.kredit)}</dd><dd class="nota">${
-    t("kredit.nota", { kali: nombor(pd.kali), hari: nombor(nHari) })}</dd></div></dl>`;
+    t(pd.kali === 1 ? "kredit.nota_satu" : "kredit.nota", { kali: nombor(pd.kali), hari: nombor(nHari) })}</dd></div></dl>`;
   const tiada = `<span class="tiada">${t("kredit.tiada")}</span>`;
   const jadualKredit = !d.guna ? "" : `<div class="gulung jadual-kredit"><table>
     <caption>${t("kredit.jadual")}</caption>
