@@ -147,7 +147,7 @@ describe("building the sources", () => {
     const out = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
     const err = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     try {
-      const rc = await jalanProses(["--t3", "--keluar", keluar, "--simpan-sumber", join(tmp, "s.json")], env, () => new Palsu(log, () => 9));
+      const rc = await jalanProses(["--t3", "--keluar", keluar, "--simpan-sumber", join(tmp, "s.json")], env, () => new Palsu(log, () => 9), async () => true);
       expect(rc).toBe(0);
       expect(readFileSync(join(keluar, "index.html"), "utf8")).toContain('class="semakan semakan-beza"');
       expect(JSON.parse(readFileSync(join(tmp, "s.json"), "utf8")).semakan.t3).toBe(9);
@@ -181,7 +181,7 @@ describe("building the sources", () => {
     const ralat: string[] = [];
     const err = vi.spyOn(process.stderr, "write").mockImplementation((c) => (ralat.push(String(c)), true));
     try {
-      const rc = await jalanProses(["--t3", "--keluar", join(tmp, "keluar")], env, () => new Palsu(log, () => 3));
+      const rc = await jalanProses(["--t3", "--keluar", join(tmp, "keluar")], env, () => new Palsu(log, () => 3), async () => true);
       expect(rc).toBe(1);
       expect(ralat.join("")).toContain("no Terminal 3 data");
       expect(existsSync(join(tmp, "keluar"))).toBe(false);

@@ -11,6 +11,7 @@ export interface PilihanHalaman {
   tanda: string;
   /** Relative link to the same page in the other language. */
   pautanLain: string;
+  /** Repository link; "" = not public yet, so no source link and no clone command. */
   pautanRepo: string;
   /** Relative path from this page to the folder root ("" or "../"). */
   akar?: string;
@@ -70,16 +71,29 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
       <tbody>${d.hari.map((h, i) => `<tr><th scope="row">${esc(labelHari(h))}</th>${d.guna!.map((g) => `<td>${nombor(g.sehari[i] ?? 0)}</td>`).join("")}<td>${nombor(d.dinafikanSehari?.[i] ?? 0)}</td><td>${nombor(jumlahSehari[i] ?? 0)}</td></tr>`).join("")}</tbody>
     </table></div></details>`;
 
+  // Why the chart starts where it does: the watcher's first run, from its own run log.
+  const m = d.mula;
+  const mula = !m || !d.guna ? "" : `<p class="mula">${t("carta.mula", { hari: labelHari(m.hari) })}${
+    m.sampai && m.dijeda > 0 && m.bakiMaks !== null
+      ? ` ${t("carta.mula_jeda", { sampai: labelHari(m.sampai), baki: nombor(m.bakiMaks), n: nombor(m.dijeda) })}` : ""}</p>`;
+
   // Terminal 3's own count beside the log the chart is drawn from (whole UTC days).
   const sm = d.semakan;
   const semakan = !sm ? "" : `<p class="semakan semakan-${sm.sepadan ? "sama" : "beza"}"><svg class="ikon-semak" viewBox="0 0 16 16" aria-hidden="true">${
     sm.sepadan ? '<path d="M3.5 8.5l3 3 6-7"/>' : '<path d="M8 3.5v5.5M8 12v.5"/>'}</svg><span>${t(sm.sepadan ? "semakan.sepadan" : "semakan.beza", {
     t3: nombor(sm.t3), log: nombor(sm.log), dari: labelHari(sm.dari), hingga: labelHari(sm.hingga) })}</span></p>`;
 
+  // Refusals split by cause, counted from the log and the watcher's top-ups; no sentence is fixed in the page.
+  const pn = d.penolakan;
+  const notaNafi = !pn ? "" : [
+    pn.isi > 0 ? t("fakta.dinafikan_isi", { n: nombor(pn.isi) }) : "",
+    pn.lain > 0 ? t("fakta.dinafikan_lain", { n: nombor(pn.lain) }) : "",
+  ].filter(Boolean).join(" ");
+
   const larian = d.larianTerakhir;
   const kr = d.kredit;
   const fakta = [
-    ["fakta.dinafikan", atauTiada(d.dinafikan), t("fakta.dinafikan_nota"), "nafi"],
+    ["fakta.dinafikan", atauTiada(d.dinafikan), notaNafi, "nafi"],
     ["fakta.zon", atauTiada(d.zon), t("fakta.zon_nota"), ""],
     ["fakta.akaun", atauTiada(d.akaun), t("fakta.akaun_nota"), ""],
     ["fakta.larian", larian ? t(`larian.${larian.status}`) : atauTiada(null), larian ? esc(masa(larian.masa)) : "", larian ? `larian-${larian.status}` : "", "teks"],
@@ -119,6 +133,18 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
 <meta name="twitter:image" content="${esc(url + imej.fail)}">`;
   // A wide image gets the large card; the square icon fallback keeps the small one.
   const jenisKad = url && imej.lebar > imej.tinggi ? "summary_large_image" : "summary";
+
+  // Credits: what was actually moved to the agents leads; the estimate (calls × measured cost) is labelled as one.
+  const pd = d.pindahan;
+  const kreditWira = !pd || pd.kali === 0 ? "" : `<dl class="wira-kredit"><div><dt>${t("kredit.tajuk")}</dt><dd class="angka">${nombor(pd.kredit)}</dd><dd class="nota">${
+    t("kredit.nota", { kali: nombor(pd.kali), hari: nombor(nHari) })}</dd></div></dl>`;
+  const tiada = `<span class="tiada">${t("kredit.tiada")}</span>`;
+  const jadualKredit = !d.guna ? "" : `<div class="gulung jadual-kredit"><table>
+    <caption>${t("kredit.jadual")}</caption>
+    <thead><tr><th scope="col">${t("kredit.ejen")}</th><th scope="col">${t("kredit.panggilan")}</th><th scope="col">${t("kredit.anggaran")}</th><th scope="col">${t("kredit.dipindah")}</th></tr></thead>
+    <tbody>${d.ejen.map((e) => `<tr class="ej-${esc(e.peranan)}"><th scope="row">${peranan(e.peranan)}</th><td>${nombor(e.jumlah)}</td><td>${e.anggaran === null ? tiada : nombor(e.anggaran)}</td><td>${e.dipindah === null ? tiada : nombor(e.dipindah)}</td></tr>`).join("")}</tbody>
+  </table></div>
+  <p class="nota-jadual">${kr.kos === null ? "" : `${t("kredit.anggaran_nota", { kos: nombor(kr.kos), hari: kr.diukur ? labelHari(kr.diukur) : "?" })} `}${t("kredit.dipindah_nota")}</p>`;
 
   const senaraiEjen = d.ejen.map((e) =>
     `<li class="ej-${esc(e.peranan)}"><span class="nama-ejen">${peranan(e.peranan)}</span><code>${esc(e.did)}</code><span class="kiraan">${d.guna ? t("ejen.panggilan", { n: nombor(e.jumlah), hari: nHari }) : t("fakta.tiada")}</span></li>`).join("");
@@ -161,6 +187,7 @@ ${d.contoh ? `<p class="contoh" role="note">${t("contoh")}</p>` : ""}
   <h1>${wira}</h1>
   <p class="wira-sub">${t("wira.sub", { ejen: nombor(d.ejen.length), akaun: d.akaun === null ? "?" : nombor(d.akaun) })}</p>
   ${p ? `<p class="wira-semak">${t("wira.semak", { masa: masa(p.masa) })}</p>` : ""}
+  ${kreditWira}
   </div>
   <div class="wira-lukisan">${tirai}</div>
 </section>
@@ -169,18 +196,19 @@ ${video}
   <h2>${t("carta.tajuk")}</h2>
   <p class="sub">${t("carta.sub", { n: nHari })}</p>
   ${carta}
+  ${mula}
   ${semakan}
 </section>
 <section class="bahagian"><dl class="grid-fakta">${fakta}</dl></section>
 <section class="bahagian"><h2>${t("perubahan.tajuk")}</h2>${perubahan}</section>
-<section class="bahagian"><h2>${t("ejen.tajuk")}</h2><p class="sub">${t("ejen.sub")}</p><ul class="senarai-ejen">${identiti}${senaraiEjen}</ul></section>
-<section class="bahagian cuba"><h2>${t("cuba.tajuk")}</h2>
+<section class="bahagian"><h2>${t("ejen.tajuk")}</h2><p class="sub">${t("ejen.sub")}</p><ul class="senarai-ejen">${identiti}${senaraiEjen}</ul>${jadualKredit}</section>
+${!o.pautanRepo ? "" : `<section class="bahagian cuba"><h2>${t("cuba.tajuk")}</h2>
   <p class="sub">${t("cuba.sub")}</p>
   <pre><code>git clone ${esc(o.pautanRepo)} &amp;&amp; cd tabir
 bash demo/run.sh</code></pre>
   <p>${t("cuba.perlu")}</p>
   <p>${t("cuba.sebenar", { arahan: KOD }).replace(KOD, "<code>tabir rahsia meterai</code>")}</p>
-</section>
+</section>`}
 <section class="bahagian soalan"><h2>${t("soalan.tajuk")}</h2>
   ${[1, 2, 3, 4, 5].map((n) => `<details><summary>${t(`soalan.${n}.s`)}</summary><p>${t(`soalan.${n}.j`, { arahan: KOD, fail: FAIL }).replace(KOD, "<code>tabir log</code>").replace(FAIL, `<a href="${akar}data.json">data.json</a>`)}</p></details>`).join("\n  ")}
 </section>
@@ -193,7 +221,7 @@ bash demo/run.sh</code></pre>
   <p>${t("kaedah.privasi")}</p>
 </section>
 </main>
-<footer class="kaki"><div><p>${t("kaki.dijana", { masa: masa(d.dijana) })}</p><p><a href="${esc(o.pautanRepo)}">${t("kaki.repo")}</a></p></div></footer>
+<footer class="kaki"><div><p>${t("kaki.dijana", { masa: masa(d.dijana) })}</p>${o.pautanRepo ? `<p><a href="${esc(o.pautanRepo)}">${t("kaki.repo")}</a></p>` : ""}</div></footer>
 ${o.dunia ? `<script>${o.dunia}</script>\n` : ""}<script>document.getElementById("tema").addEventListener("click",function(){var r=document.documentElement,g=r.dataset.tema||(matchMedia("(prefers-color-scheme: dark)").matches?"gelap":"cerah"),n=g==="gelap"?"cerah":"gelap";r.dataset.tema=n;try{localStorage.setItem("tabir-tema",n)}catch(e){}});</script>
 </body>
 </html>

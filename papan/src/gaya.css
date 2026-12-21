@@ -58,6 +58,13 @@ h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 .wira h1 { font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1.05; margin: 0 0 1rem; max-width: 18ch; }
 .wira-sub { font-size: 1.15rem; max-width: 52ch; margin: 0 0 .4rem; }
 .wira-semak { color: var(--kelabu); margin: 0; font-size: .95rem; }
+/* Credits moved to the agents: a measured figure, set under the claim as the hero's second fact. */
+.wira-kredit { margin: 1.5rem 0 0; max-width: 34rem; }
+.wira-kredit > div { border-top: 3px solid var(--nila); padding-top: .6rem; }
+.wira-kredit dt { font-weight: 600; }
+.wira-kredit dd { margin: 0; }
+.wira-kredit .angka { font: 600 clamp(1.9rem, 5vw, 2.6rem)/1.15 var(--serif); font-variant-numeric: lining-nums tabular-nums; margin-block: .2rem; }
+.wira-kredit .nota { font-size: .92rem; max-width: 46ch; }
 .wira-sifar { --meterai: var(--hijau); }
 .wira-ada { --meterai: var(--kesumba); }
 .wira-belum { --meterai: var(--kelabu); }
@@ -105,6 +112,7 @@ h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 .petunjuk .nafi::before { width: .6rem; height: .6rem; border-radius: 50%; background: var(--kesumba); }
 
 .jadual-carta { margin-top: 1.25rem; }
+.mula { margin: 1rem 0 0; max-width: 64ch; font-size: .95rem; color: var(--kelabu); }
 .semakan { display: flex; align-items: flex-start; gap: .6rem; margin: 1.25rem 0 0; max-width: 64ch; font-size: .95rem; }
 .semakan-sama { --semak: var(--hijau); }
 .semakan-beza { --semak: var(--kunyit); }
@@ -150,6 +158,12 @@ thead th { font-weight: 600; }
 .senarai-ejen .nama-ejen { font-weight: 600; }
 .senarai-ejen code { font: .88rem var(--mono); color: var(--kelabu); }
 .senarai-ejen .kiraan { text-align: right; }
+
+.jadual-kredit { margin-top: 1.75rem; max-width: 46rem; }
+.jadual-kredit caption { text-align: left; font-weight: 600; padding-bottom: .5rem; }
+.jadual-kredit tbody th { font-weight: 600; box-shadow: inset 4px 0 0 var(--ej, var(--kelabu)); padding-left: 1rem; }
+.jadual-kredit .tiada { font-size: .85rem; }
+.nota-jadual { max-width: 64ch; margin: .75rem 0 0; font-size: .9rem; color: var(--kelabu); }
 
 .butang {
   display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.2rem; border-radius: 999px;

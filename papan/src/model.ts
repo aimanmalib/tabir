@@ -22,7 +22,17 @@ export interface Sumber {
    */
   semakan?: { dari: string; hingga: string; t3: number; log: number; terpotong: boolean } | null;
   /** Lines of larian.jsonl (one per watcher run). */
-  larian: { masa: string; status: StatusLarian; zon: number }[] | null;
+  larian: {
+    masa: string; status: StatusLarian; zon: number;
+    /** Why a run was skipped or failed (`kredit_ejen`, `baki`, ...). Absent in older files. */
+    sebab?: string;
+    /** Tenant balance read at the start of the run. Absent in older files. */
+    baki?: number;
+    /** Credits the watcher moved to its own agent during the run, and how many top-ups that took. */
+    isi?: { jumlah: number; kali: number };
+  }[] | null;
+  /** The role the watcher runs as: its top-ups (larian `isi`) belong to that agent. Absent in older files. */
+  pengawal?: string;
   /** Lines of sejarah.jsonl: changes, and triage outcomes (`baris: "keputusan"`). */
   sejarah: Record<string, unknown>[] | null;
   periksa: { masa: string; padanan: number } | null;
@@ -47,11 +57,27 @@ export interface DataPapan {
   dijana: string;
   /** Day keys (YYYY-MM-DD, UTC), oldest first. */
   hari: string[];
-  ejen: { peranan: string; did: string; jumlah: number }[];
+  /**
+   * Per agent: calls in the window, credits estimated as calls × the measured cost of a read (null without a cost),
+   * and credits actually moved to it in top-ups recorded in the watcher's run log (null = not recorded for this agent).
+   */
+  ejen: { peranan: string; did: string; jumlah: number; anggaran: number | null; dipindah: number | null }[];
   /** Calls per role per day, aligned with `hari`; null when the activity log was unavailable. */
   guna: { peranan: string; sehari: number[] }[] | null;
   dinafikanSehari: number[] | null;
   dinafikan: number | null;
+  /**
+   * Refused calls split by cause: `isi` = matched, day by day, by a watcher top-up (the agent ran out of credit
+   * mid-run, was topped up and the call was made again); `lain` = the rest (no top-up that day). Null without a log.
+   */
+  penolakan: { isi: number; lain: number } | null;
+  /** Credits moved to agents in recorded top-ups over the window, and how many top-ups. Null without a run log. */
+  pindahan: { kredit: number; kali: number } | null;
+  /**
+   * The watcher's first run, when it falls inside the window: its day, the runs it skipped for credit before its
+   * first complete run, the day of the last of them, and the most the tenant held at them (whole credits).
+   */
+  mula: { hari: string; sampai: string | null; dijeda: number; bakiMaks: number | null } | null;
   /** Activity log versus Terminal 3's own count; null when the count was not read. */
   semakan: { dari: string; hingga: string; t3: number; log: number; sepadan: boolean } | null;
   zon: number | null;
@@ -90,6 +116,43 @@ function kiraPerubahan(sejarah: Record<string, unknown>[], dari: string): DataPa
   return k;
 }
 
+/** Watcher top-ups inside the window: per day (count), and in total (credits, count). Null without a run log or a watcher role. */
+function kiraIsi(s: Sumber, hari: string[], indeks: Map<string, number>): { sehari: number[]; kredit: number; kali: number } | null {
+  if (!s.larian || !s.pengawal) return null;
+  const sehari = hari.map(() => 0);
+  let kredit = 0;
+  for (const l of s.larian) {
+    const i = indeks.get(l.masa.slice(0, 10));
+    if (i === undefined || !l.isi) continue;
+    // Older lines have no count: a line with a top-up had at least one.
+    const kali = Math.max(1, Math.floor(l.isi.kali) || 1);
+    sehari[i] = (sehari[i] ?? 0) + kali;
+    kredit += l.isi.jumlah;
+  }
+  return { sehari, kredit, kali: sehari.reduce((a, b) => a + b, 0) };
+}
+
+/**
+ * The watcher's start, from its run log, when its first run is inside the window (the chart is empty before it):
+ * the runs it skipped for credit before its first complete run, the day of the last of them, and the most the
+ * tenant held at those runs.
+ */
+function mulaPengawal(larian: NonNullable<Sumber["larian"]>, dari: string): DataPapan["mula"] {
+  const susun = [...larian].sort((a, b) => (a.masa < b.masa ? -1 : a.masa > b.masa ? 1 : 0));
+  const pertama = susun[0];
+  if (!pertama || pertama.masa.slice(0, 10) < dari) return null;
+  const lengkap = susun.find((l) => l.status === "ok" || l.status === "asas");
+  const dijeda = susun.filter((l) => (!lengkap || l.masa < lengkap.masa)
+    && l.status === "dilangkau" && (l.sebab === "kredit_ejen" || l.sebab === "baki"));
+  const baki = dijeda.flatMap((l) => (typeof l.baki === "number" && Number.isFinite(l.baki) ? [l.baki] : []));
+  return {
+    hari: pertama.masa.slice(0, 10),
+    sampai: dijeda.length ? dijeda[dijeda.length - 1]!.masa.slice(0, 10) : null,
+    dijeda: dijeda.length,
+    bakiMaks: baki.length ? Math.floor(Math.max(...baki)) : null,
+  };
+}
+
 export function kumpul(s: Sumber, nHari: number, kos: KosBaca = { kredit: null, diukur: "" }): DataPapan {
   const hari = senaraiHari(s.dijana, nHari);
   const indeks = new Map(hari.map((h, i) => [h, i]));
@@ -113,20 +176,35 @@ export function kumpul(s: Sumber, nHari: number, kos: KosBaca = { kredit: null, 
     guna = [...peta].map(([peranan, sehari]) => ({ peranan, sehari }));
   }
 
-  const larian = s.larian?.filter((l) => l.status !== "dilangkau") ?? [];
+  const semuaLarian = s.larian ?? [];
+  const larian = semuaLarian.filter((l) => l.status !== "dilangkau");
   const akhir = larian.reduce<(typeof larian)[number] | undefined>((a, l) => (!a || l.masa > a.masa ? l : a), undefined);
   // A run lists every zone before it reads them, so a run that stopped part-way (out of credit) still counted them.
   const lengkap = larian.filter((l) => l.zon > 0);
   const zonAkhir = lengkap.reduce<(typeof larian)[number] | undefined>((a, l) => (!a || l.masa > a.masa ? l : a), undefined);
 
+  const isi = kiraIsi(s, hari, indeks);
+  const dinafikan = dinafikanSehari ? dinafikanSehari.reduce((a, b) => a + b, 0) : null;
+  const dipadan = dinafikanSehari && isi ? dinafikanSehari.reduce((a, n, i) => a + Math.min(n, isi.sehari[i] ?? 0), 0) : 0;
+
   return {
     contoh: s.contoh === true,
     dijana: s.dijana,
     hari,
-    ejen: s.ejen.map((e) => ({ peranan: e.peranan, did: pendekDid(e.did), jumlah: jumlahEjen.get(e.peranan) ?? 0 })),
+    ejen: s.ejen.map((e) => {
+      const jumlah = jumlahEjen.get(e.peranan) ?? 0;
+      return {
+        peranan: e.peranan, did: pendekDid(e.did), jumlah,
+        anggaran: s.guna && kos.kredit !== null ? jumlah * kos.kredit : null,
+        dipindah: isi && e.peranan === s.pengawal ? isi.kredit : null,
+      };
+    }),
     guna,
     dinafikanSehari,
-    dinafikan: dinafikanSehari ? dinafikanSehari.reduce((a, b) => a + b, 0) : null,
+    dinafikan,
+    penolakan: dinafikan === null ? null : { isi: dipadan, lain: dinafikan - dipadan },
+    pindahan: isi ? { kredit: isi.kredit, kali: isi.kali } : null,
+    mula: mulaPengawal(semuaLarian, hari[0] ?? ""),
     semakan: s.semakan
       ? {
         dari: s.semakan.dari, hingga: s.semakan.hingga, t3: s.semakan.t3, log: s.semakan.log,

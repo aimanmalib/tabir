@@ -14,7 +14,7 @@ import { senaraiHari, type StatusLarian, type Sumber } from "./model.ts";
 
 const HARI_MS = 86_400_000;
 
-type KonfigSumber = Pick<Konfig, "agen" | "state" | "rahsia" | "periksa" | "jadual" | "papan"> & { t3: Pick<Konfig["t3"], "rekod_fail"> };
+type KonfigSumber = Pick<Konfig, "agen" | "state" | "rahsia" | "periksa" | "jadual" | "papan"> & { pengawal: Pick<Konfig["pengawal"], "agen"> } & { t3: Pick<Konfig["t3"], "rekod_fail"> };
 
 /** Lines of a JSONL state file, or null when the file does not exist yet. */
 function bacaJsonl(fail: string): Record<string, unknown>[] | null {
@@ -38,8 +38,20 @@ export function akaunDimeterai(k: Pick<Konfig, "rahsia">): number {
     .filter((n) => n.startsWith(awalan_baca) && !n.startsWith(awalan_purge)).length;
 }
 
-function larian(baris: Record<string, unknown>[] | null): Sumber["larian"] {
-  return baris && baris.map((l) => ({ masa: String(l.tamat), status: l.status as StatusLarian, zon: Number(l.zon) || 0 }));
+const angka = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
+
+/** Run lines as the dashboard needs them: no zone names, only status, counts, the tenant balance and the top-up. */
+export function larian(baris: Record<string, unknown>[] | null): Sumber["larian"] {
+  return baris && baris.map((l) => {
+    const isi = l.isi as { jumlah?: unknown; kali?: unknown } | undefined;
+    return {
+      masa: String(l.tamat), status: l.status as StatusLarian, zon: Number(l.zon) || 0,
+      // Only the short skip reasons; a failure's message may quote an error, so it stays out.
+      ...(l.status === "dilangkau" && typeof l.sebab === "string" ? { sebab: l.sebab } : {}),
+      ...(angka(l.baki) ? { baki: l.baki } : {}),
+      ...(isi && angka(isi.jumlah) ? { isi: { jumlah: isi.jumlah, kali: angka(isi.kali) ? isi.kali : 1 } } : {}),
+    };
+  });
 }
 
 /** Tenant balance at the end of the newest run that read it (larian.jsonl `baki`), or null. */
@@ -87,6 +99,7 @@ export async function binaSumber(klien: T3Klien, k: KonfigSumber, sekarang: numb
     guna,
     semakan,
     larian: larian(barisLarian),
+    pengawal: k.pengawal.agen,
     sejarah: bacaJsonl(join(k.state, "sejarah.jsonl")),
     periksa: { masa: dijana, padanan: imbas.padanan.length },
     akaun: akaunDimeterai(k),

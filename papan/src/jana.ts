@@ -75,9 +75,30 @@ export function pautanVideo(k: KonfigPapan): { url: string; tempoh: string } | u
   return { url, tempoh: (k.papan.video?.tempoh ?? "").trim() };
 }
 
+/** How the build treats the repository link: shown as is, or hidden because it is not public yet. */
+export interface PilihanBina {
+  /** False = the repository did not answer an anonymous request: no source link, no clone command. Default true. */
+  repoAwam?: boolean;
+}
+
+/**
+ * Whether the repository link answers 200 to a request with no token (a private repository answers 404).
+ * Any failure counts as not public, so a page never sends visitors to a link that does not open.
+ */
+export async function repoTerbuka(url: string, ambil: typeof fetch = fetch, tempohMs = 10_000): Promise<boolean> {
+  if (!/^https:\/\//.test(url)) return false;
+  try {
+    const r = await ambil(url, { method: "GET", redirect: "follow", signal: AbortSignal.timeout(tempohMs) });
+    await r.body?.cancel().catch(() => undefined);
+    return r.status === 200;
+  } catch {
+    return false;
+  }
+}
+
 /** Render both pages in memory. Throws PapanBocor before anything is written if a zone, host or IP would leak. */
-export function janaHalaman(s: Sumber, k: KonfigPapan): HalamanSiap[] {
-  return binaSemua(s, k).halaman;
+export function janaHalaman(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): HalamanSiap[] {
+  return binaSemua(s, k, p).halaman;
 }
 
 /** Width and height from a PNG header (IHDR); throws on anything that is not a PNG. */
@@ -90,7 +111,7 @@ export function saizPng(isi: Buffer): { lebar: number; tinggi: number } {
 
 const bacaKad = (): Buffer => readFileSync(join(AKAR, "..", "brand", KAD_BRAND));
 
-function binaSemua(s: Sumber, k: KonfigPapan): { halaman: HalamanSiap[]; data: DataPapan; zon: string[] } {
+function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: HalamanSiap[]; data: DataPapan; zon: string[] } {
   const zon = namaZon(s);
   const data = kumpul(s, k.papan.hari, k.papan.kos_baca);
   semakData(data, zon);
@@ -108,7 +129,7 @@ function binaSemua(s: Sumber, k: KonfigPapan): { halaman: HalamanSiap[]; data: D
     const fail = b === "en" ? "index.html" : "ms/index.html";
     const html = bina(data, {
       bahasa: b, t: dariKamus(kamus, en), css, tanda,
-      pautanLain: b === "en" ? "ms/" : "../", pautanRepo: k.papan.pautan_repo,
+      pautanLain: b === "en" ? "ms/" : "../", pautanRepo: p.repoAwam === false ? "" : k.papan.pautan_repo,
       akar: b === "en" ? "" : "../", urlAwam: url, dunia, video, kadKongsi,
     });
     // The public address is the owner's own choice and may sit in a watched zone; everything else is checked.
@@ -122,8 +143,8 @@ function binaSemua(s: Sumber, k: KonfigPapan): { halaman: HalamanSiap[]; data: D
  * Every file of the published folder: both pages, the counts as data.json, the icon, the two share images and robots.txt.
  * Throws before anything is returned if a zone, host or IP would leak.
  */
-export function janaKeluaran(s: Sumber, k: KonfigPapan): FailSiap[] {
-  const { halaman, data, zon } = binaSemua(s, k);
+export function janaKeluaran(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): FailSiap[] {
+  const { halaman, data, zon } = binaSemua(s, k, p);
   const json = JSON.stringify(data, null, 1) + "\n";
   semakHalaman(json, zon, "data.json");
   const brand = join(AKAR, "..", "brand");
@@ -162,10 +183,12 @@ export function tulis(fail: FailSiap[], keluar: string): void {
 
 /**
  * `node papan/jana.js --sumber <file.json> | --t3 [--simpan-sumber <file.json>] [--keluar <folder>]`.
- * `--t3` reads Terminal 3 and the watcher's state (TABIR_OLOK=1: the offline mock). Returns an exit code.
+ * `--t3` reads Terminal 3 and the watcher's state (TABIR_OLOK=1: the offline mock), and shows the repository link
+ * only when it opens without a token (`semakRepo`). A `--sumber` build (sample, demo) keeps the link. Returns an exit code.
  */
 export async function jalanProses(
   argv: string[], env: NodeJS.ProcessEnv = process.env, klienUji?: (k: Konfig) => T3Klien,
+  semakRepo: (url: string) => Promise<boolean> = (url) => repoTerbuka(url),
 ): Promise<number> {
   const ambil = (n: string) => {
     const i = argv.indexOf(n);
@@ -189,7 +212,7 @@ export async function jalanProses(
       s = await binaSumber(klienUji ? klienUji(k) : await klienLalai(k, env, Date.now), k);
     }
     semakAdaData(s);
-    const fail = janaKeluaran(s, k);
+    const fail = janaKeluaran(s, k, { repoAwam: t3 ? await semakRepo(k.papan.pautan_repo) : true });
     const simpan = ambil("--simpan-sumber");
     // The sources keep zone names (from the watcher's records): written only where the owner asks, never published.
     if (simpan) {
