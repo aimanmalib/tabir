@@ -5,7 +5,33 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
+Anyone can check a domain, with no account and nothing to install.
+
+### Added
+
+- The public domain check at `/check/` and `/ms/check/`: type a domain and an agent reads its public DNS through a
+  Terminal 3 contract and answers in plain words. The dashboard hero has the same field.
+- `tabir-semak`, a second contract with one function, `semak-domain`. It has no storage import, so it cannot read a sealed
+  token. A fifth agent, `awam`, holds its only grant (ADR-0023).
+- `semak/`, the service behind the check: limits per visitor and per day, an off switch, room for the watcher, and no domain
+  in any file or log line (ADR-0024).
+- An MCP server at `/check/mcp` with one tool, `check_domain`, on the same limits and counts as the form (ADR-0025).
+- `tabir semak sedia` sets the check up and `tabir semak <domain>` runs one from the command line, counted as our own test.
+- The dashboard counts the fifth agent, with visitors' checks and our own tests apart, and draws one read in three steps.
+- A page for people who want to run Tabir on their own Cloudflare account, `/run/`, starting with the free sandbox credits
+  Terminal 3 gives a new tenant (ADR-0020).
+
+### Changed
+
+- The logo and the shared link card are indigo, like the page.
+- Both READMEs have a "Check a domain" section, the current limits, new screenshots and numbers from one dated reading.
+
 ### Fixed
+
+- The dashboard and both READMEs explain the 56 early refused calls correctly: each of 28 runs was refused twice.
+- The sealed contract has its colour on the check and run pages, not only on the dashboard.
 
 - `tabir log` and `tabir guna` read every page of the window instead of stopping at 500 rows. A page cap in the config
   (`log.had_halaman`) bounds the walk; a window cut short prints a Truncated warning and exits 3 (ADR-0019).
@@ -41,5 +67,6 @@ First tagged version, as it runs on the live dashboard.
 - Shared dashboard links show a large card (1200x630) with no numbers in it.
 - Both READMEs lead with dated live numbers and have a Traction section.
 
-[Unreleased]: https://github.com/aimanmalib/tabir/compare/v0.1.0...main
+[Unreleased]: https://github.com/aimanmalib/tabir/compare/v0.2.0...main
+[0.2.0]: https://github.com/aimanmalib/tabir/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/aimanmalib/tabir/tree/v0.1.0

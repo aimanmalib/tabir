@@ -5,64 +5,94 @@
 <p align="center"><img src="https://img.shields.io/badge/lesen-MIT-181818" alt="Lesen MIT"> <img src="https://img.shields.io/badge/berjalan%20di-Terminal%203%20TEE-ff2f00" alt="Berjalan di Terminal 3 TEE"> <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-181818" alt="Node 22.18 atau lebih baharu"></p>
 
 <p align="center"><b>Cloudflare untuk ejen AI, dengan token dimeterai dalam kontrak Terminal 3.</b> · <i>Cloudflare for AI agents, with the token sealed in a Terminal 3 contract.</i><br>
-<a href="https://youtu.be/gqc1GM8CotM"><b>▶︎ Video demo, 75 s</b></a> · <a href="https://tabir.sasateguh.com/">Papan langsung</a> · <a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#cuba-tanpa-talian">Demo tanpa talian</a> · <a href="#batasan">Batasan</a> · <a href="README.md">English</a><br>
+<a href="https://youtu.be/gqc1GM8CotM"><b>▶︎ Video demo, 75 s</b></a> · <a href="https://tabir.sasateguh.com/ms/check/">Semak satu domain</a> · <a href="https://tabir.sasateguh.com/">Papan langsung</a> · <a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#cuba-tanpa-talian">Demo tanpa talian</a> · <a href="#batasan">Batasan</a> · <a href="README.md">English</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://github.com/sasateguh">Sasa Teguh</a></p>
 
-Pada 21 Disember 2026 jam 07:42 UTC, papan langsung memaparkan 10,130 panggilan kontrak testnet daripada 3 DID ejen dan 412,000 kredit dipindah kepada ejen pengawal, merentas 85 zon Cloudflare dalam 2 akaun yang dimeterai.
+Pada 22 Disember 2026 jam 12:14 UTC, papan langsung memaparkan 13,120 panggilan kontrak testnet daripada 3 DID ejen dan 532,000 kredit dipindah kepada ejen pengawal, merentas 85 zon Cloudflare dalam 2 akaun yang dimeterai.
 
-<p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Papan langsung Tabir di desktop, 21 Disember 2026"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Papan langsung Tabir di iPhone, 21 Disember 2026"></p>
+<p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Papan langsung Tabir di desktop, 22 Disember 2026"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Papan langsung Tabir di iPhone, 22 Disember 2026"></p>
 
-<p align="center"><i>Papan langsung pada 21 Disember 2026. Ia memaparkan bilangan sahaja, tidak pernah nama zon.</i></p>
+<p align="center"><i>Papan langsung pada 22 Disember 2026. Ia memaparkan bilangan sahaja, tidak pernah nama zon.</i></p>
 
 **Tabir membolehkan ejen AI membaca Cloudflare tanpa pernah memegang token Cloudflare.** Token itu dimeterai di dalam
 kontrak TEE Terminal 3. Setiap ejen ada DID sendiri dan hanya boleh memanggil fungsi yang dibenarkan oleh gerannya.
+Sesiapa boleh mencuba salah satunya sekarang: [semak satu domain](https://tabir.sasateguh.com/ms/check/), tanpa akaun dan
+tanpa memasang apa-apa.
 
 ## Juri dalam 2 minit
 
-1. **Buka [papan langsung](https://tabir.sasateguh.com/).** Ia dibina semula setiap jam daripada Terminal 3:
-   DID org, penyewa dan empat ejen, panggilan setiap ejen sehari, panggilan ditolak, kredit penyewa dan `seq_no` log
+1. **[Semak satu domain](https://tabir.sasateguh.com/ms/check/).** Taip mana-mana domain. Satu ejen membaca DNS awamnya
+   melalui kontrak Terminal 3 dan menjawab dalam bahasa biasa.
+2. **Buka [papan langsung](https://tabir.sasateguh.com/).** Ia dibina semula setiap jam daripada Terminal 3:
+   DID org, penyewa dan lima ejen, panggilan setiap ejen sehari, panggilan ditolak, kredit penyewa dan `seq_no` log
    aktiviti terbaharu. Kiraan panggilannya disemak dengan kiraan harian Terminal 3 sendiri, dan halaman itu menyatakan sama
    ada keduanya sepadan.
-2. **Jalankan demo tanpa talian** (di bawah). Satu arahan, tiada pemasangan, tiada kunci. Ia menunjukkan percubaan purge oleh
+3. **Jalankan demo tanpa talian** (di bawah). Satu arahan, tiada pemasangan, tiada kunci. Ia menunjukkan percubaan purge oleh
    ejen ditolak.
-3. **Baca kontrak.** [`kontrak/src/fungsi.rs`](kontrak/src/fungsi.rs) memegang senarai laluan yang dibenarkan; token tidak pernah
+4. **Baca kontrak.** [`kontrak/src/fungsi.rs`](kontrak/src/fungsi.rs) memegang senarai laluan yang dibenarkan; token tidak pernah
    keluar dari TEE.
-4. **Baca peraturan yang kami pegang.** [Apa yang Tabir tidak akan buat](#apa-yang-tabir-tidak-akan-buat) dan
+5. **Baca peraturan yang kami pegang.** [Apa yang Tabir tidak akan buat](#apa-yang-tabir-tidak-akan-buat) dan
    [Batasan](#batasan), termasuk sebab pengawal menjeda dirinya bila kredit hampir habis.
 
 Dibina untuk **Terminal 3 Build+Scale Agent Micro Grant** (DoraHacks, November hingga Disember 2026). Komit pertama repo ini
 ialah `eea2000`. Semua selepasnya ditulis untuk acara ini.
 
+## Semak satu domain
+
+**[tabir.sasateguh.com/ms/check](https://tabir.sasateguh.com/ms/check/)** menjawab satu soalan untuk sesiapa: apa yang orang
+ramai boleh lihat tentang domain ini? Taip satu nama dan ejen kelima Tabir, `awam`, bertanya DNS awam melalui kontraknya
+sendiri, `tabir-semak`, dalam TEE Terminal 3. Jawapannya meliputi alamat web (dan sama ada ia milik Cloudflare), pelayan mel,
+SPF, `DMARC`, CAA dan `DNSSEC`.
+
+- **Tanpa akaun, tiada apa perlu dipasang.** Setiap semakan ialah satu panggilan kontrak sebenar, kira-kira
+  101 kredit, dan kami yang membayarnya.
+- **Nama itu tidak disimpan.** Kami tidak menyimpan atau melognya, dan log Terminal 3 merekod panggilan itu tanpa namanya.
+- **Pelawat dan ujian kami sendiri dikira berasingan**, melalui label yang kontrak letak pada setiap panggilan. Pada
+  2026-12-22 12:14 UTC, hari pertamanya, log ada 0 semakan pelawat dan 3 ujian kami. Halaman semakan memaparkan kiraan semasa.
+- **Had:** 10 semakan sejam bagi setiap pelawat dan 500 sehari kesemuanya, satu demi satu. Semasa pengawal berjalan setiap
+  jam, biasanya 8 hingga 17 minit, pelawat diminta datang semula kerana kedua-duanya berkongsi satu had kadar Terminal 3.
+- **Ia tidak boleh mencapai token Cloudflare.** `tabir-semak` tiada import storan, dan ejennya tiada geran pada `tabir-cf`
+  ([ADR-0023](docs/decisions/0023-public-domain-check-has-its-own-contract.md), [ADR-0024](docs/decisions/0024-public-check-service-keeps-counts-not-names.md)).
+
+Ejen lain boleh membuat semakan yang sama. Ia pelayan MCP dengan satu alat, `check_domain`, pada had yang sama
+([ADR-0025](docs/decisions/0025-the-public-check-is-also-an-mcp-server.md)):
+
+```json
+{"mcpServers":{"tabir":{"type":"http","url":"https://tabir.sasateguh.com/check/mcp"}}}
+```
+
 ## Traksi
 
-Daripada [papan langsung](https://tabir.sasateguh.com/) pada 2026-12-21 07:42 UTC. Ia dibina semula setiap jam daripada log
-aktiviti Terminal 3. Setiap panggilan ialah kerja operasi sebenar pada zon pengendali sendiri; tiada apa dijalankan untuk
-menaikkan kiraan.
+Daripada [papan langsung](https://tabir.sasateguh.com/) pada 2026-12-22 12:14 UTC. Ia dibina semula setiap jam daripada log
+aktiviti Terminal 3. Empat ejen pertama membuat kerja operasi sebenar pada zon pengendali sendiri. Ejen kelima menjawab
+[semakan domain](#semak-satu-domain) awam. Tiada apa dijalankan untuk menaikkan kiraan.
 
 | Ejen | DID | Panggilan, 14 hari lalu | Anggaran kredit | Kredit dipindah |
 |---|---|---:|---:|---:|
-| pengawal | `did:t3n:01f1be…08d4` | 10,114 | 414,674 | 412,000 dalam 58 isian |
-| siasat | `did:t3n:928e82…4640` | 12 | 492 | tidak direkod |
+| pengawal | `did:t3n:01f1be…08d4` | 13,103 | 537,223 | 532,000 dalam 70 isian |
+| siasat | `did:t3n:928e82…4640` | 13 | 533 | tidak direkod |
 | interaktif | `did:t3n:d520b3…779c` | 4 | 164 | tidak direkod |
 | deploy | `did:t3n:23af86…e2aa` | 0 | 0 | tidak direkod |
+| semakan awam | `did:t3n:d87efa…cf3c` | 3 | 303 | 181,000 sekali, semasa disediakan |
 
-Anggaran kredit = panggilan × 41, kos satu bacaan yang diukur pada 17 Disember. Kredit dipindah = isian yang direkod log
-larian pengawal.
+Anggaran kredit = panggilan × kos yang diukur: 41 bagi satu bacaan (17 Disember) dan 101 bagi satu semakan awam
+(22 Disember). Kredit dipindah = isian yang direkod log larian pengawal, dan satu pindahan kepada ejen semakan awam.
+Kesemua 3 semakan awam setakat ini ialah ujian kami sendiri.
 
-- **Panggilan sehari:** 118 pada 17 Dis, 4,378 pada 18 Dis, 2,464 pada 19 Dis, 2,465 pada 20 Dis, dan 705 pada 21 Dis
-  hingga 07:42 UTC.
+- **Panggilan sehari, empat ejen pertama:** 118 pada 17 Dis, 4,378 pada 18 Dis, 2,464 pada 19 Dis, 2,465 pada 20 Dis,
+  2,463 pada 21 Dis, dan 1,232 pada 22 Dis hingga 12:14 UTC.
 - **Kenapa carta bermula 17 Disember:** pengawal mula hidup pada hari itu. Hingga 18 Disember ia menjeda dirinya 29 kali
   dan tidak memanggil; sementara menunggu, penyewa memegang paling banyak 12,307 kredit.
-- **Panggilan ditolak, 91 semuanya.** 30: kredit ejen habis di tengah larian, ia diisi, dan cubaan semula berjaya.
+- **Panggilan ditolak, 103 semuanya.** 42: kredit ejen habis di tengah larian, ia diisi, dan cubaan semula berjaya.
   56: 28 larian awal ditolak dua kali. Pada 18 Disember, 27 daripadanya ditolak sekali semasa ejen kosong dan sekali lagi
   bila isian 4,000 kredit habis selepas 98 bacaan. Larian pertama, pada 17 Disember, mencuba semula dalam saat yang sama
   dengan isiannya. 18 Disember lebih tinggi atas sebab yang sama: 27 larian itu dicuba semula setiap 15 minit sehingga
   isian dinaikkan ke 10,000 kredit ([ADR-0014](docs/decisions/0014-watcher-tops-up-more-than-once.md)). 5: tidak sepadan dengan isian pengawal (log aktiviti tidak menyebut sebab panggilan ditolak).
-- **Kadar:** DNS sejam sekali dan tetapan zon setiap 6 jam, kira-kira 100 bacaan sejam (2,464 dan 2,465 panggilan pada 19
-  dan 20 Disember). Kadar itu kekal di bawah had kadar yang diukur pada 17 Disember, kira-kira 14 bacaan dalam 30 saat
+- **Kadar:** DNS sejam sekali dan tetapan zon setiap 6 jam, kira-kira 100 bacaan sejam (2,464, 2,465 dan
+  2,463 panggilan pada 19, 20 dan 21 Disember). Kadar itu kekal di bawah had kadar yang diukur pada 17 Disember, kira-kira 14 bacaan dalam 30 saat
   ([ADR-0010](docs/decisions/0010-watcher-tops-up-its-agent.md)).
-- **Semakan kiraan:** kiraan papan sama dengan kiraan harian Terminal 3 sendiri, 9,425 dan 9,425 bagi 8 hingga 20 Disember.
-- **Perubahan ditangkap:** 7 merentas 85 zon dalam 2 akaun. 4 dijangka dan 3 dihantar kepada pengendali untuk disemak.
+- **Semakan kiraan:** kiraan papan sama dengan kiraan harian Terminal 3 sendiri, 11,888 dan 11,888 bagi 9 hingga 21 Disember.
+- **Perubahan ditangkap:** 8 merentas 85 zon dalam 2 akaun. 5 dijangka dan 3 dihantar kepada pengendali untuk disemak.
 
 ## Cuba tanpa talian
 
@@ -105,6 +135,7 @@ Tabir menutup jurang itu tanpa memberi ejen sebarang token.
   `tabir periksa-rahsia` boleh membuktikan tiada salinan token tertinggal.
 - Empat DID ejen (`pengawal`, `siasat`, `interaktif`, `deploy`) masing-masing mendapat geran paling kecil yang diperlukan.
   Pengawal tidak boleh purge. Hanya `deploy` boleh purge, dan hanya selepas token purge wujud.
+  Yang kelima, `awam`, hanya boleh menjalankan semakan domain awam, dalam kontrak berasingan.
 - Pengawal postur setiap jam membandingkan setiap zon yang kelihatan dengan garis asas dan dasar bertulis. Bila ada
   perubahan, ejen `siasat` (sesi Claude bukan interaktif yang terhad kepada arahan `tabir` baca sahaja) menerangkan
   perubahan itu dan menyatakan sama ada ia dijangka.
@@ -119,6 +150,7 @@ Tabir menutup jurang itu tanpa memberi ejen sebarang token.
 | Panggilan ejen melalui `invoke()`, halaman log aktiviti, kiraan panggilan harian rasmi | [`cli/src/t3n.ts`](cli/src/t3n.ts) |
 | Persediaan penyewa: daftar kontrak, cipta empat ejen, tulis geran dengan `updateMemberDelegation` | [`cli/src/t3n-sedia.ts`](cli/src/t3n-sedia.ts), [`cli/src/sedia.ts`](cli/src/sedia.ts) |
 | Memeterai token ke dalam peta sulit kontrak | [`cli/src/rahsia.ts`](cli/src/rahsia.ts) |
+| Semakan awam: kontraknya sendiri, dan servis di hadapannya dengan had | [`kontrak-semak/src/`](kontrak-semak/src/), [`semak/src/`](semak/src/) |
 | Angka papan dibaca semula dari Terminal 3, disemak dengan kiraannya sendiri | [`papan/src/sumber.ts`](papan/src/sumber.ts) |
 | Sebab setiap pilihan ini dibuat (Inggeris) | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 
@@ -158,7 +190,7 @@ bash scripts/gerbang-ujian.sh
 
 Ini gerbang yang sama yang CI jalankan pada setiap pull request. Ia menyemak format dan clippy Rust (asli dan
 `wasm32-wasip2`), menjalankan ujian kontrak, membina komponen WASM dan menyemak kepalanya, menjalankan lint, semakan jenis
-dan suite Vitest `cli/`, `pengawal/` dan `papan/`, dan mengimbas token serta kunci yang terdedah. Ia tidak membuat panggilan rangkaian dan tidak
+dan suite Vitest `cli/`, `pengawal/`, `papan/` dan `semak/`, dan mengimbas token serta kunci yang terdedah. Ia tidak membuat panggilan rangkaian dan tidak
 perlu kunci.
 
 Apa yang ujian pastikan:
@@ -167,6 +199,8 @@ Apa yang ujian pastikan:
 - CLI menolak `cf purge` kecuali ejen dinamakan dengan sengaja, dan fail mesej Inggeris dan Melayu berkongsi kunci yang sama.
 - Pengawal merekod garis asas pada larian pertama, menanda nama DNS-sahaja yang bertukar menjadi proksi, dan tidak pernah
   mencuba semula dalam gelung.
+- Semakan awam menolak nama yang salah sebelum sebarang panggilan kontrak, mematuhi hadnya, dan tidak pernah menulis domain ke
+  fail atau log.
 - Penjana papan enggan membina jika nama zon sampai ke halaman, dan ia menunjukkan sama ada kiraan panggilannya sepadan
   dengan kiraan Terminal 3 sendiri.
 - Ralat yang pulang dari kontrak tidak pernah membawa token, dan token yang Cloudflare pantulkan semula disunting.
@@ -188,8 +222,10 @@ kerana setiap larian membelanjakan kredit sebenar.
   log aktiviti dan menyemaknya dengan kiraan harian rasmi.
 - **Ejen siasat hanya menasihati.** `siasat` menerangkan perubahan dan mencadangkan tindakan. Ia tidak boleh bertindak;
   manusia yang memutuskan.
-- **Satu penyewa.** Satu penyewa Terminal 3 dan satu folder config. Tiada perkhidmatan berhos dan tiada persediaan
-  berbilang pengguna: penyewa boleh membaca setiap entri dalam peta rahsianya sendiri, jadi token ahli yang dimeterai di
+- **Semakan awam membaca DNS awam sahaja.** Alamat di luar julat Cloudflare memang kelihatan, tetapi itu tidak membuktikan ia
+  pelayan asal. Soalan DNS yang tidak berjawab dipaparkan sebagai tidak diketahui, bukan sebagai rekod yang tiada.
+- **Satu penyewa.** Satu penyewa Terminal 3 dan satu folder config. Selain semakan awam, tiada apa dihoskan untuk orang
+  lain: penyewa boleh membaca setiap entri dalam peta rahsianya sendiri, jadi token ahli yang dimeterai di
   situ tidak peribadi. Orang lain menjalankan penyewa mereka sendiri (ADR-0016).
 
 ## Apa yang Tabir tidak akan buat
@@ -210,6 +246,8 @@ Kekerapan pengawal berjalan ditetapkan dalam fail config, dengan sebabnya dituli
 | Folder | Isi |
 | --- | --- |
 | `kontrak/` | `tabir-cf`, kontrak Rust → WASM |
+| `kontrak-semak/` | `tabir-semak`, kontrak semakan domain awam |
+| `semak/` | servis di belakang semakan awam: borang web dan pelayan MCP |
 | `cli/` | `tabir`, baris arahan TypeScript (Node 22) |
 | `pengawal/` | pengawal postur setiap jam dan prompt siasat `siasat` |
 | `papan/` | penjana papan statik |
