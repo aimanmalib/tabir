@@ -33,9 +33,12 @@ describe("Terminal 3 SDK seam", () => {
   it("calls the contract as an org agent through invoke(), acting for the tenant", () => {
     const t = baca("cli/src/t3n.ts");
     expect(t).toMatch(/sdk\.invoke<T>\(/);
-    expect(t).toMatch(/apiKey = bacaKunciAgen\(this\.k, agen\)\.kunci/);
+    expect(t).toMatch(/kunci: \(\) => bacaKunciAgen\(this\.k, agen\)\.kunci, wakil: true/);
+    expect(t).toMatch(/apiKey = p\.kunci\(\)/);
     expect(t).toMatch(/fetch: tangkapRalat\(apiKey, ralat\)/);
-    expect(t).toMatch(/pii_did: penyewa/);
+    // Only a watch's own agent may call for itself (ADR-0026); every named agent acts for the tenant.
+    expect(t).toMatch(/\.\.\.\(p\.wakil \? \{ pii_did: penyewa \} : \{\}\)/);
+    expect(t).not.toMatch(/wakil: false/);
     expect(t).toMatch(/contract_id: namaKanonik\(penyewa, kontrak\.nama\)/);
     // Each agent call names its own contract; the public check never goes through tabir-cf.
     expect(t).toMatch(/this\.kontrak\(this\.k\.kontrak, agen, "cf-baca", input\)/);

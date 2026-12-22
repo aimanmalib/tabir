@@ -53,10 +53,13 @@ function bacaPelawat(fail: string): Record<string, unknown> {
   }
 }
 
-/** Counts from the log rows of the dashboard's window. A refused or failed call is not a check. */
-export function kiraSemak(entri: Aktiviti[], did: string, k: KonfigSemakPapan): SumberSemak {
+/**
+ * Counts from the log rows of the dashboard's window. A refused or failed call is not a check, and neither is a read
+ * the same agent made for a watched domain (`bukanPelawat`, ADR-0026).
+ */
+export function kiraSemak(entri: Aktiviti[], did: string, k: KonfigSemakPapan, bukanPelawat: ReadonlySet<number> = new Set()): SumberSemak {
   const s = k.semak;
-  const berjaya = entri.filter((e) => e.actor.toLowerCase() === did && e.function === s.fungsi && e.outcome === "success");
+  const berjaya = entri.filter((e) => e.actor.toLowerCase() === did && e.function === s.fungsi && e.outcome === "success" && !bukanPelawat.has(e.seq_no));
   const luar = berjaya.filter((e) => e.custom?.sumber === "awam").sort((a, b) => b.seq_no - a.seq_no);
   const ujian = berjaya.filter((e) => e.custom?.sumber === "ujian");
   const dana = bacaRekod(k.t3.rekod_fail).semak?.dana ?? null;

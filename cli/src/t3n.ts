@@ -204,12 +204,19 @@ export class T3nKlien implements T3Klien {
   // invoke() drops non-2xx bodies, which also drops the contract's named
   // error; tangkapRalat() recovers only that code, with the key redacted.
   private async kontrak<T>(kontrak: Konfig["kontrak"], agen: string, fungsi: string, input: object): Promise<T> {
+    return this.panggil(kontrak, { agen, kunci: () => bacaKunciAgen(this.k, agen).kunci, wakil: true }, fungsi, input);
+  }
+
+  /** One call with an agent's key: `wakil` = for the tenant, under its grant; otherwise the agent acts for itself. */
+  protected async panggil<T>(
+    kontrak: Konfig["kontrak"], p: { agen: string; kunci: () => string; wakil: boolean }, fungsi: string, input: object,
+  ): Promise<T> {
     const ralat: RalatDitangkap = {};
     try {
       const sdk = await import("@terminal3/t3n-sdk");
       sdk.setEnvironment(this.k.rangkaian);
       const penyewa = didPenyewa(this.k);
-      const apiKey = bacaKunciAgen(this.k, agen).kunci;
+      const apiKey = p.kunci();
       return await sdk.invoke<T>({
         baseUrl: sdk.getNodeUrl(),
         apiKey,
@@ -218,12 +225,12 @@ export class T3nKlien implements T3Klien {
           contract_id: namaKanonik(penyewa, kontrak.nama),
           contract_version: kontrak.versi,
           function_name: fungsi,
-          pii_did: penyewa,
+          ...(p.wakil ? { pii_did: penyewa } : {}),
           input: { ...input },
         },
       });
     } catch (e) {
-      if (ralat.kredit) throw new KreditRalat(agen, ralat.kredit.perlu, ralat.kredit.ada);
+      if (ralat.kredit) throw new KreditRalat(p.agen, ralat.kredit.perlu, ralat.kredit.ada);
       if (ralat.mesej) throw new KontrakRalat(ralat.mesej);
       terjemahRalat(e);
     }

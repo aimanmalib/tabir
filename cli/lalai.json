@@ -131,6 +131,23 @@
     "papar_baris": 10,
     "contoh": "example.com"
   },
+  "pantau": {
+    "aktif": true,
+    "laluan": "A",
+    "geran_maks": 5,
+    "siling_domain": 40,
+    "selang_minit": 60,
+    "tamat_hari": 30,
+    "dana_kredit": 20000,
+    "isi_semula_maks": 5,
+    "had_ip_sehari": 3,
+    "cuba_minit": 10,
+    "had_perubahan": 20,
+    "folder": "{state}/semak/pantau",
+    "kunci_folder": "{konfig}/agen/pantau",
+    "state": "{state}/pantau",
+    "henti_fail": "{state}/semak/pantau/HENTI"
+  },
   "rahsia": {
     "cincangan_fail": "{konfig}/cincangan.json",
     "awalan_baca": "cf_",

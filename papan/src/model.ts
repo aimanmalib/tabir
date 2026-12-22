@@ -4,6 +4,7 @@ import type { Guna } from "../../cli/src/log.ts";
 import { pendekDid } from "../../cli/src/konteks.ts";
 import { kumpulAlat, type DataAlat, type SumberAlat } from "./alat.ts";
 import { EJEN_AWAM, type DataSemak, type SumberSemak } from "./semak.ts";
+import type { DataPantau } from "./pantau.ts";
 import { nilaiPemilikan, type Pemilikan } from "./pemilikan.ts";
 
 export const KEPUTUSAN = ["dijangka", "perlu_semak", "mencurigakan", "belum"] as const;
@@ -58,6 +59,8 @@ export interface Sumber {
   alat?: SumberAlat | null;
   /** The public domain check, counted from the log. Absent before it is set up. */
   semak?: SumberSemak;
+  /** Domains watched for other people, as counts. Absent before the first request. */
+  pantau?: DataPantau;
 }
 
 /** Measured cost of one contract read, from the config (`papan.kos_baca`), with the day it was measured. */
@@ -115,6 +118,8 @@ export interface DataPapan {
   alat: DataAlat | null;
   /** The public domain check: visitors' checks and our own tests apart; null = none in the window. */
   semak: DataSemak | null;
+  /** Domains watched for other people; null = nobody has asked yet. */
+  pantau: DataPantau | null;
 }
 
 const HARI_MS = 86_400_000;
@@ -300,6 +305,7 @@ export function kumpul(
     pemilikan: nilaiPemilikan(s.zonDibaca, pemilikan).kiraan,
     alat: kumpulAlat(s.alat, alatBaris),
     semak: s.semak?.data ?? null,
+    pantau: s.pantau ?? null,
   };
 }
 

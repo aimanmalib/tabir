@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The engine for watching a domain on someone's behalf, not yet offered on the page: `tabir pantau tik` gives each request
+  an agent of its own and reads the domain once an hour for up to 30 days (ADR-0026).
+
 ## [0.2.0] - 2026-12-22
 
 Anyone can check a domain, with no account and nothing to install.

@@ -3,15 +3,16 @@
 // them to 0600 files and nothing here logs or returns them anywhere else.
 import { readFileSync } from "node:fs";
 import type { T3nClient } from "@terminal3/t3n-sdk";
-import { TabirRalat } from "./klien.ts";
-import { didPenyewa } from "./rekod.ts";
+import { TabirRalat, type SemakInput, type SemakRespons } from "./klien.ts";
+import type { KlienPantau } from "./pantau.ts";
+import { didPenyewa, namaKanonik } from "./rekod.ts";
 import type { Geran, PenyediaT3 } from "./sedia.ts";
 import { T3nKlien, terjemahRalat } from "./t3n.ts";
 
 const SUDAH_DIDAFTAR = /not higher than current version|already registered/i;
 const PETA_ADA = /already.?exists/i;
 
-export class T3nPenyedia extends T3nKlien implements PenyediaT3 {
+export class T3nPenyedia extends T3nKlien implements PenyediaT3, KlienPantau {
   private sdk() {
     return import("@terminal3/t3n-sdk");
   }
@@ -91,11 +92,30 @@ export class T3nPenyedia extends T3nKlien implements PenyediaT3 {
     });
   }
 
-  danaAgen(did: string, kredit: number): Promise<void> {
+  danaAgen(did: string, kredit: number, nota = "tabir init"): Promise<void> {
     return this.cuba(async (klien) => {
       const sdk = await this.sdk();
-      await klien.fundAgent(did, sdk.toBaseUnits(kredit), { note: "tabir init" });
+      await klien.fundAgent(did, sdk.toBaseUnits(kredit), { note: nota });
     });
+  }
+
+  /**
+   * Let one agent reach the check's DNS host when it calls for itself. The agent cannot write this for itself: an
+   * organisation's agent has an API key only, and Terminal 3 takes that key for tenant contracts and nothing else.
+   */
+  izinHos(org: string, did: string): Promise<void> {
+    return this.cuba(async (klien) => {
+      const sdk = await this.sdk();
+      const s = this.k.semak;
+      await sdk.createOrgDataClientFromSession(klien, sdk.getNodeUrl()).setAgentEgress({
+        orgDid: org, agentDid: did, contractId: namaKanonik(didPenyewa(this.k), s.kontrak.nama), allowedHosts: [...s.hos], functions: [s.fungsi],
+      });
+    });
+  }
+
+  semakSebagai(kunci: string, wakil: boolean, input: SemakInput): Promise<SemakRespons> {
+    const s = this.k.semak;
+    return this.panggil(s.kontrak, { agen: "pantau", kunci: () => kunci, wakil }, s.fungsi, input);
   }
 
   geran(baris: Geran[]): Promise<void> {

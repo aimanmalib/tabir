@@ -33,6 +33,8 @@ export interface Konfig {
   };
   /** Public domain check (ADR-0023): its own contract, agent and one DNS host. */
   semak: KonfigSemak;
+  /** Domains watched for other people (ADR-0026), each by an agent of its own. */
+  pantau: KonfigPantau;
   rahsia: { cincangan_fail: string; awalan_baca: string; awalan_purge: string };
   periksa: { laluan: string[]; abai: string[]; had_bait: number; corak: string[] };
   jadual: { dns_minit: number; tetapan_jam: number; toleransi_minit: number };
@@ -98,6 +100,39 @@ export interface KonfigSemak {
   mcp_papar: boolean;
   /** Example name shown beside the check form (a reserved name; RFC 2606). */
   contoh: string;
+}
+
+export interface KonfigPantau {
+  /** Offer the watch and run it. Its own switch: the domain check and the watcher do not read it. */
+  aktif: boolean;
+  /**
+   * How a request gets its agent. `A`: the agent calls for itself and the organisation allows it the DNS host.
+   * `B`: the agent calls for the tenant under a tenant grant; Terminal 3 allows ten grantees, so past
+   * `geran_maks` agents the public check's agent reads instead.
+   */
+  laluan: "A" | "B";
+  geran_maks: number;
+  /** Most domains watched at once, minutes between two reads of one, and days until a watch ends by itself. */
+  siling_domain: number;
+  selang_minit: number;
+  tamat_hari: number;
+  /** Credits sent to a new agent, sent again when it runs out, and how many times again. */
+  dana_kredit: number;
+  isi_semula_maks: number;
+  /** Requests one address may make a day. */
+  had_ip_sehari: number;
+  /** Minutes to wait after a failed setup or read. */
+  cuba_minit: number;
+  /** Changes kept for the page of one watch. */
+  had_perubahan: number;
+  /** Shared with the public service: requests, results and stops. */
+  folder: string;
+  /** Agent keys, on this host only. */
+  kunci_folder: string;
+  /** Register and counts, on this host only. */
+  state: string;
+  /** Off switch: while this file exists nothing is set up or read; stops still work. */
+  henti_fail: string;
 }
 
 export interface KonfigSiasat {
@@ -180,6 +215,7 @@ export function muat(env: NodeJS.ProcessEnv = process.env): Konfig {
   k.semak.did_fail = kembang(k.semak.did_fail, f, env);
   for (const n of ["pelawat_fail", "hari_fail", "henti_fail", "token_fail"] as const) k.semak[n] = kembang(k.semak[n], f, env);
   k.semak.laluan.fail = kembang(k.semak.laluan.fail, f, env);
+  for (const n of ["folder", "kunci_folder", "state", "henti_fail"] as const) k.pantau[n] = kembang(k.pantau[n], f, env);
   k.state = kembang(k.state, f, env);
   k.rahsia.cincangan_fail = kembang(k.rahsia.cincangan_fail, f, env);
   k.periksa.laluan = k.periksa.laluan.map((p) => kembang(p, f, env));

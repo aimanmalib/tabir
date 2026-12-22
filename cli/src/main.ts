@@ -10,6 +10,7 @@ import { klienIsiSendiri } from "./isi.ts";
 import { perintahGuna, perintahLog } from "./log.ts";
 import { OlokKlien } from "./olok.ts";
 import { perintahOperatorSenarai, perintahOperatorTambah } from "./operator.ts";
+import { perintahPantauMinta, perintahPantauSenarai, perintahPantauTik, type KlienPantau } from "./pantau.ts";
 import { perintahMeterai, perintahPeriksa } from "./rahsia.ts";
 import { perintahSediaT3, type PenyediaT3 } from "./sedia.ts";
 import { perintahSemak, perintahSemakSedia } from "./semak.ts";
@@ -21,6 +22,7 @@ export interface Io {
   bacaRahsia?: (gesaan: string) => Promise<string>;
   klien?: (k: Konfig) => T3Klien;
   penyedia?: (k: Konfig) => PenyediaT3;
+  pantau?: (k: Konfig) => KlienPantau;
   sekarang?: () => number;
   tidur?: (ms: number) => Promise<void>;
 }
@@ -35,6 +37,7 @@ const PILIHAN = {
   permintaan: { type: "string" },
   kredit: { type: "string" },
   cuba: { type: "boolean", default: false },
+  ujian: { type: "boolean", default: false },
   t3: { type: "boolean", default: false },
   bantuan: { type: "boolean", short: "h", default: false },
   help: { type: "boolean", default: false },
@@ -73,7 +76,7 @@ export function klienPerintah(
   });
 }
 
-async function penyediaLalai(k: Konfig, env: NodeJS.ProcessEnv): Promise<PenyediaT3> {
+async function penyediaLalai(k: Konfig, env: NodeJS.ProcessEnv): Promise<PenyediaT3 & KlienPantau> {
   if (env.TABIR_OLOK === "1") throw new TabirRalat("ralat.olok_tiada_sedia", {}, 2);
   const { T3nPenyedia } = await import("./t3n-sedia.ts");
   return new T3nPenyedia(k);
@@ -151,6 +154,13 @@ export async function jalan(argv: string[], env: NodeJS.ProcessEnv, io: Io): Pro
         if (sub === "sedia") await perintahSemakSedia(kx, await penyedia());
         else await perintahSemak(kx, wajib(sub, "domain"));
         return 0;
+      case "pantau":
+        switch (sub) {
+          case "tik": return await perintahPantauTik(kx, async () => (io.pantau ? io.pantau(k) : penyediaLalai(k, env)));
+          case "minta": perintahPantauMinta(kx, wajib(lain[0], "domain"), v.ujian); return 0;
+          case "senarai": perintahPantauSenarai(kx); return 0;
+          default: throw new TabirRalat("ralat.perintah_tidak_dikenali", { perintah: `pantau ${sub ?? ""}`.trim() }, 2);
+        }
       case "init":
         perintahInit(kx);
         if (v.t3) await perintahSediaT3(kx, await penyedia());
