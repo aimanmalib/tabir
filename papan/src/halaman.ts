@@ -18,6 +18,9 @@ export interface PilihanHalaman extends PilihanKerangka {
 
 export const LOKAL = { en: "en-GB", ms: "ms-MY" } as const;
 
+/** The token scan sets the seal's colour, on every page that draws the world. */
+const keadaanImbas = (d: DataPapan) => (!d.periksa ? "belum" : d.periksa.padanan === 0 ? "sifar" : "ada");
+
 /** The hero's pixel world: a canvas fed counts only (role, calls, zones, refused), never a name, with a text legend. */
 export function tiraiDunia(d: DataPapan, o: Pick<PilihanHalaman, "bahasa" | "t">): string {
   const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
@@ -32,7 +35,7 @@ export function tiraiDunia(d: DataPapan, o: Pick<PilihanHalaman, "bahasa" | "t">
   const petunjukEjen = operasi.map((e) =>
     `<li class="ej-${esc(e.peranan)}"><span class="nama-ejen">${peranan(e.peranan)}</span> <span class="kiraan">${d.guna ? t("dunia.panggilan", { n: nombor(e.jumlah) }) : t("fakta.tiada")}</span></li>`).join("");
   return `
-  <figure class="dunia">
+  <figure class="dunia wira-${keadaanImbas(d)}">
     <canvas id="dunia" width="192" height="104" role="img" aria-label="${labelDunia}" data-dunia="${esc(dunia)}">${labelDunia}</canvas>
     <figcaption>
       <ul class="dunia-ejen">${petunjukEjen}</ul>
@@ -54,7 +57,6 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   // Hero: the token scan result is the claim the whole page stands on.
   const p = d.periksa;
   const wira = !p ? t("wira.belum") : p.padanan === 0 ? t("wira.sifar") : t("wira.ada", { n: nombor(p.padanan) });
-  const keadaanWira = !p ? "belum" : p.padanan === 0 ? "sifar" : "ada";
 
   const tirai = tiraiDunia(d, o);
 
@@ -157,7 +159,7 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
     tajuk: "laman.tajuk", perihal: "laman.perihal", langkau: { kunci: "laman.langkau", ke: "angka" }, laluan: "",
     nav: { href: "run/", panjang: "jalankan.nav", pendek: "jalankan.nav_pendek" }, rumah: "./",
     utama: `${d.contoh ? `<p class="contoh" role="note">${t("contoh")}</p>` : ""}
-<section class="wira wira-${keadaanWira}">
+<section class="wira">
   <div class="wira-teks">
   <h1>${wira}</h1>
   <p class="wira-sub">${t("wira.sub", { ejen: nombor(ejenOperasi(d.ejen).length), akaun: d.akaun === null ? "?" : nombor(d.akaun) })}</p>

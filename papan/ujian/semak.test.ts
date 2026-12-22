@@ -80,6 +80,15 @@ describe("before the public check is set up", () => {
     for (const h of janaHalaman(s, k)) expect(h.html).not.toContain('class="ej-awam"');
   });
 
+  it("gives the sealed contract its colour on every page that draws the world", async () => {
+    const s = await binaSumber(new Palsu(LOG), k, SEKARANG);
+    for (const [periksa, kelas] of [[null, "belum"], [{ masa: "2026-11-16T16:00:00Z", padanan: 0 }, "sifar"], [{ masa: "2026-11-16T16:00:00Z", padanan: 2 }, "ada"]] as const) {
+      const dunia = janaHalaman({ ...s, periksa }, k).filter((h) => h.html.includes('id="dunia"'));
+      expect(dunia.length).toBeGreaterThan(2);
+      for (const h of dunia) expect(h.html, h.fail).toContain(`<figure class="dunia wira-${kelas}">`);
+    }
+  });
+
   it("ignores a DID file that does not hold one DID", async () => {
     tulis(k.semak.did_fail, "not a did\n");
     expect((await data()).ejen).toHaveLength(1);

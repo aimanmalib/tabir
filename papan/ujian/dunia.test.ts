@@ -72,7 +72,7 @@ describe("pixel world hero", () => {
   it("inlines the world script once in each language", () => {
     for (const html of Object.values(muka())) {
       expect(html.split('getElementById("dunia")').length - 1).toBe(1);
-      expect(html).toContain("<figure class=\"dunia\">");
+      expect(html).toContain("<figure class=\"dunia wira-");
     }
   });
 
