@@ -43,7 +43,10 @@ watcher run that meets HTTP 429 fails.
   address into it and pass the hourly limit.
 - Our own tests send a token kept in the state folder and are logged as
   `ujian`. A request field cannot do that, and a wrong token is refused rather
-  than counted as a visitor.
+  than counted as a visitor. For a test from another network the token stays
+  where it is: `semak/tanda.js` signs a mark for one domain that lasts
+  `semak.servis.ujian_ms`. Whoever sees that mark can have checks of that one
+  domain counted as tests for those minutes, and nothing else.
 
 ## Consequences
 

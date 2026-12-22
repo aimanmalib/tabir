@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { muatKamus } from "../../cli/src/bahasa.ts";
 import { KontrakRalat, KreditRalat, TabirRalat } from "../../cli/src/klien.ts";
+import { tandaUjian } from "../src/ujian.ts";
 import { JAM, JAWAPAN, MULA, Servis } from "./bantu.ts";
 
 let s: Servis;
@@ -230,6 +231,22 @@ describe("counts", () => {
     const r = await s.tanya("example.com", { token: "x" });
     expect([r.status, r.isi.kod]).toEqual([403, "token"]);
     expect(s.dipanggil).toEqual([]);
+  });
+
+  it("takes a signed mark as ours, for its own domain and until its time only", async () => {
+    await buka();
+    const had = s.k.semak.servis.ujian_ms;
+    const cuba = async (domain: string, tanda: string) => (await s.tanya(domain, { token: tanda })).status;
+    const baik = tandaUjian(token(), "example.com", s.kini + had);
+    expect(await cuba("other.example", baik)).toBe(403);
+    expect(await cuba("example.com", tandaUjian("x", "example.com", s.kini + had))).toBe(403);
+    expect(await cuba("example.com", tandaUjian(token(), "example.com", s.kini + had + 1))).toBe(403);
+    expect(s.dipanggil).toEqual([]);
+    expect(await cuba("Example.com", baik)).toBe(200);
+    s.kini += had;
+    expect(await cuba("example.com", baik)).toBe(403);
+    expect(s.dipanggil).toEqual([{ domain: "example.com", sumber: "ujian" }]);
+    expect(pelawat()).toEqual({});
   });
 
   it("does not let the body choose how a check is counted", async () => {

@@ -1,16 +1,16 @@
 // The HTTP face of the check: POST JSON `{ "domain": "example.com" }`, answer
 // in JSON. The name travels in the body so that no proxy writes it to an
 // access log, and the line logged here has no name and no address in it.
-import { createHash, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { Bahasa, Terjemah } from "../../cli/src/bahasa.ts";
 import type { KonfigSemak } from "../../cli/src/konfig.ts";
 import { alamatPelawat, kunciAlamat, type Julat } from "./pelawat.ts";
 import { Ditolak, sebabRalat, type Penyemak, type Sebab } from "./penyemak.ts";
+import { ujianSah } from "./ujian.ts";
 
 export const LALUAN_API = "/check/api";
 export const LALUAN_SIHAT = "/sihat";
-/** Our own tests send the token from the state folder here, and are then counted as `ujian`. */
+/** Our own tests send the token from the state folder, or a mark signed with it, and are then counted as `ujian`. */
 export const KEPALA_UJIAN = "x-tabir-ujian";
 
 type SebabHttp = Sebab | "kaedah" | "tiada" | "bentuk" | "token";
@@ -59,8 +59,6 @@ async function badan(req: IncomingMessage, had: number): Promise<Record<string, 
   throw new RalatHttp("bentuk");
 }
 
-const cap = (s: string) => createHash("sha256").update(s).digest();
-
 export function pelayan(o: PilihanPelayan): Server {
   const jawab = (res: ServerResponse, status: number, isi: object, kepala: Record<string, string> = {}) => {
     if (res.destroyed || res.headersSent) return;
@@ -84,13 +82,13 @@ export function pelayan(o: PilihanPelayan): Server {
     });
     try {
       if (req.method !== "POST") throw new RalatHttp("kaedah");
-      const token = req.headers[KEPALA_UJIAN];
-      if (token !== undefined) {
-        if (typeof token !== "string" || !timingSafeEqual(cap(token), cap(o.token))) throw new RalatHttp("token");
-        sumber = "ujian";
-      }
       const isi = await badan(req, o.k.servis.had_bait);
       if (isi.bahasa === "ms") bahasa = "ms";
+      const tanda = req.headers[KEPALA_UJIAN];
+      if (tanda !== undefined) {
+        if (typeof tanda !== "string" || !ujianSah(tanda, o.token, isi.domain, mula, o.k.servis.ujian_ms)) throw new RalatHttp("token");
+        sumber = "ujian";
+      }
       const pelawat = kunciAlamat(alamatPelawat(req.socket.remoteAddress, req.headers, o));
       jawab(res, 200, await o.penyemak.semak({ domain: isi.domain, pelawat, sumber, isyarat: pergi.signal }));
     } catch (e) {

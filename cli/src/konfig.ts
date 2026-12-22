@@ -82,8 +82,8 @@ export interface KonfigSemak {
    * inclusive) kept clear just before a run.
    */
   laluan: { fail: string; maks_ms: number; cuba_ms: number; minit: [number, number][] };
-  /** The HTTP service: port, largest body, longest time to send a request, and the addresses our own proxy may have. */
-  servis: { port: number; had_bait: number; baca_ms: number; proksi: string[] };
+  /** The HTTP service: port, largest body, longest time to send a request, how long a signed test mark lasts, and the addresses our own proxy may have. */
+  servis: { port: number; had_bait: number; baca_ms: number; ujian_ms: number; proksi: string[] };
   /** Cloudflare's published address ranges and the day they were copied. */
   cloudflare: { sumber: string; diambil: string; julat: string[] };
   /** Newest log rows shown as receipts. */
