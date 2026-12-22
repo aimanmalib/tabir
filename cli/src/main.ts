@@ -12,6 +12,7 @@ import { OlokKlien } from "./olok.ts";
 import { perintahOperatorSenarai, perintahOperatorTambah } from "./operator.ts";
 import { perintahMeterai, perintahPeriksa } from "./rahsia.ts";
 import { perintahSediaT3, type PenyediaT3 } from "./sedia.ts";
+import { perintahSemak, perintahSemakSedia } from "./semak.ts";
 import { bacaRahsiaTersembunyi } from "./tersembunyi.ts";
 
 export interface Io {
@@ -120,6 +121,7 @@ export async function jalan(argv: string[], env: NodeJS.ProcessEnv, io: Io): Pro
       if (!x) throw new TabirRalat("ralat.argumen_tiada", { nama }, 2);
       return x;
     };
+    const penyedia = () => (io.penyedia ? io.penyedia(k) : penyediaLalai(k, env));
     switch (perintah) {
       case "cf":
         switch (sub) {
@@ -145,9 +147,13 @@ export async function jalan(argv: string[], env: NodeJS.ProcessEnv, io: Io): Pro
           case "senarai": perintahOperatorSenarai(kx); return 0;
           default: throw new TabirRalat("ralat.perintah_tidak_dikenali", { perintah: `operator ${sub ?? ""}`.trim() }, 2);
         }
+      case "semak":
+        if (sub === "sedia") await perintahSemakSedia(kx, await penyedia());
+        else await perintahSemak(kx, wajib(sub, "domain"));
+        return 0;
       case "init":
         perintahInit(kx);
-        if (v.t3) await perintahSediaT3(kx, io.penyedia ? io.penyedia(k) : await penyediaLalai(k, env));
+        if (v.t3) await perintahSediaT3(kx, await penyedia());
         return 0;
       default: throw new TabirRalat("ralat.perintah_tidak_dikenali", { perintah }, 2);
     }

@@ -10,7 +10,7 @@ import { bacaRekod, didPenyewa, namaKanonik } from "./rekod.ts";
 import {
   KontrakRalat, KreditRalat, TabirRalat,
   type Aktiviti, type BacaInput, type Baki, type CfRespons, type HalamanAktiviti, type HasilLog, type PilihanLog,
-  type PurgeInput, type T3Klien,
+  type PurgeInput, type SemakInput, type SemakRespons, type T3Klien,
 } from "./klien.ts";
 
 /** Most rows Terminal 3 returns in one activity-log page. */
@@ -203,20 +203,20 @@ export class T3nKlien implements T3Klien {
   // session and call through the stateless invoke(), acting for the tenant.
   // invoke() drops non-2xx bodies, which also drops the contract's named
   // error; tangkapRalat() recovers only that code, with the key redacted.
-  private async kontrak(agen: string, fungsi: string, input: object): Promise<CfRespons> {
+  private async kontrak<T>(kontrak: Konfig["kontrak"], agen: string, fungsi: string, input: object): Promise<T> {
     const ralat: RalatDitangkap = {};
     try {
       const sdk = await import("@terminal3/t3n-sdk");
       sdk.setEnvironment(this.k.rangkaian);
       const penyewa = didPenyewa(this.k);
       const apiKey = bacaKunciAgen(this.k, agen).kunci;
-      return await sdk.invoke<CfRespons>({
+      return await sdk.invoke<T>({
         baseUrl: sdk.getNodeUrl(),
         apiKey,
         fetch: tangkapRalat(apiKey, ralat),
         request: {
-          contract_id: namaKanonik(penyewa, this.k.kontrak.nama),
-          contract_version: this.k.kontrak.versi,
+          contract_id: namaKanonik(penyewa, kontrak.nama),
+          contract_version: kontrak.versi,
           function_name: fungsi,
           pii_did: penyewa,
           input: { ...input },
@@ -230,11 +230,16 @@ export class T3nKlien implements T3Klien {
   }
 
   cfBaca(agen: string, input: BacaInput): Promise<CfRespons> {
-    return this.kontrak(agen, "cf-baca", input);
+    return this.kontrak(this.k.kontrak, agen, "cf-baca", input);
   }
 
   cfPurge(agen: string, input: PurgeInput): Promise<CfRespons> {
-    return this.kontrak(agen, "cf-purge-url", input);
+    return this.kontrak(this.k.kontrak, agen, "cf-purge-url", input);
+  }
+
+  semakDomain(input: SemakInput): Promise<SemakRespons> {
+    const s = this.k.semak;
+    return this.kontrak(s.kontrak, s.agen, s.fungsi, input);
   }
 
   async log(dariMs: number, had: number, pilihan: PilihanLog = {}): Promise<HasilLog> {

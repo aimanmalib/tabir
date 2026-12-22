@@ -9,7 +9,7 @@ import type { Konfig } from "./konfig.ts";
 import { cetak, pendekDid, type Konteks } from "./konteks.ts";
 import { TabirRalat } from "./klien.ts";
 import { bacaRekod } from "./rekod.ts";
-import { senaraiEjen } from "./sedia.ts";
+import { didAgen, senaraiEjen } from "./sedia.ts";
 
 /** One line of `<state>/operator.jsonl`. */
 export interface RekodOperator {
@@ -35,15 +35,15 @@ export function bacaOperator(fail: string): RekodOperator[] {
 }
 
 /** DIDs that are ours: tenant, organisation and every configured agent. An operator is never one of them. */
-export function didSendiri(k: Pick<Konfig, "penyewa" | "t3" | "agen">): Set<string> {
+export function didSendiri(k: Pick<Konfig, "penyewa" | "t3" | "agen" | "semak">): Set<string> {
   const r = bacaRekod(k.t3.rekod_fail);
-  const semua = [k.penyewa.did, r.penyewa_did, r.org_did, ...senaraiEjen(k).map((e) => e.did)];
+  const semua = [k.penyewa.did, r.penyewa_did, r.org_did, didAgen(join(k.agen.folder, `${k.semak.agen}.json`)), ...senaraiEjen(k).map((e) => e.did)];
   return new Set(semua.filter((d): d is string => !!d).map((d) => d.toLowerCase()));
 }
 
 /** Everything that must hold before any Terminal 3 call. Returns the DID in its lower-case wire form. */
 export function sahkanTambah(
-  k: Pick<Konfig, "penyewa" | "t3" | "agen" | "operator" | "periksa">, did: string, permintaan: string | undefined,
+  k: Pick<Konfig, "penyewa" | "t3" | "agen" | "semak" | "operator" | "periksa">, did: string, permintaan: string | undefined,
   kredit: number, ada: RekodOperator[],
 ): string {
   const d = did.trim().toLowerCase();

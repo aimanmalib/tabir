@@ -32,11 +32,14 @@ describe("Terminal 3 SDK seam", () => {
 
   it("calls the contract as an org agent through invoke(), acting for the tenant", () => {
     const t = baca("cli/src/t3n.ts");
-    expect(t).toMatch(/sdk\.invoke<CfRespons>\(/);
+    expect(t).toMatch(/sdk\.invoke<T>\(/);
     expect(t).toMatch(/apiKey = bacaKunciAgen\(this\.k, agen\)\.kunci/);
     expect(t).toMatch(/fetch: tangkapRalat\(apiKey, ralat\)/);
     expect(t).toMatch(/pii_did: penyewa/);
-    expect(t).toMatch(/contract_id: namaKanonik\(penyewa, this\.k\.kontrak\.nama\)/);
+    expect(t).toMatch(/contract_id: namaKanonik\(penyewa, kontrak\.nama\)/);
+    // Each agent call names its own contract; the public check never goes through tabir-cf.
+    expect(t).toMatch(/this\.kontrak\(this\.k\.kontrak, agen, "cf-baca", input\)/);
+    expect(t).toMatch(/this\.kontrak\(s\.kontrak, s\.agen, s\.fungsi, input\)/);
   });
 
   it("reads the tenant balance from its own credit row and turns base units into whole credits", () => {

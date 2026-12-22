@@ -27,6 +27,8 @@ export interface Konfig {
   dana: { ambang: number; isi: number; amaran_peratus: number; amaran_baki: number; henti_baki: number };
   /** Outside operators (ADR-0020): credits sent once to each, the most one may get, how many there may be, the ledger note. */
   operator: { kredit: number; had_kredit: number; had_bilangan: number; nota: string };
+  /** Public domain check (ADR-0023): its own contract, agent and one DNS host. */
+  semak: KonfigSemak;
   rahsia: { cincangan_fail: string; awalan_baca: string; awalan_purge: string };
   periksa: { laluan: string[]; abai: string[]; had_bait: number; corak: string[] };
   jadual: { dns_minit: number; tetapan_jam: number; toleransi_minit: number };
@@ -47,6 +49,27 @@ export interface Konfig {
     pemilikan?: unknown;
   };
   siasat: KonfigSiasat;
+}
+
+export interface KonfigSemak {
+  /** Show the check form on the dashboard. */
+  aktif: boolean;
+  kontrak: { nama: string; versi: string };
+  /** WASM path (empty = repo build). */
+  wasm: string;
+  fungsi: string;
+  agen: string;
+  /** Where setup writes the agent's DID (public, not a secret). */
+  did_fail: string;
+  hos: string[];
+  /** Credits sent to the agent once, when it is set up. */
+  dana: number;
+  /** Measured cost of one check. */
+  kos: { kredit: number | null; diukur: string };
+  /** Limits of the public service: checks at once, pause between them, per visitor an hour, all visitors a day, longest wait. */
+  had: { serentak: number; jeda_ms: number; sejam_pelawat: number; sehari: number; masa_ms: number };
+  /** Newest log rows shown as receipts. */
+  papar_baris: number;
 }
 
 export interface KonfigSiasat {
@@ -125,6 +148,8 @@ export function muat(env: NodeJS.ProcessEnv = process.env): Konfig {
   k.agen.folder = kembang(k.agen.folder, f, env);
   k.t3.rekod_fail = kembang(k.t3.rekod_fail, f, env);
   if (k.t3.wasm) k.t3.wasm = kembang(k.t3.wasm, f, env);
+  if (k.semak.wasm) k.semak.wasm = kembang(k.semak.wasm, f, env);
+  k.semak.did_fail = kembang(k.semak.did_fail, f, env);
   k.state = kembang(k.state, f, env);
   k.rahsia.cincangan_fail = kembang(k.rahsia.cincangan_fail, f, env);
   k.periksa.laluan = k.periksa.laluan.map((p) => kembang(p, f, env));

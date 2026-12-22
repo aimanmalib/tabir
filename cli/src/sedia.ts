@@ -72,6 +72,34 @@ export function binaGeran(kx: Konteks, kontrak: string, agen: Record<string, str
   return keluar;
 }
 
+/**
+ * Register `mahu` unless the record already has that version with its id.
+ * Returns the record to keep and whether this run registered it.
+ */
+export async function pastiKontrak(
+  p: PenyediaT3, mahu: Konfig["kontrak"], ada: RekodT3["kontrak"], fail: string,
+): Promise<{ rekod: NonNullable<RekodT3["kontrak"]>; baru: boolean }> {
+  if (ada?.versi === mahu.versi && ada.id !== undefined) return { rekod: ada, baru: false };
+  if (!existsSync(fail)) throw new TabirRalat("ralat.tiada_wasm", { fail });
+  const { id } = await p.daftarKontrak(mahu.nama, mahu.versi, readFileSync(fail));
+  if (id === undefined && ada?.versi !== mahu.versi) throw new TabirRalat("ralat.versi_tanpa_id", { versi: mahu.versi });
+  return { rekod: { nama: mahu.nama, versi: mahu.versi, ...(id !== undefined ? { id } : {}) }, baru: id !== undefined };
+}
+
+/** The agent's DID, creating the agent and its 0600 key file on the first run. */
+export async function pastiAgen(
+  p: PenyediaT3, k: Pick<Konfig, "agen" | "t3">, org: string, nama: string,
+): Promise<{ did: string; baru: boolean }> {
+  const fail = join(k.agen.folder, `${nama}.json`);
+  const ada = didAgen(fail);
+  if (ada) return { did: ada, baru: false };
+  mkdirSync(k.agen.folder, { recursive: true, mode: 0o700 });
+  chmodSync(k.agen.folder, 0o700);
+  const baru = await p.ciptaAgen(org, `${k.t3.agen_awalan}${nama}`);
+  tulisKunciAgen(fail, { did: baru.did, kunci: baru.kunci, key_id: baru.key_id });
+  return { did: baru.did, baru: true };
+}
+
 export async function perintahSediaT3(kx: Konteks, p: PenyediaT3): Promise<void> {
   const k = kx.k;
   const r: RekodT3 = bacaRekod(k.t3.rekod_fail);
@@ -99,19 +127,10 @@ export async function perintahSediaT3(kx: Konteks, p: PenyediaT3): Promise<void>
   const org = r.org_did;
 
   const kontrak = namaKanonik(penyewa, k.kontrak.nama);
-  if (r.kontrak?.versi === k.kontrak.versi && r.kontrak.id !== undefined) {
-    catat("kontrak", "sudah", { versi: k.kontrak.versi });
-  } else {
-    const fail = k.t3.wasm || WASM_LALAI;
-    if (!existsSync(fail)) throw new TabirRalat("ralat.tiada_wasm", { fail });
-    const { id } = await p.daftarKontrak(k.kontrak.nama, k.kontrak.versi, readFileSync(fail));
-    if (id === undefined && r.kontrak?.versi !== k.kontrak.versi) {
-      throw new TabirRalat("ralat.versi_tanpa_id", { versi: k.kontrak.versi });
-    }
-    r.kontrak = { nama: k.kontrak.nama, versi: k.kontrak.versi, ...(id !== undefined ? { id } : r.kontrak?.id !== undefined ? { id: r.kontrak.id } : {}) };
-    simpan();
-    catat("kontrak", id === undefined ? "sudah" : "didaftar", { versi: k.kontrak.versi, id: id ?? "" });
-  }
+  const daftar = await pastiKontrak(p, k.kontrak, r.kontrak, k.t3.wasm || WASM_LALAI);
+  r.kontrak = daftar.rekod;
+  simpan();
+  catat("kontrak", daftar.baru ? "didaftar" : "sudah", { versi: k.kontrak.versi, id: daftar.rekod.id ?? "" });
   const id = r.kontrak?.id;
   if (id !== undefined) {
     r.peta ??= {};
@@ -124,22 +143,13 @@ export async function perintahSediaT3(kx: Konteks, p: PenyediaT3): Promise<void>
     }
   }
 
-  mkdirSync(k.agen.folder, { recursive: true, mode: 0o700 });
-  chmodSync(k.agen.folder, 0o700);
   const agen: Record<string, string> = {};
   for (const nama of k.agen.nama) {
-    const fail = join(k.agen.folder, `${nama}.json`);
-    const ada = didAgen(fail);
-    if (ada) {
-      agen[nama] = ada;
-      catat("agen", "dipakai", { nama: `${nama} ${pendekDid(ada)}` });
-      continue;
-    }
-    const baru = await p.ciptaAgen(org, `${k.t3.agen_awalan}${nama}`);
-    tulisKunciAgen(fail, { did: baru.did, kunci: baru.kunci, key_id: baru.key_id });
-    agen[nama] = baru.did;
-    catat("agen", "dicipta", { nama: `${nama} ${pendekDid(baru.did)}` });
-    await p.danaAgen(baru.did, k.dana.isi);
+    const { did, baru } = await pastiAgen(p, k, org, nama);
+    agen[nama] = did;
+    catat("agen", baru ? "dicipta" : "dipakai", { nama: `${nama} ${pendekDid(did)}` });
+    if (!baru) continue;
+    await p.danaAgen(did, k.dana.isi);
     catat("dana", "diisi", { agen: nama, jumlah: k.dana.isi });
   }
 

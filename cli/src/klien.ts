@@ -23,6 +23,31 @@ export interface PurgeInput {
   peranan?: string;
 }
 
+export interface SemakInput {
+  domain: string;
+  /** `awam` = a visitor asked, `ujian` = our own test. The log counts them apart. */
+  sumber: "awam" | "ujian";
+}
+
+/** State of one part of a check; `tidak_diketahui` = the DNS question got no usable answer. */
+export type StatusSemak = "ada" | "tiada" | "berganda" | "menolak" | "tidak_diketahui";
+
+/** What `semak-domain` found. The parts are absent when the name does not exist (`wujud` false). */
+export interface SemakRespons {
+  wujud: boolean;
+  alamat?: { ipv4: string[]; ipv6: string[] };
+  mel?: { status: StatusSemak; pelayan?: string[] };
+  spf?: { status: StatusSemak; dasar?: string };
+  /** `naik` = labels up the tree where the record was found (0 = the name itself). */
+  dmarc?: { status: StatusSemak; dasar?: string; naik?: number };
+  caa?: { status: StatusSemak; naik?: number; terhad?: boolean; pengeluar?: string[] };
+  dnssec?: StatusSemak;
+  /** DNS questions asked, and the parts whose question went unanswered. */
+  pertanyaan: number;
+  gagal: string[];
+  custom?: Record<string, string>;
+}
+
 /** Shape of one Terminal 3 activity-log entry, as the CLI uses it. */
 export interface Aktiviti {
   seq_no: number;
@@ -70,6 +95,8 @@ export interface T3Klien {
   cfBaca(agen: string, input: BacaInput): Promise<CfRespons>;
   /** Call `cf-purge-url` as the given agent. */
   cfPurge(agen: string, input: PurgeInput): Promise<CfRespons>;
+  /** Call `semak-domain` on the tabir-semak contract as the public-check agent. */
+  semakDomain(input: SemakInput): Promise<SemakRespons>;
   /** Org activity log since `dariMs`, newest first, all pages up to `had` rows or `pilihan.halamanMaks` pages (tenant key). */
   log(dariMs: number, had: number, pilihan?: PilihanLog): Promise<HasilLog>;
   /** Terminal 3's own count of calls the org's agents made in `[dariMs, hinggaMs)`, whole UTC days (tenant key). */

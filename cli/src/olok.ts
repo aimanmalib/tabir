@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   KontrakRalat, TabirRalat,
-  type Aktiviti, type BacaInput, type Baki, type CfRespons, type HasilLog, type PilihanLog, type PurgeInput, type T3Klien,
+  type Aktiviti, type BacaInput, type Baki, type CfRespons, type HasilLog, type PilihanLog, type PurgeInput,
+  type SemakInput, type SemakRespons, type T3Klien,
 } from "./klien.ts";
 
 export function folderFikstur(env: NodeJS.ProcessEnv = process.env): string {
@@ -61,6 +62,11 @@ export class OlokKlien implements T3Klien {
       errors: [],
       custom: { ejen_peranan: input.peranan ?? "unspecified", fungsi: "cf-purge-url", bilangan_url: String(input.url.length) },
     };
+  }
+
+  async semakDomain(input: SemakInput): Promise<SemakRespons> {
+    const r = this.baca<Record<string, SemakRespons>>("semak.json")?.[input.domain] ?? { wujud: false, pertanyaan: 1, gagal: [] };
+    return { ...r, custom: { ejen_peranan: "awam", fungsi: "semak-domain", sumber: input.sumber } };
   }
 
   private aktiviti(dariMs: number, hinggaMs: number, ejenSahaja: boolean): Aktiviti[] {

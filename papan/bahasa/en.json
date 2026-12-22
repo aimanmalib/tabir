@@ -18,6 +18,7 @@
   "peranan.siasat": "triage",
   "peranan.interaktif": "interactive",
   "peranan.deploy": "deploy",
+  "peranan.awam": "public check",
   "carta.tajuk": "Calls per agent per day",
   "carta.sub": "The last {n} days, counted from the Terminal 3 activity log.",
   "carta.label": "Stacked columns of calls per agent for each of the last {n} days. The busiest day had {max} calls.",

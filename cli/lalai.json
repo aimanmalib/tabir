@@ -74,6 +74,30 @@
     "had_bilangan": 5,
     "nota": "tabir operator"
   },
+  "semak": {
+    "aktif": false,
+    "kontrak": {
+      "nama": "tabir-semak",
+      "versi": "0.1.0"
+    },
+    "wasm": "",
+    "fungsi": "semak-domain",
+    "agen": "awam",
+    "did_fail": "{state}/did-awam.txt",
+    "hos": [
+      "cloudflare-dns.com"
+    ],
+    "dana": 0,
+    "kos": { "kredit": 101, "diukur": "2026-12-22" },
+    "had": {
+      "serentak": 1,
+      "jeda_ms": 15000,
+      "sejam_pelawat": 10,
+      "sehari": 500,
+      "masa_ms": 30000
+    },
+    "papar_baris": 10
+  },
   "rahsia": {
     "cincangan_fail": "{konfig}/cincangan.json",
     "awalan_baca": "cf_",

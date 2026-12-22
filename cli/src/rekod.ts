@@ -12,6 +12,8 @@ export interface RekodT3 {
   kontrak?: { nama: string; versi: string; id?: number };
   peta?: Record<string, number>;
   geran_masa?: string;
+  /** Public domain check: its contract, the one transfer to its agent, and when its grant was written. */
+  semak?: { kontrak?: RekodT3["kontrak"]; dana?: number; geran_masa?: string };
 }
 
 export function bacaRekod(fail: string): RekodT3 {

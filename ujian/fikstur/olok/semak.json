@@ -1,0 +1,34 @@
+{
+  "shop.example.test": {
+    "wujud": true,
+    "alamat": {
+      "ipv4": [
+        "192.0.2.7"
+      ],
+      "ipv6": []
+    },
+    "mel": {
+      "status": "menolak",
+      "pelayan": []
+    },
+    "spf": {
+      "status": "berganda"
+    },
+    "dmarc": {
+      "status": "ada",
+      "dasar": "reject",
+      "naik": 1
+    },
+    "caa": {
+      "status": "ada",
+      "naik": 0,
+      "terhad": true,
+      "pengeluar": [
+        "ca.example.net"
+      ]
+    },
+    "dnssec": "tiada",
+    "pertanyaan": 8,
+    "gagal": []
+  }
+}

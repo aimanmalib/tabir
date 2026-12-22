@@ -18,6 +18,7 @@
   "peranan.siasat": "siasat",
   "peranan.interaktif": "interaktif",
   "peranan.deploy": "deploy",
+  "peranan.awam": "semakan awam",
   "carta.tajuk": "Panggilan setiap ejen setiap hari",
   "carta.sub": "{n} hari lepas, dikira dari log aktiviti Terminal 3.",
   "carta.label": "Lajur bertindan panggilan setiap ejen bagi setiap hari dalam {n} hari lepas. Hari paling sibuk ada {max} panggilan.",
