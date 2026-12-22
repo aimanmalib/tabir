@@ -135,8 +135,8 @@ describe("check pages", () => {
     }
     for (const tanpa of [bina(false, "https://tabir.example.test"), bina(true), bina(true, "https://tabir.example.test", false)])
       for (const f of ["check/index.html", "ms/check/index.html"]) expect(tanpa[f], f).not.toContain('id="mcp"');
-    // Off until the service behind it is deployed.
-    expect(lalai.semak.mcp_papar).toBe(false);
+    // On by default since the service behind it is deployed; the public address is what still gates a fork's page.
+    expect(lalai.semak.mcp_papar).toBe(true);
   });
 
   it("shows visitor counts apart from our tests, and receipts as a log number and a time only", () => {

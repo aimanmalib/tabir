@@ -5,6 +5,7 @@ import { dariKamus } from "../../cli/src/bahasa.ts";
 import { bina } from "../src/halaman.ts";
 import { janaHalaman, muatKamusPapan, pautanVideo } from "../src/jana.ts";
 import { kumpul, type Sumber } from "../src/model.ts";
+import { sprit } from "../src/rajah.ts";
 
 const did = (c: string) => `did:t3n:${c.repeat(40)}`;
 const ZON = "kedai.example.test";
@@ -35,6 +36,30 @@ function dataDunia(html: string): unknown {
   expect(m).not.toBeNull();
   return JSON.parse(m![1]!.replaceAll("&quot;", '"').replaceAll("&amp;", "&"));
 }
+
+describe("three-step diagram", () => {
+  it("sits in the dashboard hero in both languages, in reading order, with a sentence for every step", () => {
+    for (const [f, b] of [["index.html", "en"], ["ms/index.html", "ms"]] as const) {
+      const html = muka()[f]!;
+      const k = muatKamusPapan(b);
+      const wira = html.slice(html.indexOf('<section class="wira'), html.indexOf("</section>"));
+      const rajah = /<figure class="rajah" data-rajah="aliran">([\s\S]*?)<\/figure>/.exec(wira)?.[1] ?? "";
+      expect(rajah.match(/<li>/g), f).toHaveLength(3);
+      expect(rajah.match(/<svg [^>]*aria-hidden="true"/g), f).toHaveLength(3);
+      expect([...rajah.matchAll(/<b>([^<]*)<\/b><p>([^<]*)<\/p>/g)].map((m) => [m[1], m[2]]), f).toEqual(
+        ["ejen", "kontrak", "cloudflare"].map((x) => [k[`rajah.${x}`], k[`rajah.${x}_ayat`]]));
+      expect(html.split("data-rajah=").length - 1, f).toBe(1);
+    }
+    expect(muka()["check/index.html"]).not.toContain("data-rajah=");
+  });
+
+  it("draws every pixel of a sprite once, with colours left to the stylesheet", () => {
+    const s = sprit(["aab", ".b."]);
+    expect(s).toContain('<path class="p-a" d="M0 0h2v1h-2z"/>');
+    expect(s).toContain('<path class="p-b" d="M2 0h1v1h-1zM1 1h1v1h-1z"/>');
+    expect(s).not.toMatch(/fill=|#[0-9a-f]{3}/i);
+  });
+});
 
 describe("pixel world hero", () => {
   it("is a canvas with a text label, fed counts per role and nothing else", () => {

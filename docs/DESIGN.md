@@ -38,6 +38,11 @@ bounces back red at the rate the log shows. Agents with no calls stay at their d
 canvas only gets counts (role, calls, zones, refused), never a name, and the caption below it lists the same numbers
 as text. This replaced the earlier CSS-only curtain after review asked for a world with characters (ADR-0013).
 
+Under the world on the dashboard, the same trip stands still as three steps (`papan/src/rajah.ts`): agent, Terminal 3
+contract, Cloudflare, each a pixel sprite with one sentence, joined by two lanes, the request out in the watcher's
+indigo and the answer back in green. It says in words what the canvas acts out, and fills the hero's right column beside
+the domain field. On a phone the steps stack and the lanes run down.
+
 The pleats come back once, as the daily calls chart: each day is a narrow column of stacked agent bands, so the chart
 reads like folded fabric. Everything else is plain text and numbers.
 
@@ -66,8 +71,9 @@ figures. Agent identifiers (DIDs) use the system monospace face because they are
 1.25 ratio from 1rem; hero line `clamp(2rem, 6vw, 3.6rem)`.
 
 **Header.** The brand mark from `brand/logo.svg` is inlined before the name (2.25rem square, hidden from screen
-readers because the name follows it), so the header carries a real mark without a request. The mark keeps its own
-colours: it is the one asset whose fills are not palette properties.
+readers because the name follows it), so the header carries a real mark without a request. The mark wears
+the page's indigo (`#2A2970` ground, `#F6F7FB` letter, `#A9A5F5` slot) in both themes; it is the one asset whose fills
+are written in the file, because the same file is also the icon and the logo.
 
 **Layout.** One left-aligned column, max 68rem, body text max 64ch.
 
@@ -77,6 +83,7 @@ colours: it is the one asset whose fills are not palette properties.
  │ Zero Cloudflare tokens on disk.          checked <time>  │
  │ 4 agents · 6 accounts · 31 zones                         │
  │  agents ──────┤ ║║║ sealed ║║║ ├────── Cloudflare        │
+ │  one read: agent ⇄ Terminal 3 contract ⇄ Cloudflare      │
  └──────────────────────────────────────────────────────────┘
  One read, as the agent sees it   [tool frame: real `tabir cf dns example-zone`
    output of one zone from the newest run, names and values hidden, capped by

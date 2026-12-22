@@ -71,7 +71,7 @@ h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 .wira-belum { --meterai: var(--kelabu); }
 
 @media (min-width: 62rem) {
-  .wira { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 3rem; align-items: center; }
+  .wira { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 3rem; align-items: start; }
   .wira .dunia { margin-top: 0; }
 }
 
@@ -90,6 +90,34 @@ h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 .dunia-ejen .kiraan, .dunia-cf { color: var(--kelabu); }
 .dunia-cf { display: flex; align-items: center; gap: .5rem; margin: 0; }
 .meterai-kecil { flex: none; width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--meterai); }
+
+/* One read in three steps under the world: request out in the watcher's colour, answer back in the seal's green. */
+.rajah { margin: 1.75rem 0 0; }
+.rajah figcaption { font-weight: 600; margin-bottom: .75rem; }
+.rajah ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); }
+.rajah li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start; min-width: 0; }
+.rajah li:last-child { grid-template-columns: minmax(0, 1fr); }
+.rajah-sprit { display: block; width: 3.5rem; height: 3.5rem; }
+.rajah-teks { grid-column: 1 / -1; margin-top: .6rem; padding-right: 1.25rem; font-size: .92rem; line-height: 1.45; }
+.rajah li:last-child .rajah-teks { padding-right: 0; }
+.rajah-teks p { margin: .15rem 0 0; color: var(--kelabu); }
+.rajah-lorong { display: grid; gap: .75rem; margin: 0 .75rem; }
+.rajah-lorong span { position: relative; height: 2px; background: var(--lorong); }
+.rajah-lorong span::after { content: ""; position: absolute; top: -4px; width: 8px; height: 10px; background: var(--lorong); }
+.pergi { --lorong: var(--ej-pengawal); }
+.pulang { --lorong: var(--hijau); }
+.pergi::after { right: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.pulang::after { left: 0; clip-path: polygon(100% 0, 100% 100%, 0 50%); }
+.p-h, .p-e { fill: var(--rambut); }
+.p-s { fill: var(--kulit-1); }
+.p-b { fill: var(--ej-pengawal); }
+.p-d, .p-k { fill: var(--kelabu); }
+.p-i { fill: var(--dakwat); }
+.p-l { fill: var(--lapik); }
+.p-m { fill: var(--hijau); }
+.p-g { fill: var(--garis); }
+.p-n { fill: var(--nila); }
+.p-u { fill: var(--nila-2); }
 
 .ej-pengawal { --ej: var(--ej-pengawal); }
 .ej-siasat { --ej: var(--ej-siasat); }
@@ -151,6 +179,8 @@ thead th { font-weight: 600; }
 /* A run status is a word, not a number: smaller, so it never has to break inside a word in a 13rem column. */
 .fakta .angka.teks { font-size: clamp(1.35rem, 2.6vw, 1.75rem); line-height: 1.2; }
 .fakta .angka .tiada { font: 1rem var(--sans); }
+/* The tenant's balance runs to nine digits: two columns wide, so the figure stays inside its own tile. */
+.fakta.lebar { grid-column: span 2; }
 .fakta.nafi { border-top-color: var(--kesumba); }
 .fakta.larian-gagal { border-top-color: var(--kesumba); }
 .fakta.larian-ok, .fakta.larian-asas { border-top-color: var(--hijau); }
@@ -288,6 +318,16 @@ button.butang:disabled { cursor: progress; opacity: .75; text-decoration: none; 
   .alat { gap: .35rem; }
   .alat a, .alat button { padding: 0 .7rem; }
   .panjang { display: none; }
+  .fakta.lebar { grid-column: 1 / -1; }
+  .rajah ol { grid-template-columns: minmax(0, 1fr); }
+  .rajah li, .rajah li:last-child { grid-template-columns: 3.5rem minmax(0, 1fr); grid-template-rows: auto minmax(1.75rem, 1fr); column-gap: 1rem; align-items: start; }
+  .rajah li:last-child { grid-template-rows: auto; }
+  .rajah-teks { grid-column: 2; grid-row: 1 / -1; margin-top: .3rem; padding: 0 0 1rem; }
+  .rajah-lorong { grid-column: 1; grid-row: 2; grid-template-columns: 2px 2px; gap: .75rem; justify-content: center; align-self: stretch; margin: .4rem 0; }
+  .rajah-lorong span { width: 2px; height: auto; }
+  .rajah-lorong span::after { left: -4px; right: auto; width: 10px; height: 8px; }
+  .rajah-lorong .pergi::after { top: auto; bottom: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .rajah-lorong .pulang::after { top: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
   .pendek { display: inline; }
   .senarai-ejen li { grid-template-columns: minmax(0, 1fr) auto; }
   .senarai-ejen code { grid-column: 1 / -1; grid-row: 2; }

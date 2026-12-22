@@ -4,6 +4,7 @@ import { esc, svgCarta } from "./carta.ts";
 import { wiraSemak, type KonfigSemakHalaman } from "./halaman-semak.ts";
 import { bungkus, type PilihanKerangka } from "./kerangka.ts";
 import { KEPUTUSAN, type DataPapan } from "./model.ts";
+import { rajahAliran } from "./rajah.ts";
 import { ejenOperasi } from "./semak.ts";
 
 export interface PilihanHalaman extends PilihanKerangka {
@@ -104,7 +105,7 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
     ["fakta.akaun", atauTiada(d.akaun), t("fakta.akaun_nota"), ""],
     ["fakta.larian", larian ? t(`larian.${larian.status}`) : atauTiada(null), larian ? esc(masa(larian.masa)) : "", larian ? `larian-${larian.status}` : "", "teks"],
     ["fakta.kos", atauTiada(kr.kos), kr.kos === null ? "" : t("fakta.kos_nota", { hari: kr.diukur ? labelHari(kr.diukur) : "?" }), "kredit"],
-    ["fakta.baki", atauTiada(kr.baki), kr.masa ? t("fakta.baki_nota", { masa: masa(kr.masa) }) : "", "kredit"],
+    ["fakta.baki", atauTiada(kr.baki), kr.masa ? t("fakta.baki_nota", { masa: masa(kr.masa) }) : "", "kredit lebar"],
   ].map(([k, nilai, nota, kelas, jenis]) =>
     `<div class="fakta ${kelas}"><dt>${t(k!)}</dt><dd class="${jenis ? `angka ${jenis}` : "angka"}">${nilai}</dd><dd class="nota">${nota}</dd></div>`).join("");
 
@@ -164,7 +165,7 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   ${wiraSemak(d, o)}
   ${kreditWira}
   </div>
-  <div class="wira-lukisan">${tirai}</div>
+  <div class="wira-lukisan">${tirai}${rajahAliran(o)}</div>
 </section>
 ${binaAlat(d.alat, { t: o.t, nombor, zon: d.zon })}
 ${video}

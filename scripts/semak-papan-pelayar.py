@@ -8,14 +8,17 @@ Builds the sample pages once per run status, then in Chromium and WebKit (iPhone
     (the "gagal" variant also carries a count that differs from the log);
   - the header brand mark is drawn, sits beside the name and clear of the language and theme controls;
   - the page has no horizontal scroll.
+The tenant balance is raised to nine digits first, the length a real tenant shows.
 Usage: scripts/semak-papan-pelayar.py [screenshot folder]. Exit 0 = all good. Not part of the CI gate.
 """
 import json, os, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 AKAR = Path(__file__).resolve().parent.parent
 LEBAR = [1440, 1024, 390, 320]
+SERENTAK = 3  # browsers open at once
 # Skipped runs never reach the page (the model shows the last attempted run), so they are not a variant.
 STATUS = ["ok", "asas", "gagal"]
 
@@ -72,6 +75,7 @@ def bina(tmp: Path) -> list[tuple[str, Path]]:
         s = json.loads(json.dumps(asal))
         akhir = max(s["larian"], key=lambda l: l["masa"])
         akhir["status"] = st
+        s["kredit"]["baki"] = 123_456_789  # a real tenant balance runs to nine digits
         if st == "gagal":
             s["semakan"]["t3"] += 12
         f = tmp / f"{st}.json"
@@ -83,34 +87,37 @@ def bina(tmp: Path) -> list[tuple[str, Path]]:
     return hasil
 
 
+def periksa(enjin: str, lebar: int, halaman: list[tuple[str, Path]], gambar: Path | None) -> list[str]:
+    """One browser at one width, every page and theme; its own Playwright, so widths can run side by side."""
+    baris = []
+    with sync_playwright() as p:
+        pelayar = getattr(p, enjin).launch()
+        opsyen = dict(p.devices["iPhone 13"]) if enjin == "webkit" and lebar == 390 else {"viewport": {"width": lebar, "height": 900}}
+        ctx = pelayar.new_context(**opsyen)
+        for tema in ("light", "dark"):
+            for nama, f in halaman:
+                pg = ctx.new_page()
+                pg.emulate_media(color_scheme=tema)
+                pg.goto(f.as_uri())
+                salah = pg.evaluate(UKUR)
+                if salah:
+                    baris.append(f"FAIL {enjin} {lebar}px {tema} {nama}: {'; '.join(salah)}")
+                if gambar and (nama in ("ok-en", "ok-ms") or (nama == "gagal-en" and lebar == 390)):
+                    pg.screenshot(path=str(gambar / f"papan-{enjin}-{lebar}-{tema}-{nama}.png"), full_page=True)
+                pg.close()
+        pelayar.close()
+    return baris
+
+
 def main() -> int:
     gambar = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-    gagal = 0
-    with tempfile.TemporaryDirectory(prefix="tabir-papan-") as t, sync_playwright() as p:
+    if gambar:
+        gambar.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="tabir-papan-") as t, ThreadPoolExecutor(SERENTAK) as kolam:
         halaman = bina(Path(t))
-        for enjin in ("chromium", "webkit"):
-            pelayar = getattr(p, enjin).launch()
-            for lebar in LEBAR:
-                opsyen = dict(p.devices["iPhone 13"]) if enjin == "webkit" and lebar == 390 else {"viewport": {"width": lebar, "height": 900}}
-                ctx = pelayar.new_context(**opsyen)
-                for tema in ("light", "dark"):
-                    for nama, f in halaman:
-                        pg = ctx.new_page()
-                        pg.emulate_media(color_scheme=tema)
-                        pg.goto(f.as_uri())
-                        salah = pg.evaluate(UKUR)
-                        tanda = f"{enjin} {lebar}px {tema} {nama}"
-                        if salah:
-                            gagal += 1
-                            print(f"FAIL {tanda}: {'; '.join(salah)}")
-                        if gambar and (nama in ("ok-en", "ok-ms") or (nama == "gagal-en" and lebar == 390)):
-                            gambar.mkdir(parents=True, exist_ok=True)
-                            pg.screenshot(path=str(gambar / f"papan-{enjin}-{lebar}-{tema}-{nama}.png"), full_page=True)
-                        pg.close()
-                ctx.close()
-            pelayar.close()
-        n = 2 * len(LEBAR) * 2 * len(halaman)
-        print(f"{n - gagal}/{n} layouts clean")
+        kerja = [kolam.submit(periksa, e, l, halaman, gambar) for e in ("chromium", "webkit") for l in LEBAR]
+        gagal = [b for k in kerja for b in k.result()]
+    print("\n".join([*gagal, f"{(n := 2 * len(LEBAR) * 2 * len(halaman)) - len(gagal)}/{n} layouts clean"]))
     return 1 if gagal else 0
 
 

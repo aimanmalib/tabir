@@ -77,7 +77,7 @@
   },
   "semak": {
     "aktif": false,
-    "mcp_papar": false,
+    "mcp_papar": true,
     "kontrak": {
       "nama": "tabir-semak",
       "versi": "0.1.0"
