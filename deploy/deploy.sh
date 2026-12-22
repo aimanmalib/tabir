@@ -12,7 +12,7 @@ REPO="$(cd "$D/.." && pwd)"
 HOS_ENV="${TABIR_PAPAN_ENV:-$D/hos.env}"
 CTR=tabir-papan
 LALUAN=tabir-papan.yaml
-HALAMAN=("" ms/ data.json robots.txt og.png kad.png)
+HALAMAN=("" ms/ check/ ms/check/ data.json robots.txt og.png kad.png)
 MEDIA=reel.mp4  # optional post media (TABIR_PAPAN_MEDIA): served for social APIs that need an https URL, never linked
 CUBAAN="${TABIR_PAPAN_CUBAAN:-12}"
 JEDA="${TABIR_PAPAN_JEDA:-10}"
@@ -35,7 +35,11 @@ contoh() { curl -s -m 20 "https://$HOS/" | grep -c -i -F 'Sample data' || true; 
 jana() {  # writes through a temporary folder and swaps it in; a failed build leaves the served pages untouched
   mkdir -p "$TABIR_PAPAN_KELUARAN"
   (cd "$REPO" && nice "$TABIR_PAPAN_NODE" papan/jana.js --t3 --keluar "$TABIR_PAPAN_KELUARAN")
-  [ -s "$TABIR_PAPAN_KELUARAN/index.html" ] || { warn "no index.html in $TABIR_PAPAN_KELUARAN"; return 1; }
+  local p
+  for p in "${HALAMAN[@]}"; do  # a page the public check asks for must exist before the build counts as good
+    [[ -z "$p" || "$p" == */ ]] || continue
+    [ -s "$TABIR_PAPAN_KELUARAN/${p}index.html" ] || { warn "no ${p}index.html in $TABIR_PAPAN_KELUARAN"; return 1; }
+  done
   ! grep -q -i -F 'Sample data' "$TABIR_PAPAN_KELUARAN/index.html" || { warn "built page carries the sample banner"; return 1; }
   media
   purge

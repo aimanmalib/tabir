@@ -67,13 +67,16 @@ describe("deploy/deploy.sh", () => {
 
   describe("--jana with TABIR_PAPAN_MEDIA (stand-in generator)", () => {
     // A fake "node" that writes the page the real generator would, or fails when FAIL_BUILD is set.
-    const sediakan = (media: string | null, gagal = false) => {
+    const sediakan = (media: string | null, gagal = false, tanpa = "-") => {
       const keluar = join(tmp, "keluar");
       const node = join(tmp, "node");
       writeFileSync(node, `#!/usr/bin/env bash
 [ -n "${gagal ? "1" : ""}" ] && exit 1
 while [ $# -gt 0 ]; do [ "$1" = --keluar ] && k="$2"; shift; done
-mkdir -p "$k" && echo '<p>live</p>' > "$k/index.html"
+for p in "" ms/ check/ ms/check/; do
+  [ "$p" = "${tanpa}" ] && continue
+  mkdir -p "$k/$p" && echo '<p>live</p>' > "$k/$p/index.html"
+done
 `);
       chmodSync(node, 0o755);
       const nilai = NILAI.map((v) => `${v}=${v === "TABIR_PAPAN_KELUARAN" ? keluar : v === "TABIR_PAPAN_NODE" ? node : "x"}`);
@@ -90,7 +93,14 @@ mkdir -p "$k" && echo '<p>live</p>' > "$k/index.html"
       expect(r.status, r.stderr).toBe(0);
       expect(readFileSync(join(keluar, "reel.mp4"), "utf8")).toBe("fake mp4 bytes");
       expect(statSync(join(keluar, "reel.mp4")).mode & 0o044).toBe(0o044);
-      expect(readdirSync(keluar).sort()).toEqual(["index.html", "reel.mp4"]);
+      expect(readdirSync(keluar).sort()).toEqual(["check", "index.html", "ms", "reel.mp4"]);
+    });
+
+    it.each(["check/", "ms/check/"])("fails when the build leaves out %s, a page the public check asks for", (tanpa) => {
+      const { env } = sediakan(null, false, tanpa);
+      const r = lari(env, "--jana");
+      expect(r.status).toBe(1);
+      expect(r.stderr).toContain(`no ${tanpa}index.html`);
     });
 
     it("writes no media without the variable, and removes an old copy", () => {
