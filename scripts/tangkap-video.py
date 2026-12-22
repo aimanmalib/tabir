@@ -17,6 +17,7 @@ BAHAGIAN = {
     "angka": "#angka",
     "ejen": "section.bahagian:has(h2:text-is('Agents'))",
     "kaedah": "section.kaedah",
+    "aliran": "[data-rajah='aliran']",
 }
 LEBAR = """() => document.documentElement.scrollWidth <= document.documentElement.clientWidth"""
 

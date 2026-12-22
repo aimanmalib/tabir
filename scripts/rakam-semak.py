@@ -22,7 +22,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 # Clip size -> CSS pixels to clip pixels, then the space above and below the page in clip pixels.
-RUPA = {"1080x1920": (2.5, 190, 230), "1080x1350": (2.0, 130, 0)}
+RUPA = {"1080x1920": (2.5, 190, 230), "1080x1350": (2.0, 130, 0), "1170x2532": (3.0, 0, 0)}  # the last one is a whole phone screen, for a frame in the demo film
 FPS = 30
 TANDA = Path(__file__).resolve().parent.parent / "brand" / "logo.svg"
 TAIP, MULA, SEBELUM, SENTUH = 0.085, 0.9, 0.35, 0.35  # seconds: per letter, before typing, before the press, the press
