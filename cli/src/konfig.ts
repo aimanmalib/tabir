@@ -63,6 +63,12 @@ export interface KonfigSemak {
   did_fail: string;
   /** Visitors per UTC day, written by the public service: `{ "YYYY-MM-DD": n }`, counts only. */
   pelawat_fail: string;
+  /** The service's own count for today: checks, and salted visitor hashes that go with the day. */
+  hari_fail: string;
+  /** Off switch: while this file exists no check is made. */
+  henti_fail: string;
+  /** Token our own tests send, so they are counted as `ujian`. */
+  token_fail: string;
   hos: string[];
   /** Credits sent to the agent once, when it is set up. */
   dana: number;
@@ -70,6 +76,16 @@ export interface KonfigSemak {
   kos: { kredit: number | null; diukur: string };
   /** Limits of the public service: checks at once, pause between them, per visitor an hour, all visitors a day, longest wait. */
   had: { serentak: number; jeda_ms: number; sejam_pelawat: number; sehari: number; masa_ms: number };
+  /**
+   * Giving way to the watcher, which shares the tenant's per-minute limit: the file it leaves while it runs, the age at
+   * which that file is taken for a dead run, how long a visitor is told to wait, and the minutes of the hour (UTC,
+   * inclusive) kept clear just before a run.
+   */
+  laluan: { fail: string; maks_ms: number; cuba_ms: number; minit: [number, number][] };
+  /** The HTTP service: port, largest body, longest time to send a request, and the addresses our own proxy may have. */
+  servis: { port: number; had_bait: number; baca_ms: number; proksi: string[] };
+  /** Cloudflare's published address ranges and the day they were copied. */
+  cloudflare: { sumber: string; diambil: string; julat: string[] };
   /** Newest log rows shown as receipts. */
   papar_baris: number;
 }
@@ -152,7 +168,8 @@ export function muat(env: NodeJS.ProcessEnv = process.env): Konfig {
   if (k.t3.wasm) k.t3.wasm = kembang(k.t3.wasm, f, env);
   if (k.semak.wasm) k.semak.wasm = kembang(k.semak.wasm, f, env);
   k.semak.did_fail = kembang(k.semak.did_fail, f, env);
-  k.semak.pelawat_fail = kembang(k.semak.pelawat_fail, f, env);
+  for (const n of ["pelawat_fail", "hari_fail", "henti_fail", "token_fail"] as const) k.semak[n] = kembang(k.semak[n], f, env);
+  k.semak.laluan.fail = kembang(k.semak.laluan.fail, f, env);
   k.state = kembang(k.state, f, env);
   k.rahsia.cincangan_fail = kembang(k.rahsia.cincangan_fail, f, env);
   k.periksa.laluan = k.periksa.laluan.map((p) => kembang(p, f, env));

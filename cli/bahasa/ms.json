@@ -188,5 +188,20 @@
   "kontrak.bad_source": "Sumber semakan tidak dikenali.",
   "kontrak.dns_failed": "Perkhidmatan DNS tidak dapat menyelesaikan domain itu (kod {butiran}).",
   "lajur.bahagian": "Bahagian",
-  "semak.geran_ok": "1 geran: {agen} boleh memanggil {fungsi} pada {hos}"
+  "semak.geran_ok": "1 geran: {agen} boleh memanggil {fungsi} pada {hos}",
+  "servis.nama": "Itu bukan nama domain awam. Taip nama seperti example.com, tanpa https:// dan tanpa laluan.",
+  "servis.bentuk": "Hantar JSON dengan satu medan, domain.",
+  "servis.token": "Token ujian salah, jadi tiada semakan dibuat.",
+  "servis.tiada": "Tiada apa-apa di sini.",
+  "servis.kaedah": "Hantar domain dengan POST.",
+  "servis.had_jam": "Anda sudah membuat {sejam} semakan dalam sejam yang lalu, iaitu hadnya. Cuba lagi dalam kira-kira {minit} minit.",
+  "servis.had_hari": "Semakan hari ini sudah habis. Kiraan bermula semula pada tengah malam UTC.",
+  "servis.sedang": "Semakan anda yang tadi masih berjalan. Tunggu jawapannya dahulu.",
+  "servis.sibuk": "Terlalu banyak semakan sedang menunggu. Cuba lagi dalam kira-kira {minit} minit.",
+  "servis.pengawal": "Pengawal setiap jam sedang berjalan dan berkongsi had Terminal 3 yang sama, jadi semakan menunggunya. Cuba lagi dalam beberapa minit.",
+  "servis.henti": "Semakan awam dimatikan buat masa ini.",
+  "servis.kredit": "Kredit ejen di sebalik semakan ini sudah habis. Tiada semakan dibuat.",
+  "servis.dns": "Perkhidmatan DNS tidak menjawab untuk domain itu. Cuba lagi sebentar.",
+  "servis.lambat": "Semakan mengambil masa terlalu lama dan dihentikan. Cuba lagi sebentar.",
+  "servis.gagal": "Semakan gagal di pihak kami. Cuba lagi sebentar."
 }

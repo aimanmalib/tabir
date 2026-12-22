@@ -188,5 +188,20 @@
   "kontrak.bad_source": "Unknown source for a check.",
   "kontrak.dns_failed": "The DNS service could not resolve that domain (code {butiran}).",
   "lajur.bahagian": "Part",
-  "semak.geran_ok": "1 grant: {agen} may call {fungsi} on {hos}"
+  "semak.geran_ok": "1 grant: {agen} may call {fungsi} on {hos}",
+  "servis.nama": "That is not a public domain name. Type a name such as example.com, without https:// and without a path.",
+  "servis.bentuk": "Send JSON with one field, domain.",
+  "servis.token": "The test token is wrong, so no check was made.",
+  "servis.tiada": "Nothing here.",
+  "servis.kaedah": "Send the domain with POST.",
+  "servis.had_jam": "You have made {sejam} checks in the last hour, which is the limit. Try again in about {minit} min.",
+  "servis.had_hari": "Today's checks are used up. The count starts again at midnight UTC.",
+  "servis.sedang": "Your previous check is still running. Wait for its answer first.",
+  "servis.sibuk": "Too many checks are waiting right now. Try again in about {minit} min.",
+  "servis.pengawal": "The hourly watcher is running and uses the same Terminal 3 allowance, so checks wait for it. Try again in a few minutes.",
+  "servis.henti": "The public check is switched off for now.",
+  "servis.kredit": "The agent behind this check has run out of credits. No check was made.",
+  "servis.dns": "The DNS service did not answer for that domain. Try again in a minute.",
+  "servis.lambat": "The check took too long and was given up. Try again in a minute.",
+  "servis.gagal": "The check failed on our side. Try again in a minute."
 }

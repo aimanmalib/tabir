@@ -2,6 +2,8 @@
 // compare with the baseline, record and hand each change to `siasat`, then
 // move the baseline. Settings (minimum TLS) on their own, slower schedule.
 // A failure marks the run failed; there is no retry loop.
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { penterjemah, pilihBahasa, type Terjemah } from "../../cli/src/bahasa.ts";
 import { semuaHalaman, zon } from "../../cli/src/cf.ts";
 import { KontrakRalat, KreditRalat, TabirRalat, type T3Klien } from "../../cli/src/klien.ts";
@@ -226,6 +228,30 @@ export async function larian(o: PilihanLarian): Promise<Larian> {
   return l;
 }
 
+/**
+ * Run `kerja` with a mark in place, so the public check (ADR-0024) gives way:
+ * both draw on the tenant's one per-minute limit. The mark is a courtesy: if it
+ * cannot be written the watcher runs all the same.
+ */
+export async function denganTanda<T>(fail: string, tulisRalat: (s: string) => void, kerja: () => Promise<T>): Promise<T> {
+  const cuba = (buat: () => void) => {
+    try {
+      buat();
+    } catch (e) {
+      tulisRalat(e instanceof Error ? e.message : String(e));
+    }
+  };
+  cuba(() => {
+    mkdirSync(dirname(fail), { recursive: true, mode: 0o700 });
+    writeFileSync(fail, `${new Date().toISOString()}\n`);
+  });
+  try {
+    return await kerja();
+  } finally {
+    cuba(() => rmSync(fail, { force: true }));
+  }
+}
+
 /** Process entry used by jalan.js: real config, real notifier, queue launcher. */
 export async function jalanProses(env: NodeJS.ProcessEnv): Promise<number> {
   const tulis = (s: string) => process.stdout.write(s + "\n");
@@ -240,12 +266,12 @@ export async function jalanProses(env: NodeJS.ProcessEnv): Promise<number> {
     klien = new T3nKlien(k);
   }
   const beritahu = pemberitahuKonfig(k.notify.arahan, k.notify.had_ms, env, tulisRalat);
-  const l = await larian({
+  const l = await denganTanda(k.semak.laluan.fail, tulisRalat, () => larian({
     k, env, t, klien, tulis, tulisRalat, beritahu,
     pelancar: new BarisanSiasat(failBarisan(k)),
     sekarang: Date.now,
     tidur: (ms) => new Promise((r) => setTimeout(r, ms)),
-  });
+  }));
   // Triage after the run (also after a skipped or failed one: the queue may hold earlier changes).
   const tr = await prosesBarisan({
     k, t, beritahu, sekarang: Date.now, tulisRalat,

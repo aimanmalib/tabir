@@ -1,0 +1,91 @@
+// Counts that must survive a restart: checks made today and visitors today.
+// Two files in one folder: `hari.json` (private to the service, replaced each
+// day) and the visitors-per-day file the dashboard reads (counts only).
+import { createHmac, randomBytes } from "node:crypto";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+
+interface Hari {
+  /** UTC day these counts belong to. */
+  hari: string;
+  /** Random salt of the day. It is dropped with the hashes when the day ends. */
+  garam: string;
+  /** Checks sent to Terminal 3 today, ours included: they cost the same credits. */
+  semakan: number;
+  /** Salted hashes of today's visitors. */
+  pelawat: string[];
+}
+
+function baca<T>(fail: string): T | null {
+  try {
+    return JSON.parse(readFileSync(fail, "utf8")) as T;
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw e;
+  }
+}
+
+function tulis(fail: string, nilai: unknown): void {
+  const sementara = `${fail}.${process.pid}.tmp`;
+  writeFileSync(sementara, JSON.stringify(nilai) + "\n", { mode: 0o600 });
+  renameSync(sementara, fail);
+}
+
+export class Kira {
+  private h: Hari;
+  private readonly failHari: string;
+  private readonly failPelawat: string;
+  private readonly sekarang: () => number;
+
+  /** Throws when the folder cannot be used: without a stored count there is no daily limit. */
+  constructor(failHari: string, failPelawat: string, sekarang: () => number) {
+    this.failHari = failHari;
+    this.failPelawat = failPelawat;
+    this.sekarang = sekarang;
+    for (const f of [failHari, failPelawat]) mkdirSync(dirname(f), { recursive: true, mode: 0o700 });
+    const lama = baca<Partial<Hari>>(failHari);
+    this.h = lama && typeof lama.hari === "string" && typeof lama.garam === "string" && Number.isInteger(lama.semakan) && Array.isArray(lama.pelawat)
+      ? (lama as Hari) : this.kosong();
+    this.pusing();
+    tulis(failHari, this.h);
+  }
+
+  private hariIni = () => new Date(this.sekarang()).toISOString().slice(0, 10);
+
+  private kosong(): Hari {
+    return { hari: this.hariIni(), garam: randomBytes(32).toString("hex"), semakan: 0, pelawat: [] };
+  }
+
+  /** A new UTC day starts from nothing: new salt, no hashes. */
+  private pusing(): void {
+    if (this.h.hari !== this.hariIni()) this.h = this.kosong();
+  }
+
+  cincang(kunci: string): string {
+    this.pusing();
+    return createHmac("sha256", this.h.garam).update(kunci).digest("hex").slice(0, 32);
+  }
+
+  semakanHariIni(): number {
+    this.pusing();
+    return this.h.semakan;
+  }
+
+  /** Count one check BEFORE it is sent. A failed write throws, and the check is then not sent. */
+  tambahSemakan(): void {
+    this.pusing();
+    tulis(this.failHari, { ...this.h, semakan: this.h.semakan + 1 });
+    this.h.semakan++;
+  }
+
+  /** Count a visitor whose check was answered, once a day. */
+  tambahPelawat(kunci: string): void {
+    const c = this.cincang(kunci);
+    if (this.h.pelawat.includes(c)) return;
+    this.h.pelawat.push(c);
+    tulis(this.failHari, this.h);
+    const lama = baca<unknown>(this.failPelawat);
+    const setiap = lama && typeof lama === "object" && !Array.isArray(lama) ? lama : {};
+    tulis(this.failPelawat, { ...setiap, [this.h.hari]: this.h.pelawat.length });
+  }
+}

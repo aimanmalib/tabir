@@ -11,7 +11,8 @@
   "workspaces": [
     "cli",
     "pengawal",
-    "papan"
+    "papan",
+    "semak"
   ],
   "scripts": {
     "lint": "eslint .",

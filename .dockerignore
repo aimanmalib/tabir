@@ -1,0 +1,13 @@
+# Only what semak/Dockerfile copies enters a build; everything else, state and keys included, stays out.
+*
+!package.json
+!package-lock.json
+!cli/package.json
+!cli/lalai.json
+!cli/src
+!cli/bahasa
+!pengawal/package.json
+!papan/package.json
+!semak/package.json
+!semak/jalan.js
+!semak/src
