@@ -84,6 +84,7 @@
     "fungsi": "semak-domain",
     "agen": "awam",
     "did_fail": "{state}/did-awam.txt",
+    "pelawat_fail": "{state}/semak/pelawat.json",
     "hos": [
       "cloudflare-dns.com"
     ],

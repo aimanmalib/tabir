@@ -68,6 +68,7 @@
   "kredit.tiada": "Not recorded",
   "kredit.anggaran_nota": "Estimated = calls × {kos} credits per read, measured on {hari}.",
   "kredit.dipindah_nota": "Moved = top-ups recorded in the watcher's run log. Other agents' top-ups are not recorded there.",
+  "kredit.semak_nota": "One public check costs {kos} credits, measured on {hari}. Its agent was funded once, when it was set up.",
   "kaedah.tajuk": "How these numbers are made",
   "kaedah.sebenar": "Every call is real operations work. Nothing runs to raise a count.",
   "kaedah.kekerapan": "The watcher reads DNS every {dns} minutes and zone settings every {tetapan} hours. Both intervals live in a config file.",

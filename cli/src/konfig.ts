@@ -61,6 +61,8 @@ export interface KonfigSemak {
   agen: string;
   /** Where setup writes the agent's DID (public, not a secret). */
   did_fail: string;
+  /** Visitors per UTC day, written by the public service: `{ "YYYY-MM-DD": n }`, counts only. */
+  pelawat_fail: string;
   hos: string[];
   /** Credits sent to the agent once, when it is set up. */
   dana: number;
@@ -150,6 +152,7 @@ export function muat(env: NodeJS.ProcessEnv = process.env): Konfig {
   if (k.t3.wasm) k.t3.wasm = kembang(k.t3.wasm, f, env);
   if (k.semak.wasm) k.semak.wasm = kembang(k.semak.wasm, f, env);
   k.semak.did_fail = kembang(k.semak.did_fail, f, env);
+  k.semak.pelawat_fail = kembang(k.semak.pelawat_fail, f, env);
   k.state = kembang(k.state, f, env);
   k.rahsia.cincangan_fail = kembang(k.rahsia.cincangan_fail, f, env);
   k.periksa.laluan = k.periksa.laluan.map((p) => kembang(p, f, env));

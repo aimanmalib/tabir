@@ -1,7 +1,7 @@
 :root {
   --kertas: #e9ecf4; --lapik: #f6f7fb; --dakwat: #1a1f36; --kelabu: #555c78; --garis: #c9cddc;
   --nila: #3b3a8f; --nila-2: #5654b0; --nila-3: #2a2970; --hijau: #17694f; --kesumba: #a3304a; --kunyit: #8a5a00;
-  --ej-pengawal: var(--nila); --ej-siasat: #0f6a74; --ej-interaktif: var(--kunyit); --ej-deploy: #7a3e8f;
+  --ej-pengawal: var(--nila); --ej-siasat: #0f6a74; --ej-interaktif: var(--kunyit); --ej-deploy: #7a3e8f; --ej-awam: #5c1f0a;
   --kulit-1: #f0c39c; --kulit-2: #a86a43; --rambut: #2e2119;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
@@ -12,14 +12,14 @@
 :root[data-tema="gelap"] {
   --kertas: #151a2c; --lapik: #1d2338; --dakwat: #e4e7f3; --kelabu: #a3a9c4; --garis: #343b57;
   --nila: #a9a5f5; --nila-2: #7f7ae0; --nila-3: #5b56c4; --hijau: #63cda2; --kesumba: #f28aa0; --kunyit: #e9b75a;
-  --ej-siasat: #5cc6d0; --ej-deploy: #d29be3;
+  --ej-siasat: #5cc6d0; --ej-deploy: #d29be3; --ej-awam: #b85614;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema="cerah"]) {
     --kertas: #151a2c; --lapik: #1d2338; --dakwat: #e4e7f3; --kelabu: #a3a9c4; --garis: #343b57;
     --nila: #a9a5f5; --nila-2: #7f7ae0; --nila-3: #5b56c4; --hijau: #63cda2; --kesumba: #f28aa0; --kunyit: #e9b75a;
-    --ej-siasat: #5cc6d0; --ej-deploy: #d29be3;
+    --ej-siasat: #5cc6d0; --ej-deploy: #d29be3; --ej-awam: #b85614;
     color-scheme: dark;
   }
 }
@@ -95,6 +95,7 @@ h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 .ej-siasat { --ej: var(--ej-siasat); }
 .ej-interaktif { --ej: var(--ej-interaktif); }
 .ej-deploy { --ej: var(--ej-deploy); }
+.ej-awam { --ej: var(--ej-awam); }
 
 /* Tool frame: real `tabir cf dns` output from the watcher's newest run, values hidden; the run's Terminal 3 log line under it. */
 .bingkai-alat figure { margin: 0; max-width: 46rem; }

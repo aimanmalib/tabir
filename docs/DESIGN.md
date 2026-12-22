@@ -40,7 +40,8 @@ reads like folded fabric. Everything else is plain text and numbers.
 | `--kunyit` (turmeric) | `#8A5A00` | `#E9B75A` | needs-review changes, the deploy agent |
 
 Pixel people use `--kulit-1`, `--kulit-2` (alternating skin tones) and `--rambut` (hair); these are the same in both
-themes. Agent bands: watcher `--nila`, triage `--hijau`-teal mix, interactive `--kunyit`, deploy `--kesumba`. Every colour
+themes. Agent bands: watcher `--nila`, triage `--hijau`-teal mix, interactive `--kunyit`, deploy `--kesumba`,
+public check `--ej-awam` (umber, far from the other bands under common colour blindness too). Every colour
 pair used for text passes WCAG AA on its ground in both themes. Colours live only in `papan/src/gaya.css` custom
 properties; the SVG uses `currentColor` and classes, never hex values.
 

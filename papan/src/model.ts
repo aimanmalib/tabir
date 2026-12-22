@@ -3,6 +3,7 @@
 import type { Guna } from "../../cli/src/log.ts";
 import { pendekDid } from "../../cli/src/konteks.ts";
 import { kumpulAlat, type DataAlat, type SumberAlat } from "./alat.ts";
+import { EJEN_AWAM, type DataSemak, type SumberSemak } from "./semak.ts";
 import { nilaiPemilikan, type Pemilikan } from "./pemilikan.ts";
 
 export const KEPUTUSAN = ["dijangka", "perlu_semak", "mencurigakan", "belum"] as const;
@@ -55,6 +56,8 @@ export interface Sumber {
   zonDibaca?: string[] | null;
   /** One zone's records from the watcher's newest run and its call on the log (the tool frame). Absent in older files. */
   alat?: SumberAlat | null;
+  /** The public domain check, counted from the log. Absent before it is set up. */
+  semak?: SumberSemak;
 }
 
 /** Measured cost of one contract read, from the config (`papan.kos_baca`), with the day it was measured. */
@@ -69,8 +72,9 @@ export interface DataPapan {
   /** Day keys (YYYY-MM-DD, UTC), oldest first. */
   hari: string[];
   /**
-   * Per agent: calls in the window, credits estimated as calls × the measured cost of a read (null without a cost),
-   * and credits actually moved to it in top-ups recorded in the watcher's run log (null = not recorded for this agent).
+   * Per agent: calls in the window, credits estimated as calls × the measured cost of a read, or of a check for the
+   * public check's agent (null without a cost), and credits actually moved to it: top-ups in the watcher's run log,
+   * or the one transfer made when the public check was set up (null = not recorded for this agent).
    */
   ejen: { peranan: string; did: string; jumlah: number; anggaran: number | null; dipindah: number | null }[];
   /** Calls per role per day, aligned with `hari`; null when the activity log was unavailable. */
@@ -109,6 +113,8 @@ export interface DataPapan {
   pemilikan: Pemilikan | null;
   /** The tool frame: record types, flags and TTLs of one zone and the run's log line; null = no frame. */
   alat: DataAlat | null;
+  /** The public domain check: visitors' checks and our own tests apart; null = none in the window. */
+  semak: DataSemak | null;
 }
 
 const HARI_MS = 86_400_000;
@@ -247,10 +253,12 @@ export function kumpul(
     hari,
     ejen: s.ejen.map((e) => {
       const jumlah = jumlahEjen.get(e.peranan) ?? 0;
+      const awam = e.peranan === EJEN_AWAM;
+      const seunit = awam ? s.semak?.data?.kos.kredit ?? null : kos.kredit;
       return {
         peranan: e.peranan, did: pendekDid(e.did), jumlah,
-        anggaran: s.guna && kos.kredit !== null ? jumlah * kos.kredit : null,
-        dipindah: isi && e.peranan === s.pengawal ? isi.kredit : null,
+        anggaran: s.guna && seunit !== null ? jumlah * seunit : null,
+        dipindah: awam ? s.semak?.dana ?? null : isi && e.peranan === s.pengawal ? isi.kredit : null,
       };
     }),
     guna,
@@ -291,6 +299,7 @@ export function kumpul(
     },
     pemilikan: nilaiPemilikan(s.zonDibaca, pemilikan).kiraan,
     alat: kumpulAlat(s.alat, alatBaris),
+    semak: s.semak?.data ?? null,
   };
 }
 

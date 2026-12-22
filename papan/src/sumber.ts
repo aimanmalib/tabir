@@ -12,12 +12,13 @@ import { bacaCincangan, periksa } from "../../cli/src/rahsia.ts";
 import { bacaRekod } from "../../cli/src/rekod.ts";
 import { senaraiEjen } from "../../cli/src/sedia.ts";
 import { bacaAlat } from "./alat.ts";
+import { bacaDidAwam, EJEN_AWAM, kiraSemak } from "./semak.ts";
 import { senaraiHari, type StatusLarian, type Sumber } from "./model.ts";
 import { zonDibaca } from "./pemilikan.ts";
 
 const HARI_MS = 86_400_000;
 
-type KonfigSumber = Pick<Konfig, "agen" | "state" | "rahsia" | "periksa" | "jadual" | "papan"> & { pengawal: Pick<Konfig["pengawal"], "agen"> } & { t3: Pick<Konfig["t3"], "rekod_fail"> };
+type KonfigSumber = Pick<Konfig, "agen" | "state" | "rahsia" | "periksa" | "jadual" | "papan" | "semak"> & { pengawal: Pick<Konfig["pengawal"], "agen"> } & { t3: Pick<Konfig["t3"], "rekod_fail"> };
 
 /** Lines of a JSONL state file, or null when the file does not exist yet. */
 function bacaJsonl(fail: string): Record<string, unknown>[] | null {
@@ -66,7 +67,8 @@ export async function binaSumber(klien: T3Klien, k: KonfigSumber, sekarang: numb
   const hari = senaraiHari(dijana, k.papan.hari);
   const dari = Date.parse(`${hari[0]}T00:00:00Z`);
   const hariIni = Date.parse(`${dijana.slice(0, 10)}T00:00:00Z`);
-  const ejen = senaraiEjen(k);
+  const didAwam = bacaDidAwam(k);
+  const ejen = [...senaraiEjen(k), ...(didAwam ? [{ peranan: EJEN_AWAM, did: didAwam }] : [])];
 
   const { entri, terpotong } = await klien.log(dari, k.papan.had_log, { ejenSahaja: true });
   const guna = ringkasGuna(entri, new Map(ejen.map((e) => [e.did, e.peranan])));
@@ -106,6 +108,7 @@ export async function binaSumber(klien: T3Klien, k: KonfigSumber, sekarang: numb
     terakhir: baru ? { seq_no: baru.seq_no, masa: new Date(baru.timestamp_ms).toISOString().replace(/\.\d+Z$/, "Z") } : null,
     operator: { did: operator, panggilan: entri.filter((e) => luar.has(e.actor.toLowerCase())).length },
     zonDibaca: zonDibaca(k.state),
+    ...(didAwam ? { semak: kiraSemak(entri, didAwam, k) } : {}),
     alat: bacaAlat(k.state, barisLarian, entri, ejen.find((e) => e.peranan === k.pengawal.agen)?.did),
   };
 }

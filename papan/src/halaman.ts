@@ -3,6 +3,7 @@ import { binaAlat } from "./alat.ts";
 import { esc, svgCarta } from "./carta.ts";
 import { bungkus, type PilihanKerangka } from "./kerangka.ts";
 import { KEPUTUSAN, type DataPapan } from "./model.ts";
+import { ejenOperasi } from "./semak.ts";
 
 export interface PilihanHalaman extends PilihanKerangka {
   /** Repository link; "" = not public yet, so no source link and no clone command. */
@@ -18,11 +19,13 @@ export function tiraiDunia(d: DataPapan, o: Pick<PilihanHalaman, "bahasa" | "t">
   const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
   const nombor = (n: number) => n.toLocaleString(LOKAL[o.bahasa]);
   const peranan = (p: string) => (o.t(`peranan.${p}`) === `peranan.${p}` ? esc(p) : t(`peranan.${p}`));
+  // Four desks, for the agents that read the accounts; the public check is listed with the agents below.
+  const operasi = ejenOperasi(d.ejen);
   const dunia = JSON.stringify({
-    ejen: d.ejen.map((e) => ({ p: e.peranan, n: d.guna ? e.jumlah : 0 })), zon: d.zon ?? 0, nafi: d.dinafikan ?? 0,
+    ejen: operasi.map((e) => ({ p: e.peranan, n: d.guna ? e.jumlah : 0 })), zon: d.zon ?? 0, nafi: d.dinafikan ?? 0,
   });
-  const labelDunia = t("dunia.label", { ejen: nombor(d.ejen.length), hari: nombor(d.hari.length) });
-  const petunjukEjen = d.ejen.map((e) =>
+  const labelDunia = t("dunia.label", { ejen: nombor(operasi.length), hari: nombor(d.hari.length) });
+  const petunjukEjen = operasi.map((e) =>
     `<li class="ej-${esc(e.peranan)}"><span class="nama-ejen">${peranan(e.peranan)}</span> <span class="kiraan">${d.guna ? t("dunia.panggilan", { n: nombor(e.jumlah) }) : t("fakta.tiada")}</span></li>`).join("");
   return `
   <figure class="dunia">
@@ -127,12 +130,14 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   const kreditWira = !pd || pd.kali === 0 ? "" : `<dl class="wira-kredit"><div><dt>${t("kredit.tajuk")}</dt><dd class="angka">${nombor(pd.kredit)}</dd><dd class="nota">${
     t(pd.kali === 1 ? "kredit.nota_satu" : "kredit.nota", { kali: nombor(pd.kali), hari: nombor(nHari) })}</dd></div></dl>`;
   const tiada = `<span class="tiada">${t("kredit.tiada")}</span>`;
+  const ks = d.semak?.kos;
+  const notaSemak = !ks || ks.kredit === null ? "" : ` ${t("kredit.semak_nota", { kos: nombor(ks.kredit), hari: labelHari(ks.diukur) })}`;
   const jadualKredit = !d.guna ? "" : `<div class="gulung jadual-kredit"><table>
     <caption>${t("kredit.jadual")}</caption>
     <thead><tr><th scope="col">${t("kredit.ejen")}</th><th scope="col">${t("kredit.panggilan")}</th><th scope="col">${t("kredit.anggaran")}</th><th scope="col">${t("kredit.dipindah")}</th></tr></thead>
     <tbody>${d.ejen.map((e) => `<tr class="ej-${esc(e.peranan)}"><th scope="row">${peranan(e.peranan)}</th><td>${nombor(e.jumlah)}</td><td>${e.anggaran === null ? tiada : nombor(e.anggaran)}</td><td>${e.dipindah === null ? tiada : nombor(e.dipindah)}</td></tr>`).join("")}</tbody>
   </table></div>
-  <p class="nota-jadual">${kr.kos === null ? "" : `${t("kredit.anggaran_nota", { kos: nombor(kr.kos), hari: kr.diukur ? labelHari(kr.diukur) : "?" })} `}${t("kredit.dipindah_nota")}</p>`;
+  <p class="nota-jadual">${kr.kos === null ? "" : `${t("kredit.anggaran_nota", { kos: nombor(kr.kos), hari: kr.diukur ? labelHari(kr.diukur) : "?" })} `}${t("kredit.dipindah_nota")}${notaSemak}</p>`;
 
   const senaraiEjen = d.ejen.map((e) =>
     `<li class="ej-${esc(e.peranan)}"><span class="nama-ejen">${peranan(e.peranan)}</span><code>${esc(e.did)}</code><span class="kiraan">${d.guna ? t("ejen.panggilan", { n: nombor(e.jumlah), hari: nHari }) : t("fakta.tiada")}</span></li>`).join("");
@@ -151,7 +156,7 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
 <section class="wira wira-${keadaanWira}">
   <div class="wira-teks">
   <h1>${wira}</h1>
-  <p class="wira-sub">${t("wira.sub", { ejen: nombor(d.ejen.length), akaun: d.akaun === null ? "?" : nombor(d.akaun) })}</p>
+  <p class="wira-sub">${t("wira.sub", { ejen: nombor(ejenOperasi(d.ejen).length), akaun: d.akaun === null ? "?" : nombor(d.akaun) })}</p>
   ${p ? `<p class="wira-semak">${t("wira.semak", { masa: masa(p.masa) })}</p>` : ""}
   ${kreditWira}
   </div>

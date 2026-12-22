@@ -68,6 +68,7 @@
   "kredit.tiada": "Tidak direkod",
   "kredit.anggaran_nota": "Anggaran = panggilan × {kos} kredit setiap bacaan, diukur pada {hari}.",
   "kredit.dipindah_nota": "Dipindah = isian yang direkod dalam log larian pengawal. Isian ejen lain tidak direkod di situ.",
+  "kredit.semak_nota": "Satu semakan awam menelan {kos} kredit, diukur pada {hari}. Ejennya diisi sekali, semasa ia disediakan.",
   "kaedah.tajuk": "Bagaimana angka ini dihasilkan",
   "kaedah.sebenar": "Setiap panggilan ialah kerja operasi sebenar. Tiada apa-apa dijalankan untuk menaikkan kiraan.",
   "kaedah.kekerapan": "Pengawal membaca DNS setiap {dns} minit dan tetapan zon setiap {tetapan} jam. Kedua-dua selang ada dalam fail config.",
