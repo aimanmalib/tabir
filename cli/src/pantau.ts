@@ -99,8 +99,9 @@ class Tik {
     const ids = new Set([
       ...henti, ...this.d.aktif.filter((e) => Date.parse(e.tamat) <= this.mula || !this.stor.permintaan(e.id)).map((e) => e.id),
     ]);
-    for (const id of ids) this.stor.lupakan(id);
     const habis = this.d.aktif.filter((e) => ids.has(e.id));
+    for (const e of habis) if (e.sumber === "ujian") this.stor.pulangSimpanan(e.id);
+    for (const id of ids) this.stor.lupakan(id);
     if (habis.length > 0) {
       this.d.aktif = this.d.aktif.filter((e) => !ids.has(e.id));
       this.d.tamat.push(...habis.map(({ sumber, laluan, did, panggilan }) => ({ sumber, laluan, did, panggilan })));

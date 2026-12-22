@@ -248,6 +248,11 @@ export class StorPantau {
     if (existsSync(this.failKunci(SIMPANAN)) && !existsSync(this.failKunci(id))) renameSync(this.failKunci(SIMPANAN), this.failKunci(id));
   }
 
+  /** An ended test request gives its agent back, so that our tests never need a second one (ADR-0028). */
+  pulangSimpanan(id: string): void {
+    if (existsSync(this.failKunci(id)) && !existsSync(this.failKunci(SIMPANAN))) renameSync(this.failKunci(id), this.failKunci(SIMPANAN));
+  }
+
   daftar(): DaftarPantau {
     const f = join(this.k.state, "daftar.json");
     return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as DaftarPantau) : { aktif: [], tamat: [] };
@@ -256,9 +261,16 @@ export class StorPantau {
   /** The register, and `did.json` made from it. */
   tulisDaftar(d: DaftarPantau): void {
     this.tulis(join(this.k.state, "daftar.json"), d);
-    const satu = (e: TamatPantau, aktif: boolean): DidPantau[] =>
-      e.did ? [{ did: e.did, sumber: e.sumber, aktif, panggilan: e.panggilan }] : [];
-    this.tulis(join(this.k.state, "did.json"), [...d.tamat.flatMap((e) => satu(e, false)), ...d.aktif.flatMap((e) => satu(e, true))]);
+    // One row a DID: the test agent serves one test request after another.
+    const baris = new Map<string, DidPantau>();
+    const tambah = (e: TamatPantau, aktif: boolean): void => {
+      if (!e.did) return;
+      const lama = baris.get(e.did);
+      baris.set(e.did, { did: e.did, sumber: e.sumber, aktif: aktif || (lama?.aktif ?? false), panggilan: e.panggilan + (lama?.panggilan ?? 0) });
+    };
+    for (const e of d.tamat) tambah(e, false);
+    for (const e of d.aktif) tambah(e, true);
+    this.tulis(join(this.k.state, "did.json"), [...baris.values()]);
   }
 
   /** Appended before the register is written: a call missing here would be counted as a visitor's. */

@@ -325,4 +325,19 @@ describe("tabir pantau minta", () => {
     expect(t3.langkah).toEqual([]);
     expect(bacaDidPantau(k.pantau.state)).toEqual([{ did: did(0xc), sumber: "ujian", aktif: true, panggilan: 0 }]);
   });
+
+  it("gives the test agent back when a test ends, so the next test makes no second agent and did.json has one row", async () => {
+    const simpanan = { did: did(0xc), kunci: tokenPalsu(), key_id: "k", dana: 20000, izin: true as const };
+    stor.tulisKunci("ujian", simpanan);
+    const satu = minta("example.com", "ujian");
+    await minit(2);
+    stor.hentikan(satu);
+    await minit(1);
+    expect(stor.kunci(satu)).toBeNull();
+    expect(stor.kunci("ujian")).toEqual(simpanan);
+    minta("example.org", "ujian");
+    await minit(2);
+    expect(t3.langkah).toEqual(["baca", "baca"]);
+    expect(bacaDidPantau(k.pantau.state)).toEqual([{ did: did(0xc), sumber: "ujian", aktif: true, panggilan: 2 }]);
+  });
 });
