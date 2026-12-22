@@ -23,7 +23,7 @@ const skrip = (nama: string, isi: string) => {
   return f;
 };
 
-interface Keadaan { lama?: string; sihat?: string; imbas?: number; get?: number }
+interface Keadaan { lama?: string; sihat?: string; imbas?: number; get?: number; mcp?: string }
 
 function lari(o: Keadaan, ...arg: string[]) {
   const catat = join(tmp, "docker.log");
@@ -39,7 +39,7 @@ case "$*" in
   exec*cat*) exit 1 ;;
 esac`);
   skrip("git", `case "$*" in *archive*) tar -c -T /dev/null ;; *rev-parse*) echo baharu ;; esac`);
-  skrip("curl", `case "$*" in *--data*) printf 400 ;; *) printf ${o.get ?? 405} ;; esac`);
+  skrip("curl", `case "$*" in *tools/list*) echo '${o.mcp ?? '{"tools":[{"name":"check_domain"}]}'}' ;; *--data*) printf 400 ;; *) printf ${o.get ?? 405} ;; esac`);
   skrip("sleep", "exit 0");
   skrip("df", `printf 'Avail\\n 99G\\n'`);
   const konfig = join(tmp, "konfig");
@@ -85,7 +85,7 @@ describe("deploy/semak.sh", () => {
     const r = lari({});
     expect(r.status, r.stderr).toBe(0);
     expect(readFileSync(join(tmp, "bina.log"), "utf8").trim()).toBe("-f semak/Dockerfile -t tabir-semak:baharu .");
-    expect(readFileSync(join(tmp, "laluan.yaml"), "utf8")).toContain("Host(`tabir.example.test`) && Path(`/check/api`)");
+    expect(readFileSync(join(tmp, "laluan.yaml"), "utf8")).toContain("Host(`tabir.example.test`) && (Path(`/check/api`) || Path(`/check/mcp`))");
   });
 
   it("hands the container the owner's check settings and nothing else from the config", () => {
@@ -115,6 +115,13 @@ describe("deploy/semak.sh", () => {
 
   it("fails when the public address answers a GET", () => {
     expect(lari({ get: 200 }).status).toBe(1);
+  });
+
+  it("fails when the MCP address does not list its one tool", () => {
+    const r = lari({ mcp: "<html>dashboard</html>" });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("MCP tools 0 (want 1)");
+    expect(lari({ mcp: "<html>dashboard</html>" }, "--status").status).toBe(1);
   });
 
   it("mounts one agent key and the tenant record read only, and one state folder", () => {

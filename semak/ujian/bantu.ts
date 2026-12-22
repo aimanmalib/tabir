@@ -25,6 +25,8 @@ export class Servis {
   log: string[] = [];
   /** Requests that reached the service. */
   diterima = 0;
+  /** Requests whose sender left before the answer, as the service saw it. */
+  ditinggal = 0;
   /** What Terminal 3 does with a call. */
   jawab: (i: SemakInput) => Promise<SemakRespons> = async () => JAWAPAN;
   private s: Server | undefined;
@@ -44,7 +46,10 @@ export class Servis {
 
   async buka(): Promise<this> {
     this.s = bina(this.k, this.klien, (b) => this.log.push(b), () => this.kini);
-    this.s.on("request", () => { this.diterima++; });
+    this.s.on("request", (_req, res) => {
+      this.diterima++;
+      res.once("close", () => { if (!res.writableFinished) this.ditinggal++; });
+    });
     await new Promise<void>((r) => this.s!.listen(0, "127.0.0.1", r));
     return this;
   }

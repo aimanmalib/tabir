@@ -21,7 +21,8 @@ contract's slot in the curtain. While the agent works, one pixel in the public a
 line. The answer is one flat panel: the name in monospace, the time and DNS questions asked, then one row per part
 (web addresses, mail, SPF, `DMARC`, CAA, `DNSSEC`) with a drawn mark (tick, dash, exclamation, dots) whose colour
 follows the state, and each address tagged Cloudflare or visible. Below: visitor checks, visitors and our own tests as
-figures, and the newest visitor checks as log number and time (rebuilt hourly). Text in `papan/bahasa`; the example
+figures, and the newest visitor checks as log number and time (rebuilt hourly). Between the answer and the counts, one
+settings line for agents that want the same check over MCP (ADR-0025), wrapped rather than scrolled so a phone shows it whole. Text in `papan/bahasa`; the example
 name, limits and Cloudflare's ranges in the `semak` config (`semak.aktif` false = no form, the page says it is closed).
 Without JavaScript the hero shows a link and the check page a sentence. The browser script (`papan/src/semak.js`)
 writes answers with `textContent` only.

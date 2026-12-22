@@ -9,7 +9,7 @@ import { bungkus } from "./kerangka.ts";
 import type { DataPapan } from "./model.ts";
 
 /** The part of the `semak` config the pages need. Absent = the check is not offered (form hidden). */
-export type KonfigSemakHalaman = Pick<KonfigSemak, "aktif" | "contoh" | "cloudflare" | "had">;
+export type KonfigSemakHalaman = Pick<KonfigSemak, "aktif" | "contoh" | "cloudflare" | "had" | "mcp_papar">;
 
 export interface PilihanSemakHalaman extends Omit<PilihanHalaman, "video"> {
   semak?: KonfigSemakHalaman;
@@ -75,6 +75,23 @@ export function wiraSemak(d: DataPapan, o: PilihanSemakHalaman): string {
   </div>`;
 }
 
+/**
+ * How an agent connects to the same check: one line of client settings. Shown only once the service answers there
+ * (`semak.mcp_papar`), and only with a public address, since a client needs the full one.
+ */
+function sambungEjen(o: PilihanSemakHalaman): string {
+  if (!semakDibuka(o.semak) || o.semak.mcp_papar !== true || !o.urlAwam) return "";
+  const t = (k: string) => esc(o.t(k));
+  const tetapan = JSON.stringify({ mcpServers: { tabir: { type: "http", url: `${o.urlAwam}check/mcp` } } });
+  return `<section id="mcp" class="bahagian sambung-ejen">
+  <h2>${t("semak.mcp_tajuk")}</h2>
+  <p class="sub">${t("semak.mcp_sub")}</p>
+  <pre><code>${esc(tetapan)}</code></pre>
+  <p>${t("semak.mcp_had")}</p>
+</section>
+`;
+}
+
 /** The check page. Without the check switched on it still shows the counts and receipts, with a sentence saying so. */
 export function binaSemak(d: DataPapan, o: PilihanSemakHalaman): string {
   const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
@@ -115,7 +132,7 @@ export function binaSemak(d: DataPapan, o: PilihanSemakHalaman): string {
   <div class="wira-lukisan">${tiraiDunia(d, o)}</div>
 </section>
 <div id="semak-hasil" class="semak-hasil" tabindex="-1" hidden></div>
-<section id="kiraan" class="bahagian kiraan">
+${sambungEjen(o)}<section id="kiraan" class="bahagian kiraan">
   <h2>${t("semak.kiraan_tajuk")}</h2>
   <p class="sub">${t("semak.kiraan_sub")}</p>
   ${fakta}

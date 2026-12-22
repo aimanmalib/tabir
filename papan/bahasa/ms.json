@@ -252,6 +252,9 @@
   "semak.resit_sub": "Nombor urutan dan masa dari log aktiviti Terminal 3, dibina semula setiap jam. Sesiapa dalam organisasi boleh menemuinya dengan {arahan}.",
   "semak.resit_kosong": "Belum ada pelawat membuat semakan. Semakan anda akan muncul di sini dalam masa sejam, sebagai nombor dan masa.",
   "semak.resit_label": "Nombor log {seq}, {masa}",
+  "semak.mcp_tajuk": "Biar ejen anda sendiri membuat semakan",
+  "semak.mcp_sub": "Semakan yang sama dibuka sebagai pelayan MCP dengan satu alat, check_domain. Tambah baris ini pada tetapan mana-mana ejen yang menerima pelayan MCP jauh. Tiada kunci, tiada akaun.",
+  "semak.mcp_had": "Ia melalui kontrak, had dan log yang sama dengan borang di atas. Ejen anda dikira sebagai satu pelawat.",
   "semak.wira_ayat": "Cuba sendiri: ejen awam Tabir menyemak DNS mana-mana domain melalui Terminal 3, tanpa akaun.",
   "semak.wira_kiraan": "{n} semakan oleh {m} pelawat setakat ini, setiap satu dalam log Terminal 3.",
   "semak.wira_pautan": "Semak domain"

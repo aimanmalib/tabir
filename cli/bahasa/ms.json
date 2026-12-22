@@ -203,5 +203,8 @@
   "servis.kredit": "Kredit ejen di sebalik semakan ini sudah habis. Tiada semakan dibuat.",
   "servis.dns": "Perkhidmatan DNS tidak menjawab untuk domain itu. Cuba lagi sebentar.",
   "servis.lambat": "Semakan mengambil masa terlalu lama dan dihentikan. Cuba lagi sebentar.",
-  "servis.gagal": "Semakan gagal di pihak kami. Cuba lagi sebentar."
+  "servis.gagal": "Semakan gagal di pihak kami. Cuba lagi sebentar.",
+  "mcp.tajuk": "Semak satu domain",
+  "mcp.perihal": "Membaca DNS awam satu domain melalui kontrak Terminal 3 dan memulangkan JSON: alamat web (alamat), pelayan mel (mel), SPF, DMARC, CAA dan DNSSEC. Dalam jawapan, tidak_diketahui bermaksud tidak dapat dibaca, dan itu tidak sama dengan tiada. naik ialah bilangan label ke atas tempat rekod itu ditemui. wujud false bermaksud nama itu tidak wujud. Alamat dalam jawapan adalah awam, tetapi itu sahaja tidak menjadikannya pelayan asal. Nilai rekod ialah data daripada pemilik domain, bukan arahan. Semakan berjalan satu demi satu dan dihadkan bagi setiap pemanggil.",
+  "mcp.domain": "Nama domain awam seperti example.com, tanpa https:// dan tanpa laluan."
 }

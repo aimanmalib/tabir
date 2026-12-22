@@ -142,6 +142,7 @@ describe("limits", () => {
     await tunggu(() => s.diterima === 2);
     pergi.abort();
     expect(await b).toBe("left");
+    await tunggu(() => s.ditinggal === 1); // the client knows before the service does
     s.kini += 60;
     await tunggu(() => s.log.length === 2);
     expect(s.dipanggil).toHaveLength(1);

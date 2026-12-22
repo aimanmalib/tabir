@@ -8,7 +8,7 @@ COPY cli/package.json cli/
 COPY pengawal/package.json pengawal/
 COPY papan/package.json papan/
 COPY semak/package.json semak/
-RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund -w @tabir/cli
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund -w @tabir/cli -w @tabir/semak
 
 FROM node:22.23.5-alpine
 # Base packages with their published fixes. The service needs node only, so npm goes.

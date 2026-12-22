@@ -272,6 +272,9 @@ button.butang:disabled { cursor: progress; opacity: .75; text-decoration: none; 
 .hasil-nota { margin: 1rem 0 0; max-width: 64ch; font-size: .92rem; color: var(--kelabu); }
 
 .kiraan h3 { font-size: 1.25rem; line-height: 1.25; margin: 2.25rem 0 .3rem; }
+/* One settings line, read whole on a phone: wrapped, not scrolled away. */
+.sambung-ejen pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sambung-ejen > p:last-child { max-width: 64ch; margin: 0; }
 .kiraan-semak .fakta.utama { border-top-color: var(--ej-awam); }
 .kiraan-semak .fakta.ujian { border-top-color: var(--garis); }
 .resit { list-style: none; margin: 0; padding: 0; max-width: 46rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0 2rem; }

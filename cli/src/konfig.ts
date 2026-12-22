@@ -88,12 +88,14 @@ export interface KonfigSemak {
    * inclusive) kept clear just before a run.
    */
   laluan: { fail: string; maks_ms: number; cuba_ms: number; minit: [number, number][] };
-  /** The HTTP service: port, largest body, longest time to send a request, how long a signed test mark lasts, and the addresses our own proxy may have. */
-  servis: { port: number; had_bait: number; baca_ms: number; ujian_ms: number; proksi: string[] };
+  /** The HTTP service: port, largest body (a form post, and an MCP message, which carries more around the name), longest time to send a request, how long a signed test mark lasts, and the addresses our own proxy may have. */
+  servis: { port: number; had_bait: number; had_bait_mcp: number; baca_ms: number; ujian_ms: number; proksi: string[] };
   /** Cloudflare's published address ranges and the day they were copied. */
   cloudflare: { sumber: string; diambil: string; julat: string[] };
   /** Newest log rows shown as receipts. */
   papar_baris: number;
+  /** Show agents how to connect to `/check/mcp` on the check page. Turn on once the deployed service answers there. */
+  mcp_papar: boolean;
   /** Example name shown beside the check form (a reserved name; RFC 2606). */
   contoh: string;
 }

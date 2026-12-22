@@ -118,6 +118,27 @@ describe("check pages", () => {
     }
   });
 
+  it("gives agents one settings line, only when switched on and with a public address", () => {
+    const bina = (mcp_papar: boolean, url_awam?: string, aktif = true) =>
+      Object.fromEntries(janaHalaman(sumber(DATA_SEMAK), {
+        papan: { hari: 3, pautan_repo: "https://github.com/example/tabir", ...(url_awam ? { url_awam } : {}) }, semak: { ...SEMAK, aktif, mcp_papar },
+      }).map((h) => [h.fail, h.html]));
+    const m = bina(true, "https://tabir.example.test");
+    for (const [f, tajuk] of [["check/index.html", "Let your own agent run the check"], ["ms/check/index.html", "Biar ejen anda sendiri membuat semakan"]] as const) {
+      const html = m[f]!;
+      expect(html, f).toContain(`<h2>${tajuk}</h2>`);
+      const baris = /id="mcp"[\s\S]*?<pre><code>([^<]*)<\/code>/.exec(html)?.[1] ?? "";
+      expect(baris, f).not.toContain("\n");
+      expect(JSON.parse(baris.replaceAll("&quot;", '"')), f).toEqual({
+        mcpServers: { tabir: { type: "http", url: "https://tabir.example.test/check/mcp" } },
+      });
+    }
+    for (const tanpa of [bina(false, "https://tabir.example.test"), bina(true), bina(true, "https://tabir.example.test", false)])
+      for (const f of ["check/index.html", "ms/check/index.html"]) expect(tanpa[f], f).not.toContain('id="mcp"');
+    // Off until the service behind it is deployed.
+    expect(lalai.semak.mcp_papar).toBe(false);
+  });
+
   it("shows visitor counts apart from our tests, and receipts as a log number and a time only", () => {
     const html = muka(SEMAK)["check/index.html"]!;
     const kiraan = html.slice(html.indexOf('id="kiraan"'));

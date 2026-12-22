@@ -5,15 +5,19 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { Bahasa, Terjemah } from "../../cli/src/bahasa.ts";
 import type { KonfigSemak } from "../../cli/src/konfig.ts";
 import { alamatPelawat, kunciAlamat, type Julat } from "./pelawat.ts";
-import { Ditolak, sebabRalat, type Penyemak, type Sebab } from "./penyemak.ts";
+import { Ditolak, sebabRalat, type Jawapan, type Penyemak, type Permintaan, type Sebab } from "./penyemak.ts";
 import { ujianSah } from "./ujian.ts";
+import { layanMcp } from "./mcp.ts";
 
 export const LALUAN_API = "/check/api";
+/** The same check for agents: a stateless MCP server with one tool. */
+export const LALUAN_MCP = "/check/mcp";
 export const LALUAN_SIHAT = "/sihat";
 /** Our own tests send the token from the state folder, or a mark signed with it, and are then counted as `ujian`. */
 export const KEPALA_UJIAN = "x-tabir-ujian";
 
-type SebabHttp = Sebab | "kaedah" | "tiada" | "bentuk" | "token";
+type Sumber = Permintaan["sumber"];
+export type SebabHttp = Sebab | "kaedah" | "tiada" | "bentuk" | "token";
 
 // 503 rather than 502 or 504 for failures behind us: a proxy may replace those two with its own page.
 const STATUS: Record<SebabHttp, number> = {
@@ -23,7 +27,7 @@ const STATUS: Record<SebabHttp, number> = {
 
 export interface PilihanPelayan {
   penyemak: Pick<Penyemak, "semak">;
-  k: Pick<KonfigSemak, "servis" | "had">;
+  k: Pick<KonfigSemak, "servis" | "had" | "kontrak">;
   proksi: Julat;
   cloudflare: Julat;
   /** Test token; anything else in the test header is refused, so a mistyped one is never counted as a visitor. */
@@ -33,7 +37,7 @@ export interface PilihanPelayan {
   log: (baris: string) => void;
 }
 
-class RalatHttp extends Error {
+export class RalatHttp extends Error {
   readonly kod: SebabHttp;
   constructor(kod: SebabHttp) {
     super(kod);
@@ -41,7 +45,8 @@ class RalatHttp extends Error {
   }
 }
 
-async function badan(req: IncomingMessage, had: number): Promise<Record<string, unknown>> {
+/** The JSON body, whatever its shape, or `bentuk` when it is not JSON or is longer than `had`. */
+export async function badan(req: IncomingMessage, had: number): Promise<unknown> {
   if (!/^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "")) throw new RalatHttp("bentuk");
   const keping: Buffer[] = [];
   let panjang = 0;
@@ -51,67 +56,137 @@ async function badan(req: IncomingMessage, had: number): Promise<Record<string, 
     keping.push(b);
   }
   try {
-    const v: unknown = JSON.parse(Buffer.concat(keping).toString("utf8"));
-    if (v && typeof v === "object" && !Array.isArray(v)) return v as Record<string, unknown>;
+    return JSON.parse(Buffer.concat(keping).toString("utf8")) as unknown;
   } catch {
     // Not kept: a parser message can quote what was sent.
   }
   throw new RalatHttp("bentuk");
 }
 
+/** Who asked, as both doors know it. */
+export interface Pemanggil {
+  pelawat: string;
+  /** Value of the test header, if one was sent. */
+  tanda: string | string[] | undefined;
+  /** Aborted when the caller leaves. */
+  isyarat: AbortSignal;
+}
+
+/** What a check came to: the answer, or the reason and the sentence for it. */
+export type Hasil =
+  | { ok: true; jawapan: Jawapan }
+  | { ok: false; kod: SebabHttp; mesej: string; cuba?: number };
+
+/** The sentence for a reason, with the limits filled in. */
+export function tolak(o: PilihanPelayan, e: unknown, bahasa: Bahasa): Hasil & { ok: false } {
+  const kod = e instanceof RalatHttp ? e.kod : sebabRalat(e);
+  const cuba = e instanceof Ditolak ? e.cuba : undefined;
+  return {
+    ok: false, kod, mesej: o.t[bahasa](`servis.${kod}`, { sejam: o.k.had.sejam_pelawat, minit: Math.ceil((cuba ?? 60) / 60) }),
+    ...(cuba === undefined ? {} : { cuba }),
+  };
+}
+
+/** One log line: no name, no address. */
+function catat(o: PilihanPelayan, mula: number, hasil: string, sumber: Sumber): void {
+  o.log(JSON.stringify({ masa: new Date(mula).toISOString(), hasil, sumber, ms: o.sekarang() - mula }));
+}
+
+/**
+ * One check for either door. Both share this, so the limits, the counts, the
+ * test mark and the log line cannot differ between a visitor and an agent.
+ */
+export async function semakSatu(o: PilihanPelayan, domain: unknown, p: Pemanggil, bahasa: Bahasa): Promise<Hasil> {
+  const mula = o.sekarang();
+  let sumber: Sumber = "awam";
+  let hasil: Hasil;
+  try {
+    if (p.tanda !== undefined) {
+      if (typeof p.tanda !== "string" || !ujianSah(p.tanda, o.token, domain, mula, o.k.servis.ujian_ms)) throw new RalatHttp("token");
+      sumber = "ujian";
+    }
+    hasil = { ok: true, jawapan: await o.penyemak.semak({ domain, pelawat: p.pelawat, sumber, isyarat: p.isyarat }) };
+  } catch (e) {
+    hasil = tolak(o, e, bahasa);
+  }
+  catat(o, mula, p.isyarat.aborted ? "pergi" : hasil.ok ? "ok" : hasil.kod, sumber);
+  return hasil;
+}
+
+/** The caller behind one request, with a signal that fires if they leave before the answer. */
+export function pemanggil(o: PilihanPelayan, req: IncomingMessage, res: ServerResponse): Pemanggil {
+  const pergi = new AbortController();
+  res.once("close", () => {
+    if (!res.writableFinished) pergi.abort();
+  });
+  return {
+    pelawat: kunciAlamat(alamatPelawat(req.socket.remoteAddress, req.headers, o)),
+    tanda: req.headers[KEPALA_UJIAN], isyarat: pergi.signal,
+  };
+}
+
+/** Headers of every answer. */
+export const KEPALA_JAWAPAN = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+
 export function pelayan(o: PilihanPelayan): Server {
   const jawab = (res: ServerResponse, status: number, isi: object, kepala: Record<string, string> = {}) => {
     if (res.destroyed || res.headersSent) return;
-    res.writeHead(status, {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-      ...kepala,
-    });
+    res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", ...KEPALA_JAWAPAN, ...kepala });
     res.end(JSON.stringify(isi) + "\n");
   };
 
-  const semak = async (req: IncomingMessage, res: ServerResponse) => {
-    const mula = o.sekarang();
-    let bahasa: Bahasa = "en";
-    let sumber: "awam" | "ujian" = "awam";
-    let kod: SebabHttp | "ok" = "ok";
-    const pergi = new AbortController();
-    res.once("close", () => {
-      if (!res.writableFinished) pergi.abort();
+  const jawabTolak = (req: IncomingMessage, res: ServerResponse, h: Hasil & { ok: false }) =>
+    jawab(res, STATUS[h.kod], { kod: h.kod, mesej: h.mesej, ...(h.cuba === undefined ? {} : { cuba_semula: h.cuba }) }, {
+      ...(h.cuba === undefined ? {} : { "Retry-After": String(h.cuba) }),
+      ...(h.kod === "kaedah" ? { Allow: "POST" } : {}),
+      // An unread body would otherwise be taken for the next request.
+      ...(req.complete ? {} : { Connection: "close" }),
     });
+
+  /** Method and body checks, the same for both doors; a request refused here is logged as a visitor's. */
+  const terima = async (req: IncomingMessage, res: ServerResponse, had: number, lepas: (isi: unknown) => Promise<void>) => {
+    const mula = o.sekarang();
+    let isi: unknown;
     try {
       if (req.method !== "POST") throw new RalatHttp("kaedah");
-      const isi = await badan(req, o.k.servis.had_bait);
-      if (isi.bahasa === "ms") bahasa = "ms";
-      const tanda = req.headers[KEPALA_UJIAN];
-      if (tanda !== undefined) {
-        if (typeof tanda !== "string" || !ujianSah(tanda, o.token, isi.domain, mula, o.k.servis.ujian_ms)) throw new RalatHttp("token");
-        sumber = "ujian";
-      }
-      const pelawat = kunciAlamat(alamatPelawat(req.socket.remoteAddress, req.headers, o));
-      jawab(res, 200, await o.penyemak.semak({ domain: isi.domain, pelawat, sumber, isyarat: pergi.signal }));
+      isi = await badan(req, had);
+      if (!isi || typeof isi !== "object") throw new RalatHttp("bentuk");
     } catch (e) {
-      kod = e instanceof RalatHttp ? e.kod : sebabRalat(e);
-      const cuba = e instanceof Ditolak ? e.cuba : undefined;
-      jawab(res, STATUS[kod], {
-        kod,
-        mesej: o.t[bahasa](`servis.${kod}`, { sejam: o.k.had.sejam_pelawat, minit: Math.ceil((cuba ?? 60) / 60) }),
-        ...(cuba === undefined ? {} : { cuba_semula: cuba }),
-      }, {
-        ...(cuba === undefined ? {} : { "Retry-After": String(cuba) }),
-        ...(kod === "kaedah" ? { Allow: "POST" } : {}),
-        // An unread body would otherwise be taken for the next request.
-        ...(req.complete ? {} : { Connection: "close" }),
-      });
+      const h = tolak(o, e, "en");
+      jawabTolak(req, res, h);
+      catat(o, mula, h.kod, "awam");
+      return;
     }
-    o.log(JSON.stringify({ masa: new Date(mula).toISOString(), hasil: pergi.signal.aborted ? "pergi" : kod, sumber, ms: o.sekarang() - mula }));
+    await lepas(isi);
+  };
+
+  const api = async (req: IncomingMessage, res: ServerResponse) => {
+    const p = pemanggil(o, req, res);
+    await terima(req, res, o.k.servis.had_bait, async (isi) => {
+      const { domain, bahasa } = isi as Record<string, unknown>;
+      const h = await semakSatu(o, domain, p, bahasa === "ms" ? "ms" : "en");
+      if (h.ok) jawab(res, 200, h.jawapan);
+      else jawabTolak(req, res, h);
+    });
+  };
+
+  const mcp = async (req: IncomingMessage, res: ServerResponse) => {
+    const p = pemanggil(o, req, res);
+    await terima(req, res, o.k.servis.had_bait_mcp, async (isi) => {
+      try {
+        await layanMcp(o, req, res, isi, p);
+      } catch (e) {
+        // The error's own text stays here: it may quote what was sent.
+        jawabTolak(req, res, tolak(o, e, "en"));
+      }
+    });
   };
 
   const s = createServer((req, res) => {
     const laluan = (req.url ?? "").split("?")[0];
     if (laluan === LALUAN_SIHAT) jawab(res, 200, { ok: true });
-    else if (laluan === LALUAN_API) void semak(req, res);
+    else if (laluan === LALUAN_API) void api(req, res);
+    else if (laluan === LALUAN_MCP) void mcp(req, res);
     else jawab(res, 404, { kod: "tiada", mesej: o.t.en("servis.tiada") });
   });
   s.requestTimeout = o.k.servis.baca_ms;

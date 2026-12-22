@@ -1,11 +1,11 @@
 # Traefik route for the public domain check, filled in by deploy/semak.sh from deploy/hos.env (@HOS@).
-# Longer than the dashboard's rule, so it wins for this one path; without the container only this path fails.
+# Longer than the dashboard's rule, so it wins for these two paths; without the container only they fail.
 http:
   routers:
     tabir-semak:
       entryPoints: [https]
       service: tabir-semak-svc
-      rule: Host(`@HOS@`) && Path(`/check/api`)
+      rule: Host(`@HOS@`) && (Path(`/check/api`) || Path(`/check/mcp`))
       tls:
         certResolver: letsencrypt
   services:
