@@ -8,7 +8,10 @@
 ADR-0016 found that a member of our organisation cannot seal a Cloudflare
 token we, the tenant, cannot read. So outside users run their own install
 with their own tenant. That still leaves one barrier: every Terminal 3 call
-costs credits, and a new tenant starts with none.
+costs credits. A new tenant receives 20,000 free sandbox credits from the
+[Agent Developer Kit page](https://terminal3.io/products/agent-developer-kit),
+about 490 reads at the 41 credits one read cost on 17 December, which a
+watcher over many zones spends in hours.
 
 The pinned SDK can move credits to someone else's DID, but only to a member:
 `fundAgent(did, amount, { fromOrg })` reaches a DID that belongs to `fromOrg`,

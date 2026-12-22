@@ -54,8 +54,10 @@ larian pengawal.
 - **Kenapa carta bermula 17 Disember:** pengawal mula hidup pada hari itu. Hingga 18 Disember ia menjeda dirinya 29 kali
   dan tidak memanggil; sementara menunggu, penyewa memegang paling banyak 12,307 kredit.
 - **Panggilan ditolak, 91 semuanya.** 30: kredit ejen habis di tengah larian, ia diisi, dan cubaan semula berjaya.
-  56: isian 4,000 kredit lebih kecil daripada 10,000 yang diminta Terminal 3 untuk satu panggilan, jadi cubaan semula juga
-  ditolak. 5: tidak sepadan dengan isian pengawal (log aktiviti tidak menyebut sebab panggilan ditolak).
+  56: 28 larian awal ditolak dua kali. Pada 18 Disember, 27 daripadanya ditolak sekali semasa ejen kosong dan sekali lagi
+  bila isian 4,000 kredit habis selepas 98 bacaan. Larian pertama, pada 17 Disember, mencuba semula dalam saat yang sama
+  dengan isiannya. 18 Disember lebih tinggi atas sebab yang sama: 27 larian itu dicuba semula setiap 15 minit sehingga
+  isian dinaikkan ke 10,000 kredit ([ADR-0014](docs/decisions/0014-watcher-tops-up-more-than-once.md)). 5: tidak sepadan dengan isian pengawal (log aktiviti tidak menyebut sebab panggilan ditolak).
 - **Kadar:** DNS sejam sekali dan tetapan zon setiap 6 jam, kira-kira 100 bacaan sejam (2,464 dan 2,465 panggilan pada 19
   dan 20 Disember). Kadar itu kekal di bawah had kadar yang diukur pada 17 Disember, kira-kira 14 bacaan dalam 30 saat
   ([ADR-0010](docs/decisions/0010-watcher-tops-up-its-agent.md)).
@@ -180,7 +182,8 @@ kerana setiap larian membelanjakan kredit sebenar.
   sudah dibina dan diuji tetapi kekal mati sehingga pemilik memeterai token Cache Purge yang berasingan.
 - **Baki ejen tidak boleh dibaca.** Terminal 3 tiada panggilan untuk membaca baki DID lain, jadi baki dijejak mengikut apa
   yang telah diisi. `tabir dana --agen <nama>` mengisi satu ejen. Bila bacaan ditolak kerana kredit, pengawal mengisi ejennya
-  sendiri sekali dari penyewa, dan berhenti seketika tanpa panggilan bila penyewa tidak mampu (ADR-0010).
+  sendiri dari penyewa, hingga tiga kali dalam satu larian, dan berhenti seketika tanpa panggilan bila penyewa tidak mampu
+  (ADR-0010, ADR-0014).
 - **Laporan penggunaan bertandatangan tidak dipakai.** Format badannya tidak didokumenkan, jadi papan mengira panggilan dari
   log aktiviti dan menyemaknya dengan kiraan harian rasmi.
 - **Ejen siasat hanya menasihati.** `siasat` menerangkan perubahan dan mencadangkan tindakan. Ia tidak boleh bertindak;

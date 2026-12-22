@@ -64,7 +64,7 @@ describe("refusals by cause", () => {
     expect(d.penolakan).toEqual({ isi: 3, kecil: 0, lain: 1, ukuran: null });
   });
 
-  // Shaped like the measured 18 Dec: 27 runs whose 4,000-credit top-up was smaller than the 10,000 one call asked for
+  // Shaped like the measured 18 Dec: 27 runs whose 4,000-credit top-up ran out before the run was done
   // (each: the refusal, the top-up, the refused retry), 7 runs whose top-up covered the call, 61 refusals, a rich tenant.
   function hari18(): Sumber {
     const s = sumber();
@@ -82,14 +82,32 @@ describe("refusals by cause", () => {
     expect(kumpul(hari18(), 1, KOS).penolakan).toEqual({ isi: 7, kecil: 54, lain: 0, ukuran: { isi: 4_000, perlu: 10_000 } });
   });
 
-  it("says the retry was refused after a small top-up, never that the tenant could not spare the credit", () => {
+  it("says those runs were refused twice, with an empty agent and when the top-up ran out, never that the tenant could not spare the credit", () => {
     const [en, ms] = janaHalaman(hari18(), { papan: { ...KONFIG.papan, hari: 1, kos_baca: KOS } }).map((h) => h.html);
-    expect(en).toContain("Top-up of 4,000 credits was smaller than the 10,000 Terminal 3 asked for one call, so the retry was refused too: 54.");
+    expect(en).toContain("Early runs with a 4,000-credit top-up were refused twice: once with an empty agent, and once more when the top-up ran out before the run was done: 54.");
+    expect(ms).toContain("Larian awal dengan isian 4,000 kredit ditolak dua kali: sekali semasa ejen kosong, dan sekali lagi bila isian itu habis sebelum larian siap: 54.");
     expect(en).toContain("the retry went through: 7.");
     for (const h of [en, ms]) {
       expect(h).not.toMatch(/no top-up the same day|could not spare|Not matched to a watcher top-up|tidak dapat memberi/);
+      // The top-up paid for 98 reads before it ran out; it was never smaller than one call (ADR-0010, ADR-0014).
+      expect(h).not.toMatch(/smaller than the|lebih kecil daripada|10,000/);
     }
-    expect(ms).toContain("jadi cubaan semula juga ditolak: 54.");
+  });
+
+  it("says the same without a size when the failed runs do not share one", () => {
+    const s = hari18();
+    s.larian![0] = { ...s.larian![0]!, isi: { jumlah: 6_000, kali: 1, perlu: 10_000 } };
+    const [en, ms] = janaHalaman(s, { papan: { ...KONFIG.papan, hari: 1, kos_baca: KOS } }).map((h) => h.html);
+    expect(en).toMatch(/Early runs were refused twice: once with an empty agent, and once more when the top-up ran out before the run was done: \d+\./);
+    expect(ms).toMatch(/Larian awal ditolak dua kali: sekali semasa ejen kosong, dan sekali lagi bila isian itu habis sebelum larian siap: \d+\./);
+    for (const h of [en, ms]) expect(h).not.toMatch(/did not cover the call|tidak menampung panggilan/);
+  });
+
+  it("says the watcher tops up more than once in a run, not once", () => {
+    const [en, ms] = janaHalaman(hari18(), { papan: { ...KONFIG.papan, hari: 1, kos_baca: KOS } }).map((h) => h.html);
+    expect(en).toContain("up to three times in one run");
+    expect(ms).toContain("hingga tiga kali dalam satu larian");
+    expect(en).not.toContain("tops its own agent up once");
   });
 
   it("names no top-up size when the failed runs do not share one", () => {

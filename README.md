@@ -55,7 +55,10 @@ log records.
 - **Why the chart starts on 17 December:** the watcher went live that day. Until 18 December it paused itself 29 times
   instead of calling; while it waited, the tenant held at most 12,307 credits.
 - **Refused calls, 91 in all.** 30: the agent ran out of credit mid-run, was topped up, and the retry went through.
-  56: a top-up of 4,000 credits was smaller than the 10,000 Terminal 3 asked for one call, so the retry was refused too.
+  56: 28 early runs were refused twice. On 18 December, 27 of them were refused once with an empty agent and once more
+  when the 4,000-credit top-up ran out after 98 reads. The first run, on 17 December, retried in the same second as its
+  top-up. 18 December is higher for the same reason: those 27 runs were tried again every 15 minutes until the top-up was
+  raised to 10,000 credits ([ADR-0014](docs/decisions/0014-watcher-tops-up-more-than-once.md)).
   5: not matched to a watcher top-up (the activity log does not say why a call was refused).
 - **Pace:** DNS once an hour and zone settings every 6 hours, about 100 reads an hour (2,464 and 2,465 calls on 19 and
   20 December). That stays under the rate limit measured on 17 December, about 14 reads in 30 seconds
@@ -177,7 +180,8 @@ run spends real credits.
   tested but stays off until the owner seals a separate Cache Purge token.
 - **Agent balances are not readable.** Terminal 3 has no call that reads another DID's balance, so balances are tracked
   by what was funded. `tabir dana --agen <name>` tops one agent up. When a read is refused for credit, the watcher tops its own
-  agent up once from the tenant and pauses, with no calls, when the tenant cannot cover it (ADR-0010).
+  agent up from the tenant, up to three times in one run, and pauses, with no calls, when the tenant cannot cover it
+  (ADR-0010, ADR-0014).
 - **Signed usage reports are not used.** Their body format is not documented, so the dashboard counts calls from the
   activity log and checks them against the official daily count.
 - **The triage agent is advisory.** `siasat` explains a change and suggests an action. It cannot act, and a person decides.
