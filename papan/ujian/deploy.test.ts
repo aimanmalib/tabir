@@ -96,6 +96,17 @@ done
       expect(readdirSync(keluar).sort()).toEqual(["check", "index.html", "ms", "reel.mp4"]);
     });
 
+    it("serves the two check clips beside the reel, and removes only the one that is unset", () => {
+      const { keluar, env } = sediakan(join(tmp, "asal.mp4"));
+      for (const n of ["asal", "tegak", "potret"]) writeFileSync(join(tmp, `${n}.mp4`), n);
+      const klip = `\nTABIR_PAPAN_MEDIA_SEMAK=${join(tmp, "tegak.mp4")}`;
+      expect(lari(`${env}${klip}\nTABIR_PAPAN_MEDIA_SEMAK_4X5=${join(tmp, "potret.mp4")}`, "--jana").status).toBe(0);
+      const isi = (n: string) => readFileSync(join(keluar, n), "utf8");
+      expect([isi("reel.mp4"), isi("check.mp4"), isi("check-4x5.mp4")]).toEqual(["asal", "tegak", "potret"]);
+      expect(lari(env + klip, "--jana").status).toBe(0);
+      expect(readdirSync(keluar).sort()).toEqual(["check", "check.mp4", "index.html", "ms", "reel.mp4"]);
+    });
+
     it.each(["check/", "ms/check/"])("fails when the build leaves out %s, a page the public check asks for", (tanpa) => {
       const { env } = sediakan(null, false, tanpa);
       const r = lari(env, "--jana");

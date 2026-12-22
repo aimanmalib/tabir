@@ -13,7 +13,8 @@ REPO="$(cd "$D/.." && pwd)"
 CTR=tabir-papan
 LALUAN=tabir-papan.yaml
 HALAMAN=("" ms/ check/ ms/check/ data.json robots.txt og.png kad.png)
-MEDIA=reel.mp4  # optional post media (TABIR_PAPAN_MEDIA): served for social APIs that need an https URL, never linked
+# Optional post media, served for social APIs that need an https URL, never linked: <name in the folder>=<host variable>
+MEDIA=(reel.mp4=TABIR_PAPAN_MEDIA check.mp4=TABIR_PAPAN_MEDIA_SEMAK check-4x5.mp4=TABIR_PAPAN_MEDIA_SEMAK_4X5)
 CUBAAN="${TABIR_PAPAN_CUBAAN:-12}"
 JEDA="${TABIR_PAPAN_JEDA:-10}"
 
@@ -49,13 +50,16 @@ purge() {  # opt-in; never fails the build: a missing zone or a failed purge is 
   return 0
 }
 
-media() {  # after a good build only: copy TABIR_PAPAN_MEDIA in as $MEDIA (temp name, then rename); unset = remove it
-  local sasaran="$TABIR_PAPAN_KELUARAN/$MEDIA" sementara
-  if [ -z "${TABIR_PAPAN_MEDIA:-}" ]; then rm -f "$sasaran"; return 0; fi
-  [ -r "$TABIR_PAPAN_MEDIA" ] || { warn "TABIR_PAPAN_MEDIA is not readable: $TABIR_PAPAN_MEDIA"; return 1; }
-  cmp -s "$TABIR_PAPAN_MEDIA" "$sasaran" 2>/dev/null && return 0
-  sementara="$TABIR_PAPAN_KELUARAN/.$MEDIA.$$"
-  install -m 0644 "$TABIR_PAPAN_MEDIA" "$sementara" && mv -f "$sementara" "$sasaran"
+media() {  # after a good build only: copy each file named in the host file in (temp name, then rename); unset = remove it
+  local m nama pemboleh asal sasaran sementara
+  for m in "${MEDIA[@]}"; do
+    nama="${m%%=*}"; pemboleh="${m#*=}"; asal="${!pemboleh:-}"; sasaran="$TABIR_PAPAN_KELUARAN/$nama"
+    if [ -z "$asal" ]; then rm -f "$sasaran"; continue; fi
+    [ -r "$asal" ] || { warn "$pemboleh is not readable: $asal"; return 1; }
+    cmp -s "$asal" "$sasaran" 2>/dev/null && continue
+    sementara="$TABIR_PAPAN_KELUARAN/.$nama.$$"
+    install -m 0644 "$asal" "$sementara" && mv -f "$sementara" "$sasaran" || return 1
+  done
 }
 
 sahkan() {  # Traefik reloads the route and the certificate may be issued on the first request: retry, do not give up at once
