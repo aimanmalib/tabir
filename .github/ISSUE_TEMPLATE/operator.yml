@@ -6,7 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Tabir runs in your own Terminal 3 tenant. We send a one-time amount of credits to your Terminal 3 DID.
+        Tabir runs in your own Terminal 3 tenant. A new tenant first claims 20,000 free sandbox credits from Terminal 3: https://terminal3.io/products/agent-developer-kit
+        When those run low, we send 250,000 credits once to your Terminal 3 DID.
         To receive them, your DID joins our Terminal 3 organisation as a member; that only lets us send the credits.
         Never paste a Cloudflare token, API key or tenant key here.
   - type: input

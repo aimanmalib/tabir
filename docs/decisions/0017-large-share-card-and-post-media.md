@@ -28,6 +28,7 @@ on the build host.
 - The clip of one domain check, recorded by `scripts/rakam-semak.py`, is
   served the same way: `TABIR_PAPAN_MEDIA_SEMAK` as `check.mp4` (9:16) and
   `TABIR_PAPAN_MEDIA_SEMAK_4X5` as `check-4x5.mp4` (4:5). Added 2026-12-22.
+  `TABIR_PAPAN_MEDIA_SEMAK_KULIT` is the cover of the 9:16 clip, `check.jpg`.
 
 ## Consequences
 

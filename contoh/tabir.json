@@ -32,9 +32,9 @@
     "henti_baki": 12000
   },
   "operator": {
-    "kredit": 2000,
-    "had_kredit": 5000,
-    "had_bilangan": 5
+    "kredit": 250000,
+    "had_kredit": 500000,
+    "had_bilangan": 20
   },
   "periksa": {
     "laluan": [

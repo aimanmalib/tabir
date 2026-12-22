@@ -26,7 +26,11 @@ export interface Konfig {
   /** Agent top-up (ambang/isi) and the watcher's tenant-balance guard in whole credits (0 = off). */
   dana: { ambang: number; isi: number; amaran_peratus: number; amaran_baki: number; henti_baki: number };
   /** Outside operators (ADR-0020): credits sent once to each, the most one may get, how many there may be, the ledger note. */
-  operator: { kredit: number; had_kredit: number; had_bilangan: number; nota: string };
+  operator: {
+    kredit: number; had_kredit: number; had_bilangan: number; nota: string;
+    /** Free credits a new tenant claims from Terminal 3 itself, and where (shown on the run page). */
+    tuntut: { kredit: number; url: string };
+  };
   /** Public domain check (ADR-0023): its own contract, agent and one DNS host. */
   semak: KonfigSemak;
   rahsia: { cincangan_fail: string; awalan_baca: string; awalan_purge: string };
@@ -40,6 +44,8 @@ export interface Konfig {
    */
   papan: {
     hari: number; keluaran: string; pautan_repo: string; had_log: number; url_awam: string;
+    /** Day the repository is planned to open (YYYY-MM-DD), shown until it has; "" = no date on the page. */
+    repo_dibuka: string;
     kos_baca: { kredit: number | null; diukur: string };
     /** Walkthrough video (url empty = no video section) and its length as the page shows it. */
     video: { url: string; tempoh: string };

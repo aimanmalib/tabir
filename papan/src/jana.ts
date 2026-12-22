@@ -41,8 +41,8 @@ export interface FailSiap {
 }
 
 type KonfigPapan = {
-  papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "kos_baca" | "video" | "pemilikan" | "alat_baris">>;
-  operator?: Pick<Konfig["operator"], "kredit">;
+  papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "repo_dibuka" | "kos_baca" | "video" | "pemilikan" | "alat_baris">>;
+  operator?: Pick<Konfig["operator"], "kredit"> & Partial<Pick<Konfig["operator"], "tuntut">>;
   /** The public domain check; absent = the hero has no form and the check page says it is closed. */
   semak?: KonfigSemakHalaman;
 };
@@ -142,6 +142,7 @@ function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: H
     const html = bina(data, { ...asas, pautanLain: b === "en" ? "ms/" : "../", akar: b === "en" ? "" : "../", video });
     const run = binaJalankan(data, {
       ...asas, pautanLain: b === "en" ? "../ms/run/" : "../../run/", akar: b === "en" ? "../" : "../../", kredit: k.operator?.kredit,
+      tuntut: k.operator?.tuntut, repoDibuka: k.papan.repo_dibuka, kosBaca: k.papan.kos_baca,
     });
     const cek = binaSemak(data, { ...asas, pautanLain: b === "en" ? "../ms/check/" : "../../check/", akar: b === "en" ? "../" : "../../" });
     halaman.push({ fail, html });

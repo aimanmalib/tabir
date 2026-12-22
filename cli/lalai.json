@@ -69,10 +69,11 @@
     "henti_baki": 12000
   },
   "operator": {
-    "kredit": 2000,
-    "had_kredit": 5000,
-    "had_bilangan": 5,
-    "nota": "tabir operator"
+    "kredit": 250000,
+    "had_kredit": 500000,
+    "had_bilangan": 20,
+    "nota": "tabir operator",
+    "tuntut": { "kredit": 20000, "url": "https://terminal3.io/products/agent-developer-kit" }
   },
   "semak": {
     "aktif": false,
@@ -169,6 +170,7 @@
     "hari": 14,
     "keluaran": "",
     "pautan_repo": "https://github.com/aimanmalib/tabir",
+    "repo_dibuka": "2026-12-24",
     "had_log": 20000,
     "url_awam": "",
     "video": { "url": "", "tempoh": "" },

@@ -107,6 +107,13 @@ done
       expect(readdirSync(keluar).sort()).toEqual(["check", "check.mp4", "index.html", "ms", "reel.mp4"]);
     });
 
+    it("serves the cover of the check clip as check.jpg", () => {
+      const { keluar, env } = sediakan(null);
+      writeFileSync(join(tmp, "kulit.jpg"), "cover");
+      expect(lari(`${env}\nTABIR_PAPAN_MEDIA_SEMAK_KULIT=${join(tmp, "kulit.jpg")}`, "--jana").status).toBe(0);
+      expect(readFileSync(join(keluar, "check.jpg"), "utf8")).toBe("cover");
+    });
+
     it.each(["check/", "ms/check/"])("fails when the build leaves out %s, a page the public check asks for", (tanpa) => {
       const { env } = sediakan(null, false, tanpa);
       const r = lari(env, "--jana");

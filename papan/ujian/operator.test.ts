@@ -7,7 +7,7 @@ import { kumpul, type Sumber } from "../src/model.ts";
 
 const CONTOH = new URL("../../contoh/papan-sumber.json", import.meta.url);
 const REPO = "https://github.com/example/tabir";
-const KONFIG = { papan: { hari: 14, pautan_repo: REPO }, operator: { kredit: 2000 } };
+const KONFIG = { papan: { hari: 14, pautan_repo: REPO }, operator: { kredit: 2000, tuntut: { kredit: 700, url: "https://claim.example.test/kit" } } };
 const LUAR = `did:t3n:${"c".repeat(40)}`;
 
 const sumber = (operator?: Sumber["operator"]): Sumber => {
@@ -78,5 +78,49 @@ describe("run page", () => {
   it("offers the operator issue form once the repository is public", () => {
     const en = muka(sumber(), true)["run/index.html"] ?? "";
     expect(en).toContain(`${REPO}/issues/new?template=operator.yml`);
+  });
+
+  const dengan = (tambah: object, papanK: object = {}, dijana?: string) => {
+    const s = sumber();
+    if (dijana) s.dijana = dijana;
+    const h = janaHalaman(s, { ...KONFIG, ...tambah, papan: { ...KONFIG.papan, ...papanK } }, { repoAwam: false });
+    return ["run/index.html", "ms/run/index.html"].map((f) => h.find((x) => x.fail === f)?.html ?? "");
+  };
+
+  it("sends a new operator to the free claim before anything else, in three steps", () => {
+    for (const html of dengan({})) {
+      const langkah = html.split('<ol class="langkah">')[1]?.split("</ol>")[0] ?? "";
+      expect(langkah.match(/<li>/g)).toHaveLength(3);
+      expect(langkah.split("</li>")[0]).toContain('href="https://claim.example.test/kit"');
+      expect(langkah.split("</li>")[0]).toContain("700");
+    }
+  });
+
+  it("turns the credits into reads at the measured cost, and leaves the line out without one", () => {
+    const [en, ms] = dengan({}, { kos_baca: { kredit: 41, diukur: "2026-12-17" } });
+    expect(en).toContain("about 41 credits when we measured it on 17 December 2026, so that is roughly 49 reads");
+    expect(ms).toContain("17 Disember 2026");
+    expect(dengan({})[0]).not.toContain("reads.");
+  });
+
+  it("gives the opening day of the source until that day is over", () => {
+    const pada = (d: string) => dengan({}, { repo_dibuka: "2026-12-24" }, d);
+    const [en, ms] = pada("2026-12-24T12:00:00.000Z");
+    expect(en).toContain("opens on 24 December");
+    expect(ms).toContain("dibuka pada 24 Disember");
+    expect(pada("2026-12-25T00:00:00.000Z")[0]).toContain("not public yet");
+  });
+
+  it("offers the public check only while it is open", () => {
+    const semak = { ...(JSON.parse(readFileSync(new URL("../../cli/lalai.json", import.meta.url), "utf8")) as { semak: object }).semak, aktif: true, contoh: "example.com" };
+    for (const html of dengan({ semak })) expect(html).toContain('class="butang" href="../check/"');
+    for (const html of dengan({ semak: { ...semak, aktif: false } })) expect(html).not.toContain('href="../check/"');
+  });
+
+  it("matches the amounts the issue form promises", () => {
+    const baca = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+    const op = JSON.parse(baca("cli/lalai.json")).operator as { kredit: number; tuntut: { kredit: number; url: string } };
+    const borang = baca(".github/ISSUE_TEMPLATE/operator.yml");
+    for (const x of [op.kredit.toLocaleString("en-GB"), op.tuntut.kredit.toLocaleString("en-GB"), op.tuntut.url]) expect(borang).toContain(x);
   });
 });
