@@ -1,0 +1,39 @@
+# Public domain check: the semak/ service in a container of its own, so the dashboard and the watcher do not depend on it.
+# Run through deploy/semak.sh. It gets one agent key and the tenant record as single read-only files, plus the
+# folder with its counts; the tenant key and the rest of the config folder are never mounted.
+name: tabir-semak
+services:
+  tabir-semak:
+    image: ${TABIR_SEMAK_IMEJ:?set by deploy/semak.sh}
+    container_name: tabir-semak
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TABIR_KONFIG: /state/semak/konfig.json
+    volumes:
+      - type: bind
+        source: ${TABIR_SEMAK_KONFIG:?set in deploy/hos.env}/agen/awam.json
+        target: /konfig/agen/awam.json
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${TABIR_SEMAK_KONFIG:?set in deploy/hos.env}/t3.json
+        target: /konfig/t3.json
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${TABIR_SEMAK_STATE:?set in deploy/hos.env}
+        target: /state/semak
+        bind: { create_host_path: false }
+    cpus: 0.5
+    mem_limit: 192m
+    logging: { driver: json-file, options: { max-size: 1m, max-file: "2" } }
+    networks: [proxy]
+
+networks:
+  proxy:
+    external: true
+    name: ${TABIR_PAPAN_RANGKAIAN:?set in deploy/hos.env}
