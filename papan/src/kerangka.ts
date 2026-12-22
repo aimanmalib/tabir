@@ -19,6 +19,8 @@ export interface PilihanKerangka {
   kadKongsi?: { fail: string; lebar: number; tinggi: number };
   /** The hero's pixel world script (papan/src/dunia.js), inlined; "" = the canvas stays still. */
   dunia?: string;
+  /** The domain check script (papan/src/semak.js), inlined on pages that carry the check form. */
+  skripSemak?: string;
 }
 
 export interface IsiKerangka {
@@ -67,7 +69,7 @@ export function bungkus(o: PilihanKerangka, b: IsiKerangka): string {
 <link rel="icon" href="${akar}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${akar}og.png">
 <link rel="alternate" hreflang="${lain}" href="${esc(o.pautanLain)}">
-<script>try{var s=localStorage.getItem("tabir-tema");if(s)document.documentElement.dataset.tema=s}catch(e){}</script>
+<script>document.documentElement.classList.add("js");try{var s=localStorage.getItem("tabir-tema");if(s)document.documentElement.dataset.tema=s}catch(e){}</script>
 <style>${o.css}</style>
 </head>
 <body>
@@ -84,7 +86,7 @@ export function bungkus(o: PilihanKerangka, b: IsiKerangka): string {
 ${b.utama}
 </main>
 <footer class="kaki">${b.kaki}</footer>
-${o.dunia ? `<script>${o.dunia}</script>\n` : ""}<script>document.getElementById("tema").addEventListener("click",function(){var r=document.documentElement,g=r.dataset.tema||(matchMedia("(prefers-color-scheme: dark)").matches?"gelap":"cerah"),n=g==="gelap"?"cerah":"gelap";r.dataset.tema=n;try{localStorage.setItem("tabir-tema",n)}catch(e){}});</script>
+${o.dunia ? `<script>${o.dunia}</script>\n` : ""}${o.skripSemak && b.utama.includes('id="semak-borang"') ? `<script>${o.skripSemak}</script>\n` : ""}<script>document.getElementById("tema").addEventListener("click",function(){var r=document.documentElement,g=r.dataset.tema||(matchMedia("(prefers-color-scheme: dark)").matches?"gelap":"cerah"),n=g==="gelap"?"cerah":"gelap";r.dataset.tema=n;try{localStorage.setItem("tabir-tema",n)}catch(e){}});</script>
 </body>
 </html>
 `;

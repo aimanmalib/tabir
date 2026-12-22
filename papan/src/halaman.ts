@@ -1,6 +1,7 @@
 // One static page per language. All text comes from papan/bahasa; all colour from gaya.css.
 import { binaAlat } from "./alat.ts";
 import { esc, svgCarta } from "./carta.ts";
+import { wiraSemak, type KonfigSemakHalaman } from "./halaman-semak.ts";
 import { bungkus, type PilihanKerangka } from "./kerangka.ts";
 import { KEPUTUSAN, type DataPapan } from "./model.ts";
 import { ejenOperasi } from "./semak.ts";
@@ -10,6 +11,8 @@ export interface PilihanHalaman extends PilihanKerangka {
   pautanRepo: string;
   /** Walkthrough video link and its length as shown ("75 s"); no url = no video section. */
   video?: { url: string; tempoh: string };
+  /** The public domain check's config; absent or not `aktif` = no form in the hero. */
+  semak?: KonfigSemakHalaman;
 }
 
 export const LOKAL = { en: "en-GB", ms: "ms-MY" } as const;
@@ -158,6 +161,7 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   <h1>${wira}</h1>
   <p class="wira-sub">${t("wira.sub", { ejen: nombor(ejenOperasi(d.ejen).length), akaun: d.akaun === null ? "?" : nombor(d.akaun) })}</p>
   ${p ? `<p class="wira-semak">${t("wira.semak", { masa: masa(p.masa) })}</p>` : ""}
+  ${wiraSemak(d, o)}
   ${kreditWira}
   </div>
   <div class="wira-lukisan">${tirai}</div>

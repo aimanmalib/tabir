@@ -29,7 +29,7 @@ html { background: var(--kertas); color: var(--dakwat); -webkit-text-size-adjust
 body { margin: 0; font: 1rem/1.55 var(--sans); font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 a { color: var(--nila); text-underline-offset: .2em; }
 :focus-visible { outline: 2px solid var(--nila); outline-offset: 3px; border-radius: 2px; }
-h1, h2 { font-family: var(--serif); font-weight: 600; font-variant-numeric: oldstyle-nums proportional-nums; letter-spacing: -.01em; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; font-variant-numeric: oldstyle-nums proportional-nums; letter-spacing: -.01em; }
 h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 .sub, .nota, .tiada { color: var(--kelabu); }
 .sub { margin: 0 0 1.25rem; max-width: 64ch; }
@@ -210,6 +210,76 @@ pre code { font-size: .9rem; line-height: 1.6; }
 .kaki > div { border-top: 1px solid var(--garis); padding-top: 2rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; }
 .kaki p { margin: 0; }
 
+/* The public domain check (ADR-0023): one slot to hand a name through, like the contract's slot in the curtain. */
+.js .tanpa-js { display: none; }
+html:not(.js) .perlu-js { display: none; }
+.wira-cuba { margin-top: 1.75rem; max-width: 36rem; }
+.wira-cuba-ayat { margin: 0 0 .9rem; font-size: 1.05rem; max-width: 46ch; }
+.wira-cuba-kiraan { margin: .75rem 0 0; font-size: .95rem; }
+.semak-borang { margin: 0; max-width: 36rem; }
+.wira-cek .semak-borang { margin-top: 1.5rem; }
+.semak-borang label { display: block; margin-bottom: .4rem; font-weight: 600; }
+.semak-baris {
+  display: flex; align-items: center; gap: .35rem; padding: .3rem; max-width: 100%;
+  border: 2px solid var(--dakwat); border-radius: 999px; background: var(--lapik);
+}
+.semak-baris:focus-within { outline: 2px solid var(--nila); outline-offset: 3px; }
+.semak-baris input {
+  flex: 1 1 auto; min-width: 0; min-height: 2.75rem; padding: 0 .9rem; border: 0; background: transparent;
+  color: var(--dakwat); font: 1.06rem var(--mono); caret-color: var(--nila);
+}
+.semak-baris input:focus-visible { outline: none; }
+.semak-baris input::placeholder { color: var(--kelabu); opacity: 1; }
+button.butang { flex: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+button.butang:disabled { cursor: progress; opacity: .75; text-decoration: none; }
+.semak-petunjuk { margin: .5rem 0 0; font-size: .9rem; color: var(--kelabu); }
+.semak-status { display: flex; align-items: center; gap: .6rem; margin: .75rem 0 0; max-width: 52ch; font-size: .95rem; }
+.semak-status:empty { display: none; }
+.semak-status.ralat { color: var(--kesumba); }
+/* While the agent is away: one pixel steps across its desk, in the public agent's colour. */
+.semak-status.sedang::before {
+  content: ""; flex: none; width: 1.5rem; height: .5rem;
+  background: linear-gradient(var(--ej-awam), var(--ej-awam)) 0 0 / .5rem .5rem no-repeat;
+  animation: langkah-semak 1s steps(3, jump-none) infinite alternate;
+}
+@keyframes langkah-semak { to { background-position: 100% 0; } }
+.semak-had, .semak-tutup { margin: 1rem 0 0; max-width: 52ch; font-size: .95rem; color: var(--kelabu); }
+.semak-tutup { color: var(--dakwat); }
+
+.semak-hasil { margin: 1.5rem 0 0; padding: clamp(1rem, 3vw, 1.75rem); max-width: 52rem; background: var(--lapik); border: 1px solid var(--garis); border-radius: .5rem; }
+/* Focus moves here when an answer arrives, for screen readers; it is not a control, so no ring. */
+.semak-hasil:focus { outline: none; }
+.semak-hasil + .bahagian { margin-top: 2.5rem; }
+.hasil-kepala { margin-bottom: 1rem; }
+.hasil-nama { margin: 0; font: 600 clamp(1.3rem, 4vw, 1.9rem)/1.2 var(--mono); overflow-wrap: anywhere; }
+.hasil-masa { margin: .3rem 0 0; color: var(--kelabu); font-size: .92rem; }
+.hasil-senarai { margin: 0; }
+.hasil-baris { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: .25rem 1.5rem; padding: .85rem 0; border-top: 1px solid var(--garis); }
+.hasil-baris dt { font-weight: 600; }
+.hasil-baris dd { margin: 0; min-width: 0; }
+.hasil-ayat { display: flex; align-items: flex-start; gap: .6rem; margin: 0; }
+.k-baik { --semak: var(--hijau); }
+.k-perhati { --semak: var(--kunyit); }
+.k-awas { --semak: var(--kesumba); }
+.k-tiada { --semak: var(--kelabu); }
+.hasil-butir { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin: .5rem 0 0; padding: 0 0 0 1.85rem; }
+.hasil-butir li { display: inline-flex; align-items: baseline; gap: .45rem; min-width: 0; }
+.hasil-butir code { font-size: .86rem; overflow-wrap: anywhere; }
+.hasil-butir.bertanda { flex-direction: column; gap: .35rem; }
+.lencana { font-size: .8rem; padding: 0 .45rem; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
+.lencana-cf { color: var(--nila); }
+.lencana-nampak { color: var(--kunyit); }
+.hasil-nota { margin: 1rem 0 0; max-width: 64ch; font-size: .92rem; color: var(--kelabu); }
+
+.kiraan h3 { font-size: 1.25rem; line-height: 1.25; margin: 2.25rem 0 .3rem; }
+.kiraan-semak .fakta.utama { border-top-color: var(--ej-awam); }
+.kiraan-semak .fakta.ujian { border-top-color: var(--garis); }
+.resit { list-style: none; margin: 0; padding: 0; max-width: 46rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0 2rem; }
+.resit li { display: flex; align-items: center; gap: .6rem; padding: .55rem 0; border-bottom: 1px solid var(--garis); font: .9rem var(--mono); min-width: 0; }
+.resit li::before { content: ""; flex: none; width: .5rem; height: .5rem; background: var(--ej-awam); }
+.resit-seq { font-weight: 600; }
+.resit time { margin-left: auto; color: var(--kelabu); }
+
 @media (max-width: 40rem) {
   .kepala { gap: .5rem; }
   .alat { gap: .35rem; }
@@ -223,6 +293,12 @@ pre code { font-size: .9rem; line-height: 1.6; }
   .senarai-ejen li { grid-template-columns: minmax(0, 1fr); }
   .senarai-ejen code { grid-row: auto; }
   .senarai-ejen .kiraan { text-align: left; }
+  .hasil-baris { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 23rem) {
+  .semak-baris { flex-wrap: wrap; border-radius: 1.4rem; }
+  .semak-baris input { flex-basis: 100%; }
+  .semak-baris .butang { flex: 1 1 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

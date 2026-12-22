@@ -156,10 +156,10 @@ describe("building the sources", () => {
     const s = await binaSumber(new Palsu(log, () => 3), k, SEKARANG);
     expect(s.larian).toEqual([{ masa: "2026-11-16T15:17:40Z", status: "ok", zon: 7 }]);
     const halaman = janaHalaman(s, k);
-    expect(halaman.map((h) => h.fail)).toEqual(["index.html", "ms/index.html", "run/index.html", "ms/run/index.html"]);
+    expect(halaman.map((h) => h.fail)).toEqual(["index.html", "ms/index.html", "run/index.html", "ms/run/index.html", "check/index.html", "ms/check/index.html"]);
     for (const h of halaman) {
       expect(h.html).not.toContain("rahsia-pelanggan");
-      if (!h.fail.includes("run/")) expect(h.html).toContain('class="semakan semakan-sama"');
+      if (!/(run|check)\//.test(h.fail)) expect(h.html).toContain('class="semakan semakan-sama"');
     }
   });
 

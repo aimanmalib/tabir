@@ -7,6 +7,7 @@ import type { T3Klien } from "../../cli/src/klien.ts";
 import { muat, type Konfig } from "../../cli/src/konfig.ts";
 import { PapanBocor, semakData, semakHalaman } from "./kawal.ts";
 import { bina } from "./halaman.ts";
+import { binaSemak, type KonfigSemakHalaman } from "./halaman-semak.ts";
 import { binaJalankan } from "./jalankan.ts";
 import { kumpul, namaZon, type DataPapan, type Sumber } from "./model.ts";
 import { nilaiPemilikan } from "./pemilikan.ts";
@@ -42,6 +43,8 @@ export interface FailSiap {
 type KonfigPapan = {
   papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "kos_baca" | "video" | "pemilikan" | "alat_baris">>;
   operator?: Pick<Konfig["operator"], "kredit">;
+  /** The public domain check; absent = the hero has no form and the check page says it is closed. */
+  semak?: KonfigSemakHalaman;
 };
 
 /** The configured public address with one trailing slash, or "" when none is set. Only https is accepted. */
@@ -123,32 +126,36 @@ function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: H
   const url = urlAwam(k);
   const css = readFileSync(join(AKAR, "src", "gaya.css"), "utf8");
   const dunia = readFileSync(join(AKAR, "src", "dunia.js"), "utf8");
+  const skripSemak = readFileSync(join(AKAR, "src", "semak.js"), "utf8");
   const video = pautanVideo(k);
   const tanda = tandaJenama(readFileSync(join(AKAR, "..", "brand", "logo.svg"), "utf8"));
   const kadKongsi = { fail: KAD_FAIL, ...saizPng(bacaKad()) };
   const en = muatKamusPapan("en");
   const halaman: HalamanSiap[] = [];
   const jalan: HalamanSiap[] = [];
+  const semak: HalamanSiap[] = [];
   for (const b of ["en", "ms"] as const) {
     const kamus = b === "en" ? en : muatKamusPapan("ms");
     semakData(kamus, zon, `bahasa/${b}`);
     const fail = b === "en" ? "index.html" : "ms/index.html";
-    const asas = { bahasa: b, t: dariKamus(kamus, en), css, tanda, pautanRepo: p.repoAwam === false ? "" : k.papan.pautan_repo, urlAwam: url, dunia, kadKongsi };
+    const asas = { bahasa: b, t: dariKamus(kamus, en), css, tanda, pautanRepo: p.repoAwam === false ? "" : k.papan.pautan_repo, urlAwam: url, dunia, kadKongsi, skripSemak, semak: k.semak };
     const html = bina(data, { ...asas, pautanLain: b === "en" ? "ms/" : "../", akar: b === "en" ? "" : "../", video });
     const run = binaJalankan(data, {
       ...asas, pautanLain: b === "en" ? "../ms/run/" : "../../run/", akar: b === "en" ? "../" : "../../", kredit: k.operator?.kredit,
     });
+    const cek = binaSemak(data, { ...asas, pautanLain: b === "en" ? "../ms/check/" : "../../check/", akar: b === "en" ? "../" : "../../" });
     halaman.push({ fail, html });
     jalan.push({ fail: fail.replace("index.html", "run/index.html"), html: run });
+    semak.push({ fail: fail.replace("index.html", "check/index.html"), html: cek });
   }
   // The public address is the owner's own choice and may sit in a watched zone; everything else is checked.
-  for (const h of [...halaman, ...jalan]) semakHalaman(url ? h.html.replaceAll(url, "") : h.html, zon, h.fail);
-  // Dashboards first, then the run pages.
-  return { halaman: [...halaman, ...jalan], data, zon };
+  for (const h of [...halaman, ...jalan, ...semak]) semakHalaman(url ? h.html.replaceAll(url, "") : h.html, zon, h.fail);
+  // Dashboards first, then the run pages, then the check pages.
+  return { halaman: [...halaman, ...jalan, ...semak], data, zon };
 }
 
 /**
- * Every file of the published folder: both pages, the counts as data.json, the icon, the two share images and robots.txt.
+ * Every file of the published folder: the dashboard, run and check pages, the counts as data.json, the icon, the two share images and robots.txt.
  * Throws before anything is returned if a zone, host or IP would leak.
  */
 export function janaKeluaran(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): FailSiap[] {

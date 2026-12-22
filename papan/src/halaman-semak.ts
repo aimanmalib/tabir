@@ -1,0 +1,132 @@
+// The public domain check on the published pages (ADR-0023): the form in the dashboard hero, and the check page
+// (/check/, /ms/check/) with the answer, the visitor counts and the log receipts. The form posts with fetch from
+// papan/src/semak.js (inlined); the page's own form-action stays 'none' and the input has no name, so the domain can
+// never travel in an address. Text from papan/bahasa; the example name, limits and Cloudflare ranges from the config.
+import type { KonfigSemak } from "../../cli/src/konfig.ts";
+import { esc } from "./carta.ts";
+import { LOKAL, tiraiDunia, type PilihanHalaman } from "./halaman.ts";
+import { bungkus } from "./kerangka.ts";
+import type { DataPapan } from "./model.ts";
+
+/** The part of the `semak` config the pages need. Absent = the check is not offered (form hidden). */
+export type KonfigSemakHalaman = Pick<KonfigSemak, "aktif" | "contoh" | "cloudflare" | "had">;
+
+export interface PilihanSemakHalaman extends Omit<PilihanHalaman, "video"> {
+  semak?: KonfigSemakHalaman;
+}
+
+/** Sentences the browser script needs; the build fills what it knows (example, limits), the script the rest. */
+const KUNCI_KLIEN = [
+  "butang", "butang_sibuk", "kosong", "tunggu", "rangkaian", "lambat", "masa", "simpan", "gagal", "waris",
+  "label_nama", "label_alamat", "label_ipv6", "label_mel", "label_spf", "label_dmarc", "label_caa", "label_dnssec",
+  "tiada_wujud", "alamat_tiada", "alamat_cf", "alamat_cf_satu", "alamat_nampak", "tanda_cf", "tanda_nampak",
+  "mel_ada", "mel_ada_satu", "mel_menolak", "mel_tiada",
+  "spf_fail", "spf_softfail", "spf_neutral", "spf_redirect", "spf_pass", "spf_tiada", "spf_berganda",
+  "dmarc_reject", "dmarc_quarantine", "dmarc_none", "dmarc_tiada", "dmarc_berganda",
+  "caa_tiada", "caa_tak_terhad", "caa_tiada_siapa", "caa_terhad", "caa_terhad_satu",
+  "dnssec_ada", "dnssec_tiada", "tidak_diketahui",
+] as const;
+
+/** Whether the pages offer the check: only with a config that switches it on and names an example. */
+export const semakDibuka = (s?: KonfigSemakHalaman): s is KonfigSemakHalaman => !!s && s.aktif === true && !!s.contoh;
+
+/** JSON for a `<script type="application/json">` block: nothing in it can close the element. */
+const jsonSkrip = (v: unknown) => JSON.stringify(v).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
+
+/** The form and its data block. `ke` = hand the name to the check page there instead of checking in place. */
+export function borangSemak(o: Pick<PilihanSemakHalaman, "bahasa" | "t" | "akar">, s: KonfigSemakHalaman, ke?: string): string {
+  const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
+  const saat = Math.ceil((s.had.jeda_ms + s.had.masa_ms) / 1000);
+  const teks = Object.fromEntries(KUNCI_KLIEN.map((k) => [k, o.t(`semak.${k}`, { contoh: s.contoh, s: saat })]));
+  const data = {
+    bahasa: o.bahasa,
+    api: `${o.akar ?? ""}check/api`,
+    ...(ke ? { ke } : {}),
+    // The client gives up a little after the service would: its own wait plus the pause before a check.
+    masa_ms: s.had.masa_ms + s.had.jeda_ms + 10_000,
+    julat: s.cloudflare.julat,
+    teks,
+  };
+  return `<form id="semak-borang" class="semak-borang perlu-js" method="post" novalidate>
+    <label for="semak-domain">${t("semak.label")}</label>
+    <div class="semak-baris">
+      <input id="semak-domain" type="text" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="253" placeholder="${esc(s.contoh)}" aria-describedby="semak-petunjuk">
+      <button type="submit" class="butang">${t("semak.butang")}</button>
+    </div>
+    <p id="semak-petunjuk" class="semak-petunjuk">${t("semak.petunjuk", { contoh: s.contoh })}</p>
+    <p id="semak-status" class="semak-status" role="status" aria-live="polite"></p>
+  </form>
+  <script type="application/json" id="semak-data">${jsonSkrip(data)}</script>`;
+}
+
+/** The hero's invitation on the dashboard: one sentence, the form, and the counts so far. Empty while the check is off. */
+export function wiraSemak(d: DataPapan, o: PilihanSemakHalaman): string {
+  const s = o.semak;
+  if (!semakDibuka(s)) return "";
+  const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
+  const nombor = (n: number) => n.toLocaleString(LOKAL[o.bahasa]);
+  const kiraan = d.semak && d.semak.semakan > 0
+    ? `<p class="wira-cuba-kiraan"><a href="check/#kiraan">${t("semak.wira_kiraan", { n: nombor(d.semak.semakan), m: nombor(d.semak.pelawat) })}</a></p>` : "";
+  return `<div class="wira-cuba">
+  <p class="wira-cuba-ayat">${t("semak.wira_ayat")}</p>
+  ${borangSemak(o, s, "check/")}
+  <p class="tanpa-js"><a class="butang" href="check/">${t("semak.wira_pautan")}</a></p>
+  ${kiraan}
+  </div>`;
+}
+
+/** The check page. Without the check switched on it still shows the counts and receipts, with a sentence saying so. */
+export function binaSemak(d: DataPapan, o: PilihanSemakHalaman): string {
+  const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
+  const nombor = (n: number) => n.toLocaleString(LOKAL[o.bahasa]);
+  const labelHari = (h: string) =>
+    new Intl.DateTimeFormat(LOKAL[o.bahasa], { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(h));
+  const masa = (iso: string) => o.t("masa.utc", { masa: iso.slice(0, 16).replace("T", " ") });
+  const s = o.semak;
+  const buka = semakDibuka(s);
+  const KOD = "\u0000";
+
+  const borang = buka
+    ? `${borangSemak(o, s)}
+  <p class="tanpa-js">${t("semak.tanpa_js")}</p>
+  <p class="semak-had">${t("semak.had", { sejam: nombor(s.had.sejam_pelawat), jeda: nombor(Math.round(s.had.jeda_ms / 1000)) })}</p>`
+    : `<p class="semak-tutup">${t("semak.tutup")}</p>`;
+
+  const ds = d.semak;
+  const fakta = !ds ? `<p class="tiada">${t("semak.kiraan_tiada")}</p>` : `<dl class="grid-fakta kiraan-semak">${[
+    ["semak.kiraan_semakan", ds.semakan, t("semak.kiraan_mula", { hari: labelHari(ds.mula) }), "utama"],
+    ["semak.kiraan_pelawat", ds.pelawat, t("semak.kiraan_pelawat_nota"), "utama"],
+    ["semak.kiraan_ujian", ds.ujian, t("semak.kiraan_ujian_nota"), "ujian"],
+  ].map(([k, n, nota, kelas]) =>
+    `<div class="fakta ${kelas}"><dt>${t(String(k))}</dt><dd class="angka">${nombor(Number(n))}</dd><dd class="nota">${nota}</dd></div>`).join("")}</dl>`;
+
+  const baris = ds?.baris ?? [];
+  const resit = baris.length === 0
+    ? `<p class="tiada">${t("semak.resit_kosong")}</p>`
+    : `<ol class="resit">${baris.map((b) =>
+      `<li aria-label="${t("semak.resit_label", { seq: b.seq_no, masa: masa(b.masa) })}"><span class="resit-seq">#${esc(String(b.seq_no))}</span><time datetime="${esc(b.masa)}">${esc(masa(b.masa))}</time></li>`).join("")}</ol>`;
+
+  const utama = `<section class="wira wira-cek">
+  <div class="wira-teks">
+  <h1>${t("semak.tajuk")}</h1>
+  <p class="wira-sub">${t("semak.sub")}</p>
+  ${borang}
+  </div>
+  <div class="wira-lukisan">${tiraiDunia(d, o)}</div>
+</section>
+<div id="semak-hasil" class="semak-hasil" tabindex="-1" hidden></div>
+<section id="kiraan" class="bahagian kiraan">
+  <h2>${t("semak.kiraan_tajuk")}</h2>
+  <p class="sub">${t("semak.kiraan_sub")}</p>
+  ${fakta}
+  <h3>${t("semak.resit_tajuk")}</h3>
+  <p class="sub">${t("semak.resit_sub", { arahan: KOD }).replace(KOD, "<code>tabir log</code>")}</p>
+  ${resit}
+</section>`;
+  return bungkus(o, {
+    tajuk: "semak.laman_tajuk", perihal: "semak.laman_perihal", langkau: { kunci: "semak.langkau", ke: buka ? "semak-domain" : "kiraan" },
+    laluan: "check/", nav: { href: "../", panjang: "jalankan.nav_papan", pendek: "jalankan.nav_papan_pendek" }, rumah: "../",
+    utama,
+    kaki: `<div><p>${t("kaki.dijana", { masa: masa(d.dijana) })}</p></div>`,
+  });
+}

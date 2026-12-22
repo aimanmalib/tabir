@@ -197,7 +197,7 @@ describe("page", () => {
       expect(h.html).not.toContain(KONFIG.papan.pautan_repo);
       expect(h.html).not.toContain("git clone");
     }
-    for (const h of halaman(true).filter((x) => !x.fail.includes("run/"))) expect(h.html).toContain(`git clone ${KONFIG.papan.pautan_repo}`);
+    for (const h of halaman(true).filter((x) => !x.fail.includes("run/") && !x.fail.includes("check/"))) expect(h.html).toContain(`git clone ${KONFIG.papan.pautan_repo}`);
   });
 });
 

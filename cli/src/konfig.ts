@@ -88,6 +88,8 @@ export interface KonfigSemak {
   cloudflare: { sumber: string; diambil: string; julat: string[] };
   /** Newest log rows shown as receipts. */
   papar_baris: number;
+  /** Example name shown beside the check form (a reserved name; RFC 2606). */
+  contoh: string;
 }
 
 export interface KonfigSiasat {

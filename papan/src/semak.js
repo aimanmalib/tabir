@@ -1,0 +1,348 @@
+// The public domain check in the browser (ADR-0023), inlined into the dashboard and the check page by jana.ts.
+// Plain browser JS, no imports, no regex lookbehind (Safari < 16.4). The name a visitor types goes in a POST body
+// only: never into the address bar, the history or a query string. From the dashboard hero it is handed to the check
+// page through sessionStorage and removed as soon as it is read. Every sentence comes from the page's language file
+// (the JSON block `semak-data`); answers are written with textContent, so nothing from the network is parsed as HTML.
+/* global document, location */
+(function (g) {
+  "use strict";
+  var SIMPAN = "tabir-semak-domain";
+  var SVG = "http://www.w3.org/2000/svg";
+
+  /** `{x}` placeholders filled from `nilai`; unknown ones stay as written. */
+  function isi(templat, nilai) {
+    return String(templat || "").replace(/\{(\w+)\}/g, function (m, n) {
+      return nilai && Object.prototype.hasOwnProperty.call(nilai, n) ? String(nilai[n]) : m;
+    });
+  }
+
+  /** What the visitor typed, as a bare name: scheme, login, port, path, query and the final dot dropped. */
+  function bersih(teks) {
+    var s = String(teks || "").trim().toLowerCase();
+    s = s.replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
+    s = s.split(/[/?#\s]/)[0];
+    var at = s.lastIndexOf("@");
+    if (at >= 0) s = s.slice(at + 1);
+    s = s.replace(/:\d*$/, "").replace(/\.+$/, "");
+    return s;
+  }
+
+  function ip4(s) {
+    var p = String(s).split(".");
+    if (p.length !== 4) return null;
+    var n = [];
+    for (var i = 0; i < 4; i++) {
+      if (!/^\d{1,3}$/.test(p[i]) || +p[i] > 255) return null;
+      n.push(+p[i]);
+    }
+    return n;
+  }
+
+  /** An IPv6 address as eight 16-bit groups, or null. */
+  function ip6(s) {
+    var t = String(s).toLowerCase();
+    if (t.indexOf(":") < 0 || !/^[0-9a-f:.]+$/.test(t)) return null;
+    var dua = t.split("::");
+    if (dua.length > 2) return null;
+    var kumpul = function (bahagian) {
+      if (!bahagian) return [];
+      var out = [];
+      var k = bahagian.split(":");
+      for (var i = 0; i < k.length; i++) {
+        var v = ip4(k[i]);
+        if (v && i === k.length - 1) { out.push(v[0] * 256 + v[1], v[2] * 256 + v[3]); continue; }
+        if (!/^[0-9a-f]{1,4}$/.test(k[i])) return null;
+        out.push(parseInt(k[i], 16));
+      }
+      return out;
+    };
+    var kiri = kumpul(dua[0]);
+    var kanan = dua.length === 2 ? kumpul(dua[1]) : [];
+    if (!kiri || !kanan) return null;
+    var kosong = 8 - kiri.length - kanan.length;
+    if ((dua.length === 2 && kosong < 1) || (dua.length === 1 && kosong !== 0)) return null;
+    var semua = kiri.slice();
+    for (var z = 0; z < kosong; z++) semua.push(0);
+    return semua.concat(kanan);
+  }
+
+  /** Whether `alamat` lies in any of the CIDR ranges (IPv4 and IPv6 mixed). */
+  function dalamJulat(alamat, julat) {
+    var a4 = ip4(alamat);
+    var a6 = a4 ? null : ip6(alamat);
+    if (!a4 && !a6) return false;
+    for (var j = 0; j < (julat || []).length; j++) {
+      var bahagian = String(julat[j]).split("/");
+      var bit = parseInt(bahagian[1], 10);
+      var asas = a4 ? ip4(bahagian[0]) : ip6(bahagian[0]);
+      if (!asas || isNaN(bit)) continue;
+      var lebar = a4 ? 8 : 16;
+      var a = a4 || a6;
+      var sama = true;
+      for (var i = 0; i < a.length && bit > 0 && sama; i++) {
+        var ambil = Math.min(bit, lebar);
+        var topeng = ((1 << ambil) - 1) << (lebar - ambil);
+        if ((a[i] & topeng) !== (asas[i] & topeng)) sama = false;
+        bit -= ambil;
+      }
+      if (sama) return true;
+    }
+    return false;
+  }
+
+  var MARKAH = { baik: "baik", perhati: "perhati", awas: "awas", tiada: "tiada" };
+
+  /**
+   * One answer as rows of plain sentences: `{ kunci, keadaan, ayat, butir: [{ teks, tanda?, tandaKelas? }] }`.
+   * `keadaan` picks the mark and colour (baik, perhati, awas, tiada). Pure, so the sentences are tested without a DOM.
+   */
+  function tafsir(s, teks, julat) {
+    var t = function (k, n) { return isi(teks[k] || k, n); };
+    var baris = [];
+    if (!s || s.wujud !== true) {
+      baris.push({ kunci: "nama", keadaan: MARKAH.tiada, ayat: t("tiada_wujud"), butir: [] });
+      return baris;
+    }
+    var al = s.alamat || {};
+    var semua = (al.ipv4 || []).concat(al.ipv6 || []);
+    var luar = semua.filter(function (a) { return !dalamJulat(a, julat); });
+    baris.push({
+      kunci: "alamat",
+      keadaan: semua.length === 0 ? MARKAH.tiada : luar.length === 0 ? MARKAH.baik : MARKAH.perhati,
+      ayat: semua.length === 0 ? t("alamat_tiada")
+        : luar.length === 0 ? t(semua.length === 1 ? "alamat_cf_satu" : "alamat_cf", { n: semua.length })
+        : t("alamat_nampak", { n: luar.length, m: semua.length }),
+      butir: semua.map(function (a) {
+        var cf = luar.indexOf(a) < 0;
+        return { teks: a, tanda: t(cf ? "tanda_cf" : "tanda_nampak"), tandaKelas: cf ? "cf" : "nampak" };
+      }),
+    });
+
+    var mel = s.mel || { status: "tidak_diketahui" };
+    var pelayan = mel.pelayan || [];
+    baris.push({
+      kunci: "mel",
+      keadaan: mel.status === "ada" ? MARKAH.baik : MARKAH.tiada,
+      ayat: mel.status === "ada" ? t(pelayan.length === 1 ? "mel_ada_satu" : "mel_ada", { n: pelayan.length })
+        : mel.status === "menolak" ? t("mel_menolak") : mel.status === "tiada" ? t("mel_tiada") : t("tidak_diketahui"),
+      butir: mel.status === "ada" ? pelayan.map(function (p) { return { teks: p }; }) : [],
+    });
+
+    var spf = s.spf || { status: "tidak_diketahui" };
+    var SPF = { fail: MARKAH.baik, softfail: MARKAH.perhati, neutral: MARKAH.perhati, redirect: MARKAH.tiada, pass: MARKAH.awas };
+    baris.push({
+      kunci: "spf",
+      keadaan: spf.status === "ada" ? (SPF[spf.dasar] || MARKAH.tiada)
+        : spf.status === "berganda" ? MARKAH.awas : spf.status === "tiada" ? MARKAH.perhati : MARKAH.tiada,
+      ayat: spf.status === "ada" ? t("spf_" + (SPF[spf.dasar] ? spf.dasar : "neutral"))
+        : spf.status === "berganda" ? t("spf_berganda") : spf.status === "tiada" ? t("spf_tiada") : t("tidak_diketahui"),
+      butir: [],
+    });
+
+    var dm = s.dmarc || { status: "tidak_diketahui" };
+    var DM = { reject: MARKAH.baik, quarantine: MARKAH.baik, none: MARKAH.perhati };
+    var warisDm = dm.naik > 0 ? " " + t("waris") : "";
+    baris.push({
+      kunci: "dmarc",
+      keadaan: dm.status === "ada" ? (DM[dm.dasar] || MARKAH.perhati)
+        : dm.status === "berganda" ? MARKAH.awas : dm.status === "tiada" ? MARKAH.perhati : MARKAH.tiada,
+      ayat: (dm.status === "ada" ? t("dmarc_" + (DM[dm.dasar] ? dm.dasar : "none"))
+        : dm.status === "berganda" ? t("dmarc_berganda") : dm.status === "tiada" ? t("dmarc_tiada") : t("tidak_diketahui"))
+        + (dm.status === "ada" || dm.status === "berganda" ? warisDm : ""),
+      butir: [],
+    });
+
+    var caa = s.caa || { status: "tidak_diketahui" };
+    var pengeluar = caa.pengeluar || [];
+    var caaAyat = caa.status === "tiada" ? t("caa_tiada")
+      : caa.status !== "ada" ? t("tidak_diketahui")
+      : !caa.terhad ? t("caa_tak_terhad")
+      : pengeluar.length === 0 ? t("caa_tiada_siapa")
+      : t(pengeluar.length === 1 ? "caa_terhad_satu" : "caa_terhad", { n: pengeluar.length });
+    baris.push({
+      kunci: "caa",
+      keadaan: caa.status === "ada" ? (caa.terhad ? MARKAH.baik : MARKAH.perhati) : caa.status === "tiada" ? MARKAH.perhati : MARKAH.tiada,
+      ayat: caaAyat + (caa.status === "ada" && caa.naik > 0 ? " " + t("waris") : ""),
+      butir: caa.status === "ada" && caa.terhad ? pengeluar.map(function (p) { return { teks: p }; }) : [],
+    });
+
+    var ds = s.dnssec || "tidak_diketahui";
+    baris.push({
+      kunci: "dnssec",
+      keadaan: ds === "ada" ? MARKAH.baik : ds === "tiada" ? MARKAH.perhati : MARKAH.tiada,
+      ayat: ds === "ada" ? t("dnssec_ada") : ds === "tiada" ? t("dnssec_tiada") : t("tidak_diketahui"),
+      butir: [],
+    });
+    return baris;
+  }
+
+  /**
+   * One POST to the check service. Resolves `{ ok: true, jawapan }` or `{ ok: false, mesej, kod }`; the service's own
+   * sentence is shown when it sent one, the page's otherwise. The name is in the body; the address never changes.
+   */
+  function hantar(api, domain, bahasa, teks, ambil, masaMs) {
+    var kawal = typeof AbortController === "function" ? new AbortController() : null;
+    var jam = kawal && masaMs ? setTimeout(function () { kawal.abort(); }, masaMs) : null;
+    var tamat = function (h) { if (jam) clearTimeout(jam); return h; };
+    return ambil(api, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ domain: domain, bahasa: bahasa }),
+      cache: "no-store",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      signal: kawal ? kawal.signal : undefined,
+    }).then(function (r) {
+      return r.json().then(function (j) { return { r: r, j: j }; }, function () { return { r: r, j: null }; });
+    }).then(function (x) {
+      if (x.r.ok && x.j && x.j.semakan) return tamat({ ok: true, jawapan: x.j });
+      var mesej = x.j && typeof x.j.mesej === "string" && x.j.mesej ? x.j.mesej : teks.rangkaian;
+      return tamat({ ok: false, mesej: mesej, kod: x.j && x.j.kod ? String(x.j.kod) : "rangkaian" });
+    }, function (e) {
+      return tamat({ ok: false, mesej: e && e.name === "AbortError" ? teks.lambat : teks.rangkaian, kod: "rangkaian" });
+    });
+  }
+
+  function el(doc, nama, kelas, teks) {
+    var e = doc.createElement(nama);
+    if (kelas) e.className = kelas;
+    if (teks !== undefined) e.textContent = teks;
+    return e;
+  }
+
+  var LAKAR = {
+    baik: "M3.5 8.5l3 3 6-7",
+    perhati: "M4 8h8",
+    awas: "M8 3.5v5.5M8 12v.5",
+    tiada: "M5.5 8h.01M8 8h.01M10.5 8h.01",
+  };
+
+  function markah(doc, keadaan) {
+    var s = doc.createElementNS(SVG, "svg");
+    s.setAttribute("class", "ikon-semak");
+    s.setAttribute("viewBox", "0 0 16 16");
+    s.setAttribute("aria-hidden", "true");
+    var p = doc.createElementNS(SVG, "path");
+    p.setAttribute("d", LAKAR[keadaan] || LAKAR.tiada);
+    s.appendChild(p);
+    return s;
+  }
+
+  /** Write one answer into the result area. */
+  function lukis(doc, kotak, domain, jawapan, cfg) {
+    var teks = cfg.teks;
+    var s = jawapan.semakan;
+    kotak.textContent = "";
+    var kepala = el(doc, "div", "hasil-kepala");
+    kepala.appendChild(el(doc, "p", "hasil-nama", domain));
+    var masa = String(jawapan.masa || "").slice(0, 16).replace("T", " ");
+    kepala.appendChild(el(doc, "p", "hasil-masa", isi(teks.masa, { masa: masa, n: s.pertanyaan || 0 })));
+    kotak.appendChild(kepala);
+    var dl = el(doc, "dl", "hasil-senarai");
+    var baris = tafsir(s, teks, cfg.julat);
+    for (var i = 0; i < baris.length; i++) {
+      var b = baris[i];
+      var div = el(doc, "div", "hasil-baris k-" + b.keadaan);
+      div.appendChild(el(doc, "dt", "", teks["label_" + b.kunci] || b.kunci));
+      var dd = el(doc, "dd");
+      var ayat = el(doc, "p", "hasil-ayat");
+      ayat.appendChild(markah(doc, b.keadaan));
+      ayat.appendChild(el(doc, "span", "", b.ayat));
+      dd.appendChild(ayat);
+      if (b.butir.length) {
+        var ul = el(doc, "ul", "hasil-butir" + (b.butir[0].tanda ? " bertanda" : ""));
+        for (var k = 0; k < b.butir.length; k++) {
+          var li = el(doc, "li");
+          li.appendChild(el(doc, "code", "", b.butir[k].teks));
+          if (b.butir[k].tanda) li.appendChild(el(doc, "span", "lencana lencana-" + b.butir[k].tandaKelas, b.butir[k].tanda));
+          ul.appendChild(li);
+        }
+        dd.appendChild(ul);
+      }
+      div.appendChild(dd);
+      dl.appendChild(div);
+    }
+    kotak.appendChild(dl);
+    var gagal = s.gagal || [];
+    if (gagal.length) {
+      kotak.appendChild(el(doc, "p", "hasil-nota", isi(teks.gagal, {
+        n: gagal.length, bahagian: gagal.map(function (g) { return teks["label_" + g] || g; }).join(", "),
+      })));
+    }
+    kotak.appendChild(el(doc, "p", "hasil-nota", teks.simpan));
+  }
+
+  function mula(doc) {
+    var dataEl = doc.getElementById("semak-data");
+    if (!dataEl) return;
+    var cfg;
+    try { cfg = JSON.parse(dataEl.textContent || "{}"); } catch { return; }
+    var borang = doc.getElementById("semak-borang");
+    if (!borang) return;
+    var medan = borang.querySelector("input");
+    var butang = borang.querySelector("button");
+    var status = doc.getElementById("semak-status");
+    var kotak = doc.getElementById("semak-hasil");
+    var sibuk = false;
+
+    var tunjuk = function (teks, kelas) {
+      if (!status) return;
+      status.textContent = teks;
+      status.className = "semak-status" + (kelas ? " " + kelas : "");
+    };
+
+    var jalan = function (domain) {
+      if (sibuk) return;
+      sibuk = true;
+      butang.disabled = true;
+      butang.textContent = cfg.teks.butang_sibuk;
+      borang.setAttribute("aria-busy", "true");
+      if (kotak) { kotak.textContent = ""; kotak.hidden = true; }
+      tunjuk(cfg.teks.tunggu, "sedang");
+      hantar(cfg.api, domain, cfg.bahasa, cfg.teks, g.fetch.bind(g), cfg.masa_ms).then(function (h) {
+        sibuk = false;
+        butang.disabled = false;
+        butang.textContent = cfg.teks.butang;
+        borang.removeAttribute("aria-busy");
+        if (h.ok && kotak) {
+          tunjuk("", "");
+          lukis(doc, kotak, domain, h.jawapan, cfg);
+          kotak.hidden = false;
+          if (kotak.focus) kotak.focus();
+        } else {
+          tunjuk(h.mesej, "ralat");
+        }
+      });
+    };
+
+    borang.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var domain = bersih(medan.value);
+      if (!domain || domain.indexOf(".") < 0) {
+        tunjuk(cfg.teks.kosong, "ralat");
+        medan.focus();
+        return;
+      }
+      medan.value = domain;
+      if (cfg.ke) {
+        // From the dashboard: hand the name over in this tab's storage, not in the address.
+        try { sessionStorage.setItem(SIMPAN, domain); } catch { /* private mode: the check page asks again */ }
+        location.assign(cfg.ke);
+        return;
+      }
+      jalan(domain);
+    });
+
+    if (!cfg.ke) {
+      var dibawa;
+      try { dibawa = sessionStorage.getItem(SIMPAN); sessionStorage.removeItem(SIMPAN); } catch { dibawa = null; }
+      if (dibawa) {
+        medan.value = dibawa;
+        jalan(dibawa);
+      }
+    }
+  }
+
+  g.TabirSemak = { isi: isi, bersih: bersih, dalamJulat: dalamJulat, tafsir: tafsir, hantar: hantar, lukis: lukis };
+  if (typeof document !== "undefined") mula(document);
+})(globalThis);

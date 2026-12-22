@@ -10,7 +10,21 @@ without holding a token, and every number comes from the Terminal 3 audit log, n
 - **Job:** show the claim (no token on disk), then the evidence (calls per agent per day, denied calls, changes found
   and how they were judged), then the method (how often agents run and why).
 - **Not a console.** Nothing is clickable except the language switch, the theme switch, the disclosures (data table,
-  questions), the video link and the repository link.
+  questions), the video link, the repository link and the public domain check (below).
+
+## The public domain check (`/check/`, ADR-0023)
+
+One form, one job: type a domain, get plain sentences back. On the dashboard it sits in the hero under the claim, as
+the page's one primary button; it hands the name to `/check/` through the tab's session storage (never the address)
+and the check page asks the service. The field and its button are a single slot outlined in ink, the same idea as the
+contract's slot in the curtain. While the agent works, one pixel in the public agent's umber steps along the status
+line. The answer is one flat panel: the name in monospace, the time and DNS questions asked, then one row per part
+(web addresses, mail, SPF, `DMARC`, CAA, `DNSSEC`) with a drawn mark (tick, dash, exclamation, dots) whose colour
+follows the state, and each address tagged Cloudflare or visible. Below: visitor checks, visitors and our own tests as
+figures, and the newest visitor checks as log number and time (rebuilt hourly). Text in `papan/bahasa`; the example
+name, limits and Cloudflare's ranges in the `semak` config (`semak.aktif` false = no form, the page says it is closed).
+Without JavaScript the hero shows a link and the check page a sentence. The browser script (`papan/src/semak.js`)
+writes answers with `textContent` only.
 
 ## Concept: the veil, lived in
 
@@ -88,7 +102,9 @@ one still frame. No blur or backdrop filter anywhere, animated or not (WebKit cr
 
 - No zone name, IP address, client name or DNS record content appears on the page. The generator refuses to write
   the page if any string in its input looks like a hostname or an IP, or matches a zone name it was given.
-- Two static pages: `index.html` (English) and `ms/index.html` (Malay). The language switch is a plain link.
+- Static pages in two languages: the dashboard (`index.html`, `ms/index.html`), the run page (`run/`) and the check
+  page (`check/`). The language switch is a plain link. The only addresses a page carries are Cloudflare's published
+  ranges in the check page's data block (config, dated); a visitor's own answer is drawn in their browser only.
 - Text comes only from `papan/bahasa/{en,ms}.json` (same keys).
 - Light and dark follow the system; the theme switch overrides and remembers the choice in local storage.
 - Must fit 320 px wide without horizontal scroll; tested in Chromium and WebKit (iPhone 13).
