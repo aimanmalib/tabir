@@ -21,6 +21,8 @@ export interface PilihanKerangka {
   dunia?: string;
   /** The domain check script (papan/src/semak.js), inlined on pages that carry the check form. */
   skripSemak?: string;
+  /** The domain watch script (papan/src/pantau.js), inlined on pages that carry its data block; it needs skripSemak first. */
+  skripPantau?: string;
 }
 
 export interface IsiKerangka {
@@ -35,6 +37,8 @@ export interface IsiKerangka {
   /** Home link on the brand, relative to this page. */
   rumah: string;
   utama: string;
+  /** Keep the page out of search results: it means nothing without a personal link. */
+  tersorok?: boolean;
   kaki: string;
 }
 
@@ -53,6 +57,8 @@ export function bungkus(o: PilihanKerangka, b: IsiKerangka): string {
 <meta name="twitter:image" content="${esc(url + imej.fail)}">`;
   // A wide image gets the large card; the square icon fallback keeps the small one.
   const jenisKad = url && imej.lebar > imej.tinggi ? "summary_large_image" : "summary";
+  const pantau = b.utama.includes('id="pantau-data"');
+  const semak = pantau || b.utama.includes('id="semak-borang"');
   const lain = o.bahasa === "en" ? "ms" : "en";
   return `<!doctype html>
 <html lang="${o.bahasa}">
@@ -61,7 +67,7 @@ export function bungkus(o: PilihanKerangka, b: IsiKerangka): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${t(b.tajuk)}</title>
 <meta name="description" content="${t(b.perihal)}">
-<meta name="color-scheme" content="light dark">
+${b.tersorok ? '<meta name="robots" content="noindex">\n' : ""}<meta name="color-scheme" content="light dark">
 <meta property="og:title" content="${t(b.tajuk)}">
 <meta property="og:description" content="${t(b.perihal)}">
 <meta property="og:locale" content="${o.bahasa === "en" ? "en_GB" : "ms_MY"}">
@@ -82,11 +88,11 @@ export function bungkus(o: PilihanKerangka, b: IsiKerangka): string {
     <button type="button" id="tema" aria-label="${t("laman.tema")}" title="${t("laman.tema")}"><span class="ikon-tema" aria-hidden="true"></span></button>
   </nav>
 </header>
-<main>
+<main id="utama">
 ${b.utama}
 </main>
 <footer class="kaki">${b.kaki}</footer>
-${o.dunia ? `<script>${o.dunia}</script>\n` : ""}${o.skripSemak && b.utama.includes('id="semak-borang"') ? `<script>${o.skripSemak}</script>\n` : ""}<script>document.getElementById("tema").addEventListener("click",function(){var r=document.documentElement,g=r.dataset.tema||(matchMedia("(prefers-color-scheme: dark)").matches?"gelap":"cerah"),n=g==="gelap"?"cerah":"gelap";r.dataset.tema=n;try{localStorage.setItem("tabir-tema",n)}catch(e){}});</script>
+${o.dunia ? `<script>${o.dunia}</script>\n` : ""}${o.skripSemak && semak ? `<script>${o.skripSemak}</script>\n` : ""}${o.skripPantau && pantau ? `<script>${o.skripPantau}</script>\n` : ""}<script>document.getElementById("tema").addEventListener("click",function(){var r=document.documentElement,g=r.dataset.tema||(matchMedia("(prefers-color-scheme: dark)").matches?"gelap":"cerah"),n=g==="gelap"?"cerah":"gelap";r.dataset.tema=n;try{localStorage.setItem("tabir-tema",n)}catch(e){}});</script>
 </body>
 </html>
 `;

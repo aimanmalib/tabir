@@ -1,4 +1,4 @@
-// Counts that must survive a restart: checks made today and visitors today.
+// Counts that must survive a restart: checks made, visitors and watches asked for today.
 // Two files in one folder: `hari.json` (private to the service, replaced each
 // day) and the visitors-per-day file the dashboard reads (counts only).
 import { createHmac, randomBytes } from "node:crypto";
@@ -14,6 +14,8 @@ interface Hari {
   semakan: number;
   /** Salted hashes of today's visitors. */
   pelawat: string[];
+  /** Watches asked for today, by salted hash. Absent = none. */
+  pantau?: Record<string, number>;
 }
 
 function baca<T>(fail: string): T | null {
@@ -76,6 +78,18 @@ export class Kira {
     this.pusing();
     tulis(this.failHari, { ...this.h, semakan: this.h.semakan + 1 });
     this.h.semakan++;
+  }
+
+  pantauHariIni(kunci: string): number {
+    return this.h.pantau?.[this.cincang(kunci)] ?? 0;
+  }
+
+  /** Count one watch BEFORE its request is written, for the same reason. */
+  tambahPantau(kunci: string): void {
+    const c = this.cincang(kunci);
+    const pantau = { ...this.h.pantau, [c]: (this.h.pantau?.[c] ?? 0) + 1 };
+    tulis(this.failHari, { ...this.h, pantau });
+    this.h.pantau = pantau;
   }
 
   /** Count a visitor whose check was answered, once a day. */

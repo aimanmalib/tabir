@@ -5,6 +5,7 @@
 import type { KonfigSemak } from "../../cli/src/konfig.ts";
 import { esc } from "./carta.ts";
 import { LOKAL, tiraiDunia, type PilihanHalaman } from "./halaman.ts";
+import { pantauDibuka, tawarPantau, type KonfigPantauHalaman } from "./halaman-pantau.ts";
 import { bungkus } from "./kerangka.ts";
 import type { DataPapan } from "./model.ts";
 
@@ -13,6 +14,7 @@ export type KonfigSemakHalaman = Pick<KonfigSemak, "aktif" | "contoh" | "cloudfl
 
 export interface PilihanSemakHalaman extends Omit<PilihanHalaman, "video"> {
   semak?: KonfigSemakHalaman;
+  pantau?: KonfigPantauHalaman;
 }
 
 /** Sentences the browser script needs; the build fills what it knows (example, limits), the script the rest. */
@@ -31,13 +33,17 @@ const KUNCI_KLIEN = [
 export const semakDibuka = (s?: KonfigSemakHalaman): s is KonfigSemakHalaman => !!s && s.aktif === true && !!s.contoh;
 
 /** JSON for a `<script type="application/json">` block: nothing in it can close the element. */
-const jsonSkrip = (v: unknown) => JSON.stringify(v).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
+export const jsonSkrip = (v: unknown) => JSON.stringify(v).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
+
+/** The sentences of an answer, for the browser script; what is kept of the name depends on whether it can be watched. */
+export function teksKlien(o: Pick<PilihanSemakHalaman, "t" | "semak" | "pantau">, s: KonfigSemakHalaman): Record<string, string> {
+  const nilai = { contoh: s.contoh, s: Math.ceil((s.had.jeda_ms + s.had.masa_ms) / 1000), hari: o.pantau?.tamat_hari ?? 0 };
+  return Object.fromEntries(KUNCI_KLIEN.map((k) => [k, o.t(k === "simpan" && pantauDibuka(o) ? "semak.simpan_pantau" : `semak.${k}`, nilai)]));
+}
 
 /** The form and its data block. `ke` = hand the name to the check page there instead of checking in place. */
-export function borangSemak(o: Pick<PilihanSemakHalaman, "bahasa" | "t" | "akar">, s: KonfigSemakHalaman, ke?: string): string {
+export function borangSemak(o: Pick<PilihanSemakHalaman, "bahasa" | "t" | "akar" | "semak" | "pantau">, s: KonfigSemakHalaman, ke?: string): string {
   const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
-  const saat = Math.ceil((s.had.jeda_ms + s.had.masa_ms) / 1000);
-  const teks = Object.fromEntries(KUNCI_KLIEN.map((k) => [k, o.t(`semak.${k}`, { contoh: s.contoh, s: saat })]));
   const data = {
     bahasa: o.bahasa,
     api: `${o.akar ?? ""}check/api`,
@@ -45,7 +51,7 @@ export function borangSemak(o: Pick<PilihanSemakHalaman, "bahasa" | "t" | "akar"
     // The client gives up a little after the service would: its own wait plus the pause before a check.
     masa_ms: s.had.masa_ms + s.had.jeda_ms + 10_000,
     julat: s.cloudflare.julat,
-    teks,
+    teks: teksKlien(o, s),
   };
   return `<form id="semak-borang" class="semak-borang perlu-js" method="post" novalidate>
     <label for="semak-domain">${t("semak.label")}</label>
@@ -131,7 +137,7 @@ export function binaSemak(d: DataPapan, o: PilihanSemakHalaman): string {
   </div>
   <div class="wira-lukisan">${tiraiDunia(d, o)}</div>
 </section>
-<div id="semak-hasil" class="semak-hasil" tabindex="-1" hidden></div>
+${tawarPantau(o)}<div id="semak-hasil" class="semak-hasil" tabindex="-1" hidden></div>
 ${sambungEjen(o)}<section id="kiraan" class="bahagian kiraan">
   <h2>${t("semak.kiraan_tajuk")}</h2>
   <p class="sub">${t("semak.kiraan_sub")}</p>

@@ -9,6 +9,9 @@ All notable changes to this project are documented here. The format follows
 
 - The engine for watching a domain on someone's behalf, not yet offered on the page: `tabir pantau tik` gives each request
   an agent of its own and reads the domain once an hour for up to 30 days (ADR-0026).
+- "Watch this domain" under an answer of the public check, and the private page its link opens at `/check/watch/`: the
+  newest answers, what changed and when, and Stop, which deletes the domain at once (ADR-0027). Hidden until the service
+  is deployed (`pantau.papar`).
 
 ## [0.2.0] - 2026-12-22
 

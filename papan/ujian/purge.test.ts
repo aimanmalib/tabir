@@ -17,8 +17,8 @@ beforeEach(() => {
   sumber = join(tmp, "sumber");
   keluar = join(tmp, "keluar");
   log = join(tmp, "panggilan.log");
-  for (const d of ["ms", "check", "ms/check"]) mkdirSync(join(sumber, d), { recursive: true });
-  tulis({ "index.html": "<p>live</p>", "ms/index.html": "<p>langsung</p>", "check/index.html": "<p>check</p>", "ms/check/index.html": "<p>semak</p>", "data.json": "{\"n\":1}", "robots.txt": "x", "og.png": "png 1", "favicon.svg": "<svg/>" });
+  for (const d of ["ms", "check/watch", "ms/check/watch"]) mkdirSync(join(sumber, d), { recursive: true });
+  tulis({ "index.html": "<p>live</p>", "ms/index.html": "<p>langsung</p>", "check/index.html": "<p>check</p>", "ms/check/index.html": "<p>semak</p>", "check/watch/index.html": "<p>watch</p>", "ms/check/watch/index.html": "<p>pantau</p>", "data.json": "{\"n\":1}", "robots.txt": "x", "og.png": "png 1", "favicon.svg": "<svg/>" });
 });
 afterEach(() => rmSync(tmp, { recursive: true, force: true }));
 

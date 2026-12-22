@@ -308,6 +308,8 @@
           tunjuk("", "");
           lukis(doc, kotak, domain, h.jawapan, cfg);
           kotak.hidden = false;
+          // papan/src/pantau.js adds its offer under the answer, when the page has it.
+          doc.dispatchEvent(new CustomEvent("tabir-hasil", { detail: { domain: domain, wujud: h.jawapan.semakan.wujud === true, kotak: kotak } }));
           if (kotak.focus) kotak.focus();
         } else {
           tunjuk(h.mesej, "ralat");

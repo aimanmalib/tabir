@@ -73,7 +73,7 @@ describe("deploy/deploy.sh", () => {
       writeFileSync(node, `#!/usr/bin/env bash
 [ -n "${gagal ? "1" : ""}" ] && exit 1
 while [ $# -gt 0 ]; do [ "$1" = --keluar ] && k="$2"; shift; done
-for p in "" ms/ check/ ms/check/; do
+for p in "" ms/ check/ ms/check/ check/watch/ ms/check/watch/; do
   [ "$p" = "${tanpa}" ] && continue
   mkdir -p "$k/$p" && echo '<p>live</p>' > "$k/$p/index.html"
 done
@@ -114,7 +114,7 @@ done
       expect(readFileSync(join(keluar, "check.jpg"), "utf8")).toBe("cover");
     });
 
-    it.each(["check/", "ms/check/"])("fails when the build leaves out %s, a page the public check asks for", (tanpa) => {
+    it.each(["check/", "ms/check/", "check/watch/"])("fails when the build leaves out %s, a page the public check asks for", (tanpa) => {
       const { env } = sediakan(null, false, tanpa);
       const r = lari(env, "--jana");
       expect(r.status).toBe(1);

@@ -12,7 +12,7 @@ D="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$D/.." && pwd)"
 CTR=tabir-papan
 LALUAN=tabir-papan.yaml
-HALAMAN=("" ms/ check/ ms/check/ data.json robots.txt og.png kad.png)
+HALAMAN=("" ms/ check/ ms/check/ check/watch/ ms/check/watch/ data.json robots.txt og.png kad.png)
 # Optional post media, served for social APIs that need an https URL, never linked: <name in the folder>=<host variable>
 MEDIA=(reel.mp4=TABIR_PAPAN_MEDIA check.mp4=TABIR_PAPAN_MEDIA_SEMAK check-4x5.mp4=TABIR_PAPAN_MEDIA_SEMAK_4X5
   check.jpg=TABIR_PAPAN_MEDIA_SEMAK_KULIT)

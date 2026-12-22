@@ -105,6 +105,20 @@ describe("one request", () => {
     expect(h.filter((x) => x !== "tiada" && x !== "pengawal")).toEqual(["sedia", "baca", "baca"]);
   });
 
+  it("does not write back an answer whose visitor pressed Stop during the read", async () => {
+    const id = minta();
+    await minit(1);
+    const asal = t3.semakSebagai.bind(t3);
+    t3.semakSebagai = async (...x) => {
+      stor.hentikan(id);
+      return asal(...x);
+    };
+    expect(await minit(1)).toEqual(["baca"]);
+    expect(existsSync(join(k.pantau.folder, "hasil", `${id}.json`))).toBe(false);
+    await minit(1);
+    expect(existsSync(stor.failKunci(id))).toBe(false);
+  });
+
   it("does one thing a run, however much is waiting", async () => {
     for (let i = 0; i < 3; i++) minta();
     expect(await minit(7)).toEqual(["sedia", "sedia", "sedia", "baca", "baca", "baca", "tiada"]);

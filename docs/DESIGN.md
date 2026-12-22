@@ -27,6 +27,16 @@ name, limits and Cloudflare's ranges in the `semak` config (`semak.aktif` false 
 Without JavaScript the hero shows a link and the check page a sentence. The browser script (`papan/src/semak.js`)
 writes answers with `textContent` only.
 
+## The watched domain (`/check/watch/`, ADR-0027)
+
+Under an answer the check page offers one thing: watch this domain. The page behind the link answers one question, what
+changed, in this order: the days of the watch as folds of the curtain (indigo up to today, turmeric where something
+changed, pale for the days to come) with the same facts in a sentence, the newest answer in the check page's own panel,
+and the list of changes. Copy the link is the primary button because the link cannot be recovered; Stop is outlined and
+asks once more in place, in madder. In one column the answer comes before the pixel world. States with their own
+sentence: waiting for the agent, last read failed, paused by us, out of credits, stopped, unknown link. On the dashboard
+the counts are other people's only; while there are none, a sentence stands there instead of zeros.
+
 ## Concept: the veil, lived in
 
 *Tabir* means curtain. The hero is a small pixel world drawn on a canvas (`papan/src/dunia.js`, inlined): an office

@@ -1,5 +1,5 @@
 // The HTTP face of the check: POST JSON `{ "domain": "example.com" }`, answer
-// in JSON. The name travels in the body so that no proxy writes it to an
+// in JSON. `/check/watch/api` takes the three actions of a watch. The name travels in the body so that no proxy writes it to an
 // access log, and the line logged here has no name and no address in it.
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { Bahasa, Terjemah } from "../../cli/src/bahasa.ts";
@@ -8,10 +8,13 @@ import { alamatPelawat, kunciAlamat, type Julat } from "./pelawat.ts";
 import { Ditolak, sebabRalat, type Jawapan, type Penyemak, type Permintaan, type Sebab } from "./penyemak.ts";
 import { ujianSah } from "./ujian.ts";
 import { layanMcp } from "./mcp.ts";
+import type { LaciPantau } from "./pantau.ts";
 
 export const LALUAN_API = "/check/api";
 /** The same check for agents: a stateless MCP server with one tool. */
 export const LALUAN_MCP = "/check/mcp";
+/** Watch a domain: ask, read and stop, by page key (ADR-0027). */
+export const LALUAN_PANTAU = "/check/watch/api";
 export const LALUAN_SIHAT = "/sihat";
 /** Our own tests send the token from the state folder, or a mark signed with it, and are then counted as `ujian`. */
 export const KEPALA_UJIAN = "x-tabir-ujian";
@@ -22,11 +25,15 @@ export type SebabHttp = Sebab | "kaedah" | "tiada" | "bentuk" | "token";
 // 503 rather than 502 or 504 for failures behind us: a proxy may replace those two with its own page.
 const STATUS: Record<SebabHttp, number> = {
   nama: 400, bentuk: 400, token: 403, tiada: 404, kaedah: 405, had_jam: 429, had_hari: 429, sedang: 429,
+  pantau_tiada: 404, pantau_had: 429, pantau_penuh: 503, pantau_tutup: 503,
   sibuk: 503, pengawal: 503, henti: 503, kredit: 503, dns: 503, lambat: 503, gagal: 503,
 };
 
 export interface PilihanPelayan {
   penyemak: Pick<Penyemak, "semak">;
+  pantau: Pick<LaciPantau, "minta" | "baca" | "henti">;
+  /** The watch's daily limit per address, for its sentence. */
+  had_pantau: number;
   k: Pick<KonfigSemak, "servis" | "had" | "kontrak">;
   proksi: Julat;
   cloudflare: Julat;
@@ -82,7 +89,7 @@ export function tolak(o: PilihanPelayan, e: unknown, bahasa: Bahasa): Hasil & { 
   const kod = e instanceof RalatHttp ? e.kod : sebabRalat(e);
   const cuba = e instanceof Ditolak ? e.cuba : undefined;
   return {
-    ok: false, kod, mesej: o.t[bahasa](`servis.${kod}`, { sejam: o.k.had.sejam_pelawat, minit: Math.ceil((cuba ?? 60) / 60) }),
+    ok: false, kod, mesej: o.t[bahasa](`servis.${kod}`, { sejam: o.k.had.sejam_pelawat, sehari: o.had_pantau, minit: Math.ceil((cuba ?? 60) / 60) }),
     ...(cuba === undefined ? {} : { cuba }),
   };
 }
@@ -90,6 +97,13 @@ export function tolak(o: PilihanPelayan, e: unknown, bahasa: Bahasa): Hasil & { 
 /** One log line: no name, no address. */
 function catat(o: PilihanPelayan, mula: number, hasil: string, sumber: Sumber): void {
   o.log(JSON.stringify({ masa: new Date(mula).toISOString(), hasil, sumber, ms: o.sekarang() - mula }));
+}
+
+/** Ours when the test header is right, a visitor's without one, refused when it is wrong. */
+function sumberSah(o: PilihanPelayan, p: Pemanggil, domain: unknown, kini: number): Sumber {
+  if (p.tanda === undefined) return "awam";
+  if (typeof p.tanda !== "string" || !ujianSah(p.tanda, o.token, domain, kini, o.k.servis.ujian_ms)) throw new RalatHttp("token");
+  return "ujian";
 }
 
 /**
@@ -101,10 +115,7 @@ export async function semakSatu(o: PilihanPelayan, domain: unknown, p: Pemanggil
   let sumber: Sumber = "awam";
   let hasil: Hasil;
   try {
-    if (p.tanda !== undefined) {
-      if (typeof p.tanda !== "string" || !ujianSah(p.tanda, o.token, domain, mula, o.k.servis.ujian_ms)) throw new RalatHttp("token");
-      sumber = "ujian";
-    }
+    sumber = sumberSah(o, p, domain, mula);
     hasil = { ok: true, jawapan: await o.penyemak.semak({ domain, pelawat: p.pelawat, sumber, isyarat: p.isyarat }) };
   } catch (e) {
     hasil = tolak(o, e, bahasa);
@@ -170,6 +181,33 @@ export function pelayan(o: PilihanPelayan): Server {
     });
   };
 
+  /** The three actions of a watch. The log line names the action only: no key, no domain. */
+  const pantau = async (req: IncomingMessage, res: ServerResponse) => {
+    const p = pemanggil(o, req, res);
+    await terima(req, res, o.k.servis.had_bait, async (isi) => {
+      const mula = o.sekarang();
+      const { tindakan, domain, kunci, bahasa } = isi as Record<string, unknown>;
+      let sumber: Sumber = "awam";
+      let hasil: string;
+      try {
+        let j: object;
+        if (tindakan === "minta") {
+          sumber = sumberSah(o, p, domain, mula);
+          j = o.pantau.minta({ domain, pelawat: p.pelawat, sumber });
+        } else if (tindakan === "baca") j = o.pantau.baca(kunci);
+        else if (tindakan === "henti") j = o.pantau.henti(kunci);
+        else throw new RalatHttp("bentuk");
+        jawab(res, 200, j);
+        hasil = `pantau_${tindakan}`;
+      } catch (e) {
+        const h = tolak(o, e, bahasa === "ms" ? "ms" : "en");
+        jawabTolak(req, res, h);
+        hasil = h.kod;
+      }
+      catat(o, mula, hasil, sumber);
+    });
+  };
+
   const mcp = async (req: IncomingMessage, res: ServerResponse) => {
     const p = pemanggil(o, req, res);
     await terima(req, res, o.k.servis.had_bait_mcp, async (isi) => {
@@ -187,6 +225,7 @@ export function pelayan(o: PilihanPelayan): Server {
     if (laluan === LALUAN_SIHAT) jawab(res, 200, { ok: true });
     else if (laluan === LALUAN_API) void api(req, res);
     else if (laluan === LALUAN_MCP) void mcp(req, res);
+    else if (laluan === LALUAN_PANTAU) void pantau(req, res);
     else jawab(res, 404, { kod: "tiada", mesej: o.t.en("servis.tiada") });
   });
   s.requestTimeout = o.k.servis.baca_ms;

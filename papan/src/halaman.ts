@@ -1,6 +1,7 @@
 // One static page per language. All text comes from papan/bahasa; all colour from gaya.css.
 import { binaAlat } from "./alat.ts";
 import { esc, svgCarta } from "./carta.ts";
+import { kiraanPantau, type KonfigPantauHalaman } from "./halaman-pantau.ts";
 import { wiraSemak, type KonfigSemakHalaman } from "./halaman-semak.ts";
 import { bungkus, type PilihanKerangka } from "./kerangka.ts";
 import { KEPUTUSAN, type DataPapan } from "./model.ts";
@@ -14,6 +15,8 @@ export interface PilihanHalaman extends PilihanKerangka {
   video?: { url: string; tempoh: string };
   /** The public domain check's config; absent or not `aktif` = no form in the hero. */
   semak?: KonfigSemakHalaman;
+  /** The domain watch's config; absent or not `papar` = the pages do not mention it. */
+  pantau?: KonfigPantauHalaman;
 }
 
 export const LOKAL = { en: "en-GB", ms: "ms-MY" } as const;
@@ -181,6 +184,7 @@ ${video}
 <section class="bahagian"><dl class="grid-fakta">${fakta}</dl></section>
 <section class="bahagian"><h2>${t("perubahan.tajuk")}</h2>${perubahan}</section>
 <section class="bahagian"><h2>${t("ejen.tajuk")}</h2><p class="sub">${t("ejen.sub")}</p><ul class="senarai-ejen">${identiti}${senaraiEjen}</ul>${operator}${jadualKredit}</section>
+${kiraanPantau(d, o)}
 ${!o.pautanRepo ? "" : `<section class="bahagian cuba"><h2>${t("cuba.tajuk")}</h2>
   <p class="sub">${t("cuba.sub")}</p>
   <pre><code>git clone ${esc(o.pautanRepo)} &amp;&amp; cd tabir

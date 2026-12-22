@@ -105,6 +105,8 @@ export interface KonfigSemak {
 export interface KonfigPantau {
   /** Offer the watch and run it. Its own switch: the domain check and the watcher do not read it. */
   aktif: boolean;
+  /** Show the watch on the pages. Off until the service answers at /check/watch/api. */
+  papar: boolean;
   /**
    * How a request gets its agent. `A`: the agent calls for itself and the organisation allows it the DNS host.
    * `B`: the agent calls for the tenant under a tenant grant; Terminal 3 allows ten grantees, so past

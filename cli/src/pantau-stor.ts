@@ -3,7 +3,7 @@
 // outside data and is checked again before use; `state` and `kunci_folder`
 // are on this host only. A domain name lives in the request file and nowhere
 // else, so deleting that file (and the result) forgets it.
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import {
   closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmdirSync,
   statSync, unlinkSync, utimesSync, writeFileSync,
@@ -89,6 +89,9 @@ export interface KunciPantau {
   dana?: number;
   izin?: true;
 }
+
+/** The id a page key is stored under. */
+export const idKunci = (kunci: string): string => createHash("sha256").update(kunci).digest("hex");
 
 const ID = /^[0-9a-f]{64}$/;
 const HAD_BAIT = 1024;
@@ -184,6 +187,14 @@ export class StorPantau {
 
   tulisPermintaan(p: PermintaanPantau): void {
     this.tulis(join(this.pasti("permintaan"), `${p.id}.json`), p);
+  }
+
+  /** The visitor pressed Stop: domain and result go now, and the mark tells the host to end the watch and delete the key. */
+  hentikan(id: string): void {
+    if (!ID.test(id)) return;
+    this.buang(join(this.pasti("permintaan"), `${id}.json`));
+    this.buang(join(this.pasti("hasil"), `${id}.json`));
+    writeFileSync(join(this.pasti("henti"), id), "", { mode: 0o600 });
   }
 
   /** Ids whose visitor pressed Stop. */

@@ -8,6 +8,7 @@ import { BAHASA, penterjemah, type Bahasa, type Terjemah } from "../../cli/src/b
 import type { T3Klien } from "../../cli/src/klien.ts";
 import { muat, type Konfig } from "../../cli/src/konfig.ts";
 import { Kira } from "./kira.ts";
+import { LaciPantau } from "./pantau.ts";
 import { pelayan } from "./pelayan.ts";
 import { julat } from "./pelawat.ts";
 import { Penyemak } from "./penyemak.ts";
@@ -32,6 +33,7 @@ export function bina(
   const kira = new Kira(s.hari_fail, s.pelawat_fail, sekarang);
   return pelayan({
     penyemak: new Penyemak({ k: s, kira, panggil: (i) => klien.semakDomain(i), sekarang }),
+    pantau: new LaciPantau({ k: k.pantau, kira, sekarang }), had_pantau: k.pantau.had_ip_sehari,
     k: s, proksi: julat(s.servis.proksi), cloudflare: julat(s.cloudflare.julat),
     token: tokenUjian(s.token_fail),
     t: Object.fromEntries(BAHASA.map((b) => [b, penterjemah(b)])) as Record<Bahasa, Terjemah>,

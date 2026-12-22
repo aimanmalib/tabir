@@ -30,5 +30,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0024](decisions/0024-public-check-service-keeps-counts-not-names.md) | The public check service keeps counts, not names | accepted | 2026-12-22 |
 | [0025](decisions/0025-the-public-check-is-also-an-mcp-server.md) | The public check is also an MCP server | accepted | 2026-12-22 |
 | [0026](decisions/0026-watching-a-domain-for-someone-else-has-its-own-agent.md) | Watching a domain for someone else has its own agent | accepted | 2026-12-22 |
+| [0027](decisions/0027-a-watch-is-opened-by-a-key-in-its-link.md) | A watch is opened by a key in its link | accepted | 2026-12-22 |
 
 A new decision adds a file in `decisions/` and a row here.

@@ -3,14 +3,14 @@
 // (an agent, its credits, its one permission) or read one domain that is due.
 // Stops and expiries come first and need no Terminal 3 call. No message, log
 // line or agent name here carries a domain, and errors are named by code only.
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { namaDomain } from "../../semak/src/nama.ts";
 import { KontrakRalat, KreditRalat, TabirRalat, type SemakInput, type SemakRespons } from "./klien.ts";
 import type { Konfig } from "./konfig.ts";
 import { cetak, type Konteks } from "./konteks.ts";
 import {
-  StorPantau, tandaSegar, type DaftarPantau, type EntriPantau, type HasilPantau, type KunciPantau, type PermintaanPantau,
+  idKunci, StorPantau, tandaSegar, type DaftarPantau, type EntriPantau, type HasilPantau, type KunciPantau, type PermintaanPantau,
 } from "./pantau-stor.ts";
 import { bacaRekod, didPenyewa, namaKanonik } from "./rekod.ts";
 import type { Geran } from "./sedia.ts";
@@ -51,8 +51,7 @@ const HARI = 1440 * MINIT;
 const NOTA = "tabir pantau";
 const iso = (ms: number) => new Date(ms).toISOString();
 
-/** The id a page key is stored under. */
-export const idKunci = (kunci: string): string => createHash("sha256").update(kunci).digest("hex");
+export { idKunci };
 
 /** Each part of an answer as one comparable value; a part whose DNS question got no answer is left out. */
 export function nilaiBahagian(r: SemakRespons): Record<string, string> {
@@ -184,6 +183,8 @@ class Tik {
   }
 
   private tulisHasil(e: EntriPantau, status: HasilPantau["status"], r?: SemakRespons): void {
+    // The visitor pressed Stop during the call: what they deleted is not written back.
+    if (!this.stor.permintaan(e.id)) return;
     const lama = this.stor.hasil(e.id);
     const h: HasilPantau = {
       perubahan: [], asas: {}, ...lama, status, seterusnya: iso(e.seterusnya), tamat: e.tamat,

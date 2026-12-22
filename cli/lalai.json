@@ -133,6 +133,7 @@
   },
   "pantau": {
     "aktif": true,
+    "papar": false,
     "laluan": "A",
     "geran_maks": 5,
     "siling_domain": 40,

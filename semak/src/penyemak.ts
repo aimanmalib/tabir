@@ -9,7 +9,8 @@ import { namaDomain } from "./nama.ts";
 
 /** Why a check was not made. Each has a sentence `servis.<kod>` in the language files. */
 export type Sebab =
-  | "nama" | "had_jam" | "had_hari" | "sedang" | "sibuk" | "pengawal" | "henti" | "kredit" | "dns" | "lambat" | "gagal";
+  | "nama" | "had_jam" | "had_hari" | "sedang" | "sibuk" | "pengawal" | "henti" | "kredit" | "dns" | "lambat" | "gagal"
+  | "pantau_tutup" | "pantau_penuh" | "pantau_had" | "pantau_tiada";
 
 export class Ditolak extends Error {
   readonly kod: Sebab;

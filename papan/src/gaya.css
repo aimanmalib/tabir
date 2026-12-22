@@ -301,6 +301,43 @@ button.butang:disabled { cursor: progress; opacity: .75; text-decoration: none; 
 .lencana-nampak { color: var(--kunyit); }
 .hasil-nota { margin: 1rem 0 0; max-width: 64ch; font-size: .92rem; color: var(--kelabu); }
 
+/* The domain watch (ADR-0027): the offer under an answer, and the page its link opens. */
+.butang-garis { background: transparent; color: var(--dakwat); box-shadow: inset 0 0 0 2px var(--dakwat); }
+.butang-henti { background: var(--kesumba); }
+.tawar-pantau { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--garis); }
+.tawar-pantau p { max-width: 64ch; margin: 0 0 1rem; }
+.tawar-pantau .hasil-nota { margin: 1rem 0 0; }
+.pantau-alat { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.pantau-alat p { flex: 1 1 100%; max-width: 52ch; margin: 0 0 .25rem; }
+.pantau-alat[hidden], .pantau-sahkan[hidden] { display: none; }
+.pantau-sahkan { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.pantau-sahkan p { flex: 1 1 100%; max-width: 52ch; margin: 0; }
+#pantau-mula { margin: 1.25rem 0 0; }
+.pantau-hasil:empty { display: none; }
+/* Where the page is one column, the answer comes before the pixel world. */
+@media (max-width: 61.99rem) {
+  main:has(.wira-pantau) { display: flex; flex-direction: column; }
+  .wira-pantau { display: contents; }
+  .wira-pantau .wira-teks { padding-block: clamp(1rem, 4vw, 2.5rem) 0; }
+  .wira-pantau .wira-lukisan { order: 1; padding-bottom: 2rem; }
+}
+.pantau-hasil { padding-bottom: 2.5rem; }
+.pantau-nota { max-width: 64ch; margin: 1.5rem 0 0; font-weight: 600; color: var(--kunyit); }
+/* The days of the watch as folds of the curtain: drawn so far, still to come, and those with a change. */
+.tirai-hari { margin: 2rem 0 0; max-width: 52rem; }
+.tirai-lipat { display: flex; align-items: flex-end; height: 4.5rem; border-top: 3px solid var(--dakwat); }
+.tirai-lipat span { flex: 1 1 0; min-width: 0; align-self: stretch; border-right: 1px solid var(--kertas); background: var(--garis); }
+.tirai-lipat span:nth-child(even) { margin-bottom: .35rem; }
+.tirai-lipat .lepas { background: var(--nila); }
+.tirai-lipat .lepas:nth-child(even) { background: var(--nila-2); }
+.tirai-lipat .ubah, .tirai-lipat .ubah:nth-child(even) { background: var(--kunyit); }
+.tirai-hari figcaption { margin-top: .75rem; max-width: 64ch; font-size: .95rem; }
+.berubah { margin-top: 2.5rem; }
+.resit.senarai-ubah { display: block; max-width: 52rem; }
+.resit.senarai-ubah li { flex-wrap: wrap; font-family: var(--sans); }
+.resit.senarai-ubah li::before { background: var(--kunyit); }
+.resit.senarai-ubah time { font-family: var(--mono); }
+
 .kiraan h3 { font-size: 1.25rem; line-height: 1.25; margin: 2.25rem 0 .3rem; }
 /* One settings line, read whole on a phone: wrapped, not scrolled away. */
 .sambung-ejen pre { white-space: pre-wrap; overflow-wrap: anywhere; }

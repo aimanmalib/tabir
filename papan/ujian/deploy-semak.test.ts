@@ -23,7 +23,7 @@ const skrip = (nama: string, isi: string) => {
   return f;
 };
 
-interface Keadaan { lama?: string; sihat?: string; imbas?: number; get?: number; mcp?: string }
+interface Keadaan { pantau?: string; lama?: string; sihat?: string; imbas?: number; get?: number; mcp?: string }
 
 function lari(o: Keadaan, ...arg: string[]) {
   const catat = join(tmp, "docker.log");
@@ -39,12 +39,12 @@ case "$*" in
   exec*cat*) exit 1 ;;
 esac`);
   skrip("git", `case "$*" in *archive*) tar -c -T /dev/null ;; *rev-parse*) echo baharu ;; esac`);
-  skrip("curl", `case "$*" in *tools/list*) echo '${o.mcp ?? '{"tools":[{"name":"check_domain"}]}'}' ;; *--data*) printf 400 ;; *) printf ${o.get ?? 405} ;; esac`);
+  skrip("curl", `case "$*" in *tindakan*) echo '${o.pantau ?? '{"kod":"pantau_tiada"}'}' ;; *tools/list*) echo '${o.mcp ?? '{"tools":[{"name":"check_domain"}]}'}' ;; *--data*) printf 400 ;; *) printf ${o.get ?? 405} ;; esac`);
   skrip("sleep", "exit 0");
   skrip("df", `printf 'Avail\\n 99G\\n'`);
   const konfig = join(tmp, "konfig");
   mkdirSync(konfig, { recursive: true });
-  writeFileSync(join(konfig, "tabir.json"), JSON.stringify({ penyewa: { did: "did:t3n:rahsia" }, semak: { had: { sehari: 7 } } }));
+  writeFileSync(join(konfig, "tabir.json"), JSON.stringify({ penyewa: { did: "did:t3n:rahsia" }, semak: { had: { sehari: 7 } }, pantau: { aktif: false, papar: true, folder: "/hos/sahaja" } }));
   const env: Record<string, string> = {
     TABIR_PAPAN_HOS: "tabir.example.test", TABIR_PAPAN_RANGKAIAN: "proxy", TABIR_PAPAN_PROKSI: "traefik",
     TABIR_PAPAN_PROKSI_FOLDER: "/dynamic", TABIR_PAPAN_NODE: process.execPath,
@@ -85,12 +85,12 @@ describe("deploy/semak.sh", () => {
     const r = lari({});
     expect(r.status, r.stderr).toBe(0);
     expect(readFileSync(join(tmp, "bina.log"), "utf8").trim()).toBe("-f semak/Dockerfile -t tabir-semak:baharu .");
-    expect(readFileSync(join(tmp, "laluan.yaml"), "utf8")).toContain("Host(`tabir.example.test`) && (Path(`/check/api`) || Path(`/check/mcp`))");
+    expect(readFileSync(join(tmp, "laluan.yaml"), "utf8")).toContain("Host(`tabir.example.test`) && (Path(`/check/api`) || Path(`/check/mcp`) || Path(`/check/watch/api`))");
   });
 
   it("hands the container the owner's check settings and nothing else from the config", () => {
     expect(lari({}).status).toBe(0);
-    expect(JSON.parse(readFileSync(join(tmp, "state", "konfig.json"), "utf8"))).toEqual({ semak: { had: { sehari: 7 } } });
+    expect(JSON.parse(readFileSync(join(tmp, "state", "konfig.json"), "utf8"))).toEqual({ semak: { had: { sehari: 7 } }, pantau: { aktif: false } });
   });
 
   it("changes nothing when the scan refuses the image", () => {
@@ -122,6 +122,13 @@ describe("deploy/semak.sh", () => {
     expect(r.status).toBe(1);
     expect(r.stderr).toContain("MCP tools 0 (want 1)");
     expect(lari({ mcp: "<html>dashboard</html>" }, "--status").status).toBe(1);
+  });
+
+  it("fails when the watch address is not answered by the service", () => {
+    const r = lari({ pantau: "<html>404</html>" });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("watch refusals 0 (want 1)");
+    expect(lari({ pantau: "<html>404</html>" }, "--status").status).toBe(1);
   });
 
   it("mounts one agent key and the tenant record read only, and one state folder", () => {
