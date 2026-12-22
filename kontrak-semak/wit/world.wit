@@ -1,0 +1,36 @@
+/// tabir-semak: checks one domain from public DNS answers.
+///
+/// Imports only what the one function uses:
+///   - logging: a status line (never the domain, never an answer)
+///   - http:    GETs to one fixed DNS-over-HTTPS host; the host only lets them
+///              through when the caller's grant lists that host
+///
+/// There is no storage import, so this contract cannot read a sealed token.
+///
+/// The host-interfaces package under deps/ is vendored from the Terminal 3
+/// reference contract (MIT), at the version the testnet links.
+package z:tabir-semak@0.1.0;
+
+world tabir-semak {
+    import host:interfaces/logging@2.1.0;
+    import host:interfaces/http@2.1.0;
+
+    export contracts;
+}
+
+interface contracts {
+    /// Standard envelope for node-callable contracts.
+    /// `input`        JSON arguments for the function.
+    /// `user-profile` always none for tenant contracts.
+    /// `context`      node-minted dynamic context.
+    record generic-input {
+        input:        option<list<u8>>,
+        user-profile: option<list<u8>>,
+        context:      option<list<u8>>,
+    }
+
+    /// Check one domain from public DNS.
+    /// Input:  { domain, sumber: "awam" | "ujian" }
+    /// Output: { wujud, alamat, mel, spf, dmarc, caa, dnssec, pertanyaan, gagal, custom }
+    semak-domain: func(req: generic-input) -> result<list<u8>, string>;
+}

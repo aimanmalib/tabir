@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["kontrak"]
+members = ["kontrak", "kontrak-semak"]
 
 [profile.release]
 opt-level = "s"

@@ -31,17 +31,21 @@ langkah "cargo clippy (native, all targets)"
 cargo clippy -j "$JOBS" --locked --all-targets -- -D warnings
 
 langkah "cargo clippy (wasm32-wasip2)"
-cargo clippy -j "$JOBS" --locked --target wasm32-wasip2 -p tabir-cf -- -D warnings
+cargo clippy -j "$JOBS" --locked --target wasm32-wasip2 -p tabir-cf -p tabir-semak -- -D warnings
 
 langkah "cargo test"
 cargo test -j "$JOBS" --locked -q
 
-langkah "build contract component"
-cargo build -j "$JOBS" --locked --target wasm32-wasip2 --release -p tabir-cf
-wasm="${CARGO_TARGET_DIR:-target}/wasm32-wasip2/release/tabir_cf.wasm"
-# A component starts with "\0asm" followed by version 0x0d 0x00 and layer 0x01 0x00.
-[ "$(head -c 8 "$wasm" | od -An -tx1 | tr -d ' \n')" = "0061736d0d000100" ] || { echo "not a WASM component: $wasm"; exit 1; }
-echo "component: $wasm ($(wc -c <"$wasm") bytes)"
+langkah "build contract components"
+cargo build -j "$JOBS" --locked --target wasm32-wasip2 --release -p tabir-cf -p tabir-semak
+for nama in tabir_cf tabir_semak; do
+  wasm="${CARGO_TARGET_DIR:-target}/wasm32-wasip2/release/$nama.wasm"
+  # A component starts with "\0asm" followed by version 0x0d 0x00 and layer 0x01 0x00.
+  [ "$(head -c 8 "$wasm" | od -An -tx1 | tr -d ' \n')" = "0061736d0d000100" ] || { echo "not a WASM component: $wasm"; exit 1; }
+  echo "component: $wasm ($(wc -c <"$wasm") bytes)"
+done
+# The public check must stay unable to reach the sealed tokens.
+if grep -aq 'host:interfaces/kv-store' "$wasm"; then echo "tabir-semak imports the key-value store"; exit 1; fi
 
 # --- TypeScript workspaces ----------------------------------------------------
 if compgen -G "cli/package.json" >/dev/null || compgen -G "pengawal/package.json" >/dev/null || compgen -G "papan/package.json" >/dev/null; then
