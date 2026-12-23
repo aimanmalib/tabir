@@ -88,10 +88,10 @@ describe("while it is shown", () => {
     expect([...en.matchAll(/class="angka">([^<]*)</g)].map((x) => x[1])).toEqual(["2", "41", "4,141"]);
     expect(en).toContain("Of 3 requests so far.");
     expect(en).toContain("We ran 1 test of our own, counted apart.");
-    // Only our test so far: a sentence, not a row of zeros.
-    const kosong = bahagian(muka({ pantau: PANTAU, data: { permintaan: 0, aktif: 0, did_sendiri: 0, panggilan: 0, kredit: 0, ujian: 1 } })["ms/index.html"]!);
+    // Only our test so far: when it opened and how to ask, not a row of zeros.
+    const kosong = bahagian(muka({ pantau: { ...PANTAU, dibuka: "2026-11-15" }, data: { permintaan: 0, aktif: 0, did_sendiri: 0, panggilan: 0, kredit: 0, ujian: 1 } })["ms/index.html"]!);
     expect(kosong).not.toContain('class="angka"');
-    expect(kosong).toContain("Belum ada sesiapa meminta pantauan. Kami menjalankan 1 ujian sendiri");
+    expect(kosong).toContain("<p>Dibuka sejak 15 Nov. Semak satu domain, kemudian tekan Pantau domain ini. Kami menjalankan 1 ujian sendiri");
   });
 
   it("uses the same text keys in both languages", () => {

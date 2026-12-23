@@ -51,8 +51,8 @@ export interface Konfig {
     /** Day the repository is planned to open (YYYY-MM-DD), shown until it has; "" = no date on the page. */
     repo_dibuka: string;
     kos_baca: { kredit: number | null; diukur: string };
-    /** Walkthrough video (url empty = no video section) and its length as the page shows it. */
-    video: { url: string; tempoh: string };
+    /** Walkthrough video (url empty = no video section), its length as the page shows it, and a JPEG of it on this host to publish as its poster ("" = a plain button). */
+    video: { url: string; tempoh: string; poster: string };
     /** Records shown in the dashboard's tool frame (one zone of the watcher's newest run). */
     alat_baris: number;
     /** Zones by owner (P8a): `{ sumber, zon: { <zone id>: "sendiri" | "klien" } }`; absent = no line. Checked by papan. */
@@ -64,6 +64,8 @@ export interface Konfig {
 export interface KonfigSemak {
   /** Show the check form on the dashboard. */
   aktif: boolean;
+  /** Day it opened to the public (YYYY-MM-DD, UTC), said on the page until there is a visitor to count; "" = no date. */
+  dibuka: string;
   kontrak: { nama: string; versi: string };
   /** WASM path (empty = repo build). */
   wasm: string;
@@ -111,6 +113,8 @@ export interface KonfigPantau {
   aktif: boolean;
   /** Show the watch on the pages. Off until the service answers at /check/watch/api. */
   papar: boolean;
+  /** Day it opened to the public (YYYY-MM-DD, UTC), as for the check. */
+  dibuka: string;
   /**
    * How a request gets its agent. `A`: the agent calls for itself and the organisation allows it the DNS host.
    * `B`: the agent calls for the tenant under a tenant grant; Terminal 3 allows ten grantees, so past

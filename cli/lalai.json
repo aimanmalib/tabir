@@ -77,6 +77,7 @@
   },
   "semak": {
     "aktif": false,
+    "dibuka": "",
     "mcp_papar": true,
     "kontrak": {
       "nama": "tabir-semak",
@@ -136,6 +137,7 @@
   "pantau": {
     "aktif": true,
     "papar": false,
+    "dibuka": "",
     "laluan": "A",
     "geran_maks": 5,
     "siling_domain": 40,
@@ -198,7 +200,7 @@
     "had_log": 20000,
     "url_awam": "",
     "mcp_registry_kunci": "",
-    "video": { "url": "", "tempoh": "" },
+    "video": { "url": "", "tempoh": "", "poster": "" },
     "alat_baris": 4,
     "kos_baca": { "kredit": 41, "diukur": "2026-12-17" }
   },

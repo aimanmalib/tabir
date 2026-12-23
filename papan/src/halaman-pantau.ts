@@ -4,12 +4,12 @@
 import type { KonfigPantau } from "../../cli/src/konfig.ts";
 import { esc } from "./carta.ts";
 import { LOKAL, tiraiDunia } from "./halaman.ts";
-import { dataKongsi, jsonSkrip, semakDibuka, teksKlien, type KonfigSemakHalaman, type PilihanSemakHalaman } from "./halaman-semak.ts";
+import { ayatDibuka, ayatUjian, dataKongsi, jsonSkrip, semakDibuka, teksKlien, type KonfigSemakHalaman, type PilihanSemakHalaman } from "./halaman-semak.ts";
 import { bungkus } from "./kerangka.ts";
 import type { DataPapan } from "./model.ts";
 
 /** The part of the `pantau` config the pages need. */
-export type KonfigPantauHalaman = Pick<KonfigPantau, "aktif" | "papar" | "selang_minit" | "tamat_hari">;
+export type KonfigPantauHalaman = Pick<KonfigPantau, "aktif" | "papar" | "selang_minit" | "tamat_hari"> & Partial<Pick<KonfigPantau, "dibuka">>;
 
 const KUNCI_TAWAR = ["butang", "butang_sibuk", "tawar_tajuk", "tawar_ayat", "tawar_simpan", "tawar_ada", "tawar_buka", "ringkas", "ringkas_ada"] as const;
 const KUNCI_LAMAN = [
@@ -79,9 +79,9 @@ export function kiraanPantau(d: DataPapan, o: Pilihan): string {
   const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
   const nombor = (n: number) => n.toLocaleString(LOKAL[o.bahasa]);
   const p = d.pantau;
-  const ujian = !p || p.ujian === 0 ? "" : ` ${t(p.ujian === 1 ? "pantau.papan_ujian_satu" : "pantau.papan_ujian", { n: nombor(p.ujian) })}`;
+  const ujian = ayatUjian(o, p?.ujian ?? 0);
   const isi = !p || p.permintaan === 0
-    ? `<p>${t("pantau.papan_kosong")}${ujian} <a href="check/">${t("semak.wira_pautan")}</a></p>`
+    ? `<p>${ayatDibuka(o, o.pantau.dibuka)}${t("pantau.papan_kosong")}${ujian} <a href="check/">${t("semak.wira_pautan")}</a></p>`
     : `<dl class="grid-fakta kiraan-semak">${([
       ["pantau.papan_aktif", p.aktif, t(p.permintaan === 1 ? "pantau.papan_aktif_nota_satu" : "pantau.papan_aktif_nota", { n: nombor(p.permintaan) })],
       ["pantau.papan_panggilan", p.panggilan, t("pantau.papan_panggilan_nota", { hari: d.hari.length })],

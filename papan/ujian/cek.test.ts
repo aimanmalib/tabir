@@ -151,10 +151,20 @@ describe("check pages", () => {
     expect(resit.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).toBe("#9041 2026-11-16 16:01 UTC #8990 2026-11-16 09:12 UTC");
   });
 
-  it("says so when no check has been made", () => {
+  it("says when it opened while there is no visitor to count, never a zero, and gives our tests apart", () => {
+    const m = muka({ ...SEMAK, dibuka: "2026-11-15" }, sumber({ ...DATA_SEMAK, data: { ...DATA_SEMAK.data, semakan: 0, pelawat: 0, baris: [] } }));
+    for (const [f, ayat] of [["check/index.html", "Open since 15 Nov. Checks and visitors are counted here from the first one. We ran 3 tests of our own"],
+      ["ms/check/index.html", "Dibuka sejak 15 Nov. Semakan dan pelawat dikira di sini bermula dengan yang pertama. Kami menjalankan 3 ujian sendiri"]] as const) {
+      const kiraan = m[f]!.slice(m[f]!.indexOf('id="kiraan"'));
+      expect(kiraan).toContain(ayat);
+      expect(kiraan).not.toContain('class="angka"');
+    }
+  });
+
+  it("says nothing about a date without one, or while the check is closed", () => {
     const m = muka(SEMAK, sumber());
-    expect(m["check/index.html"]).toContain("No check has been made yet.");
-    expect(m["check/index.html"]).toContain("No visitor has made a check yet.");
+    expect(m["check/index.html"]).toContain("<p>Checks and visitors are counted here from the first one.</p>");
+    expect(muka({ ...SEMAK, aktif: false, dibuka: "2026-11-15" }, sumber())["check/index.html"]).toMatch(/<p>No check has been made yet\.<\/p>/);
     expect(m["index.html"]).not.toContain("so far, each one");
   });
 

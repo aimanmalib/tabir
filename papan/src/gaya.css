@@ -1,7 +1,7 @@
 :root {
   --kertas: #e9ecf4; --lapik: #f6f7fb; --dakwat: #1a1f36; --kelabu: #555c78; --garis: #c9cddc;
   --nila: #3b3a8f; --nila-2: #5654b0; --nila-3: #2a2970; --hijau: #17694f; --kesumba: #a3304a; --kunyit: #8a5a00;
-  --ej-pengawal: var(--nila); --ej-siasat: #0f6a74; --ej-interaktif: var(--kunyit); --ej-deploy: #7a3e8f; --ej-awam: #5c1f0a;
+  --ej-pengawal: var(--nila); --ej-siasat: #0f6a74; --ej-interaktif: var(--kunyit); --ej-deploy: #7a3e8f; --ej-awam: #5c1f0a; --ej-pantau: #5d6b12;
   --kulit-1: #f0c39c; --kulit-2: #a86a43; --rambut: #2e2119;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
@@ -12,14 +12,14 @@
 :root[data-tema="gelap"] {
   --kertas: #151a2c; --lapik: #1d2338; --dakwat: #e4e7f3; --kelabu: #a3a9c4; --garis: #343b57;
   --nila: #a9a5f5; --nila-2: #7f7ae0; --nila-3: #5b56c4; --hijau: #63cda2; --kesumba: #f28aa0; --kunyit: #e9b75a;
-  --ej-siasat: #5cc6d0; --ej-deploy: #d29be3; --ej-awam: #b85614;
+  --ej-siasat: #5cc6d0; --ej-deploy: #d29be3; --ej-awam: #b85614; --ej-pantau: #b7c75a;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema="cerah"]) {
     --kertas: #151a2c; --lapik: #1d2338; --dakwat: #e4e7f3; --kelabu: #a3a9c4; --garis: #343b57;
     --nila: #a9a5f5; --nila-2: #7f7ae0; --nila-3: #5b56c4; --hijau: #63cda2; --kesumba: #f28aa0; --kunyit: #e9b75a;
-    --ej-siasat: #5cc6d0; --ej-deploy: #d29be3; --ej-awam: #b85614;
+    --ej-siasat: #5cc6d0; --ej-deploy: #d29be3; --ej-awam: #b85614; --ej-pantau: #b7c75a;
     color-scheme: dark;
   }
 }
@@ -58,6 +58,7 @@ h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 .wira { padding-block: clamp(1rem, 4vw, 2.5rem) 1rem; }
 .wira h1 { font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1.05; margin: 0 0 1rem; max-width: 18ch; }
 .wira-sub { font-size: 1.15rem; max-width: 52ch; margin: 0 0 .4rem; }
+.wira-ejen { max-width: 56ch; margin: 0 0 .4rem; }
 .wira-semak { color: var(--kelabu); margin: 0; font-size: .95rem; }
 /* Credits moved to the agents: a measured figure, set under the claim as the hero's second fact. */
 .wira-kredit { margin: 1.5rem 0 0; max-width: 34rem; }
@@ -124,6 +125,7 @@ h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 .ej-interaktif { --ej: var(--ej-interaktif); }
 .ej-deploy { --ej: var(--ej-deploy); }
 .ej-awam { --ej: var(--ej-awam); }
+.ej-pantau { --ej: var(--ej-pantau); }
 
 /* Tool frame: real `tabir cf dns` output from the watcher's newest run, values hidden; the run's Terminal 3 log line under it. */
 .bingkai-alat figure { margin: 0; max-width: 46rem; }
@@ -180,11 +182,16 @@ thead th { font-weight: 600; }
 .fakta .angka.teks { font-size: clamp(1.35rem, 2.6vw, 1.75rem); line-height: 1.2; }
 .fakta .angka .tiada { font: 1rem var(--sans); }
 /* The tenant's balance runs to nine digits: two columns wide, so the figure stays inside its own tile. */
-.fakta.lebar { grid-column: span 2; }
+.fakta.lebar, .fakta.nafi { grid-column: span 2; }
 .fakta.nafi { border-top-color: var(--kesumba); }
 .fakta.larian-gagal { border-top-color: var(--kesumba); }
 .fakta.larian-ok, .fakta.larian-asas { border-top-color: var(--hijau); }
 .fakta .nota { font-size: .9rem; }
+/* Refusals by cause: a figure and what it stands for on each line. */
+.sebab-nafi { list-style: none; margin: .35rem 0 0; padding: 0; }
+.sebab-nafi li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); align-items: baseline; padding: .45rem 0; border-top: 1px solid var(--garis); }
+.sebab-nafi li:first-child { border-top: 0; }
+.sebab-nafi b { color: var(--dakwat); font: 600 1.25rem/1.2 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
 .fakta .pemilik-zon { display: block; margin-top: .5rem; color: var(--dakwat); }
 
 .pecahan { display: flex; height: .9rem; gap: 3px; max-width: 46rem; }
@@ -218,7 +225,12 @@ thead th { font-weight: 600; }
   display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.2rem; border-radius: 999px;
   background: var(--nila); color: var(--kertas); font-weight: 600; text-decoration: none;
 }
-.butang:hover { text-decoration: underline; text-underline-offset: .2em; }
+/* The walkthrough's poster and its button are one link. */
+.video-poster { display: block; max-width: 40rem; text-decoration: none; }
+.video-poster img { display: block; width: 100%; height: auto; margin-bottom: 1rem; border: 1px solid var(--garis); border-radius: .5rem; }
+.video-poster:hover img { border-color: var(--nila); }
+.video-poster svg { width: .75rem; height: .875rem; margin-right: .6rem; fill: currentColor; }
+.butang:hover, .video-poster:hover .butang { text-decoration: underline; text-underline-offset: .2em; }
 .cuba p { max-width: 64ch; }
 /* Run page: plain reading measure; the setup is a real sequence, so the list keeps its own numbers. */
 .jalankan p { max-width: 64ch; }
@@ -363,7 +375,16 @@ button.butang:disabled { cursor: progress; opacity: .75; text-decoration: none; 
   .alat { gap: .35rem; }
   .alat a, .alat button { padding: 0 .7rem; }
   .panjang { display: none; }
-  .fakta.lebar { grid-column: 1 / -1; }
+  .fakta.lebar, .fakta.nafi { grid-column: 1 / -1; }
+  /* The credit table as one block an agent: four columns do not fit a phone, and a cut-off column reads as missing. */
+  .jadual-kredit table, .jadual-kredit caption, .jadual-kredit tbody, .jadual-kredit tr, .jadual-kredit tbody th { display: block; }
+  .jadual-kredit thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .jadual-kredit table { background: none; }
+  .jadual-kredit tr { margin-bottom: .75rem; padding: .6rem 1rem; background: var(--lapik); }
+  .jadual-kredit tbody th { display: flex; align-items: center; gap: .5rem; padding: 0 0 .35rem; border: 0; box-shadow: none; font-size: 1rem; }
+  .jadual-kredit tbody th::before { content: ""; width: .7rem; height: .7rem; background: var(--ej, var(--kelabu)); }
+  .jadual-kredit td { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem 0; border: 0; }
+  .jadual-kredit td::before { content: attr(data-lajur); color: var(--kelabu); }
   .rajah ol { grid-template-columns: minmax(0, 1fr); }
   .rajah li, .rajah li:last-child { grid-template-columns: 3.5rem minmax(0, 1fr); grid-template-rows: auto minmax(1.75rem, 1fr); column-gap: 1rem; align-items: start; }
   .rajah li:last-child { grid-template-rows: auto; }

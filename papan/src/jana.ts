@@ -13,6 +13,7 @@ import { binaJalankan } from "./jalankan.ts";
 import { kumpul, namaZon, type DataPapan, type Sumber } from "./model.ts";
 import { nilaiPemilikan } from "./pemilikan.ts";
 import { binaSumber } from "./sumber.ts";
+import { bacaPoster, POSTER_FAIL, type Poster } from "./imej.ts";
 import { binaBuktiMcp, binaLlms, binaPeta, BUKTI_MCP_FAIL } from "./peta.ts";
 
 const AKAR = fileURLToPath(new URL("..", import.meta.url));
@@ -48,7 +49,7 @@ export interface FailSiap {
 }
 
 type KonfigPapan = {
-  papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "mcp_registry_kunci" | "repo_dibuka" | "kos_baca" | "video" | "pemilikan" | "alat_baris">>;
+  papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "mcp_registry_kunci" | "repo_dibuka" | "kos_baca" | "pemilikan" | "alat_baris">> & { video?: Partial<Konfig["papan"]["video"]> };
   operator?: Pick<Konfig["operator"], "kredit"> & Partial<Pick<Konfig["operator"], "tuntut">>;
   /** The public domain check; absent = the hero has no form and the check page says it is closed. */
   semak?: KonfigSemakHalaman;
@@ -87,12 +88,13 @@ export function tandaJenama(svg: string): string {
   return svg.replace(buka[0], `<svg class="tanda" ${viewBox} aria-hidden="true" focusable="false">`).trim();
 }
 
-/** The walkthrough video link from the config; none = no video section. */
-export function pautanVideo(k: KonfigPapan): { url: string; tempoh: string } | undefined {
+/** The walkthrough video link from the config, with its poster read from this host; none = no video section. */
+export function pautanVideo(k: KonfigPapan): { url: string; tempoh: string; poster?: Poster } | undefined {
   const url = (k.papan.video?.url ?? "").trim();
   if (!url) return undefined;
   if (!/^https:\/\/[^/\s"<>]+(\/[^\s"<>]*)?$/.test(url)) throw new Error("papan.video.url: an https:// address");
-  return { url, tempoh: (k.papan.video?.tempoh ?? "").trim() };
+  const poster = (k.papan.video?.poster ?? "").trim();
+  return { url, tempoh: (k.papan.video?.tempoh ?? "").trim(), ...(poster ? { poster: bacaPoster(poster) } : {}) };
 }
 
 /** How the build treats the repository link: shown as is, or hidden because it is not public yet. */
@@ -131,7 +133,7 @@ export function saizPng(isi: Buffer): { lebar: number; tinggi: number } {
 
 const bacaKad = (brand: string): Buffer => readFileSync(join(AKAR, "..", "brand", brand));
 
-function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: HalamanSiap[]; data: DataPapan; zon: string[] } {
+function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: HalamanSiap[]; data: DataPapan; zon: string[]; poster?: Poster } {
   const zon = namaZon(s);
   const data = kumpul(s, k.papan.hari, k.papan.kos_baca, k.papan.pemilikan, k.papan.alat_baris);
   semakData(data, zon);
@@ -169,7 +171,7 @@ function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: H
   // The public address is the owner's own choice and may sit in a watched zone; everything else is checked.
   for (const h of [...halaman, ...jalan, ...semak, ...pantau]) semakHalaman(tanpaUrl(h.html, url), zon, h.fail);
   // Dashboards first, then the run, check and watch pages.
-  return { halaman: [...halaman, ...jalan, ...semak, ...pantau], data, zon };
+  return { halaman: [...halaman, ...jalan, ...semak, ...pantau], data, zon, ...(video?.poster ? { poster: video.poster } : {}) };
 }
 
 /**
@@ -178,7 +180,7 @@ function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: H
  * Throws before anything is returned if a zone, host or IP would leak.
  */
 export function janaKeluaran(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): FailSiap[] {
-  const { halaman, data, zon } = binaSemua(s, k, p);
+  const { halaman, data, zon, poster } = binaSemua(s, k, p);
   const json = JSON.stringify(data, null, 1) + "\n";
   semakHalaman(json, zon, "data.json");
   const url = urlAwam(k);
@@ -195,6 +197,7 @@ export function janaKeluaran(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): Fa
     { fail: "og.png", isi: readFileSync(join(brand, "logo-512.png")) },
     { fail: KAD_FAIL, isi: bacaKad(KAD_BRAND) },
     ...Object.values(KAD_SEMAK).map((x) => ({ fail: x.fail, isi: bacaKad(x.brand) })),
+    ...(poster ? [{ fail: POSTER_FAIL, isi: poster.isi }] : []),
     { fail: "robots.txt", isi: `User-agent: *\nAllow: /\n${url ? `\nSitemap: ${url}sitemap.xml\n` : ""}` },
     ...teksMesin,
     ...(kunciMcp ? [{ fail: BUKTI_MCP_FAIL, isi: binaBuktiMcp(kunciMcp) }] : []),

@@ -10,7 +10,7 @@ import { bacaRekod } from "../../cli/src/rekod.ts";
 /** Role of the agent behind the public check. It reads public DNS, never a Cloudflare account. */
 export const EJEN_AWAM = "awam";
 
-/** Agents that work on the Cloudflare accounts: the ones the hero counts and the pixel office seats. */
+/** Agents that work on the Cloudflare accounts: every agent but the public check's. */
 export const ejenOperasi = <T extends { peranan: string }>(ejen: T[]): T[] => ejen.filter((e) => e.peranan !== EJEN_AWAM);
 
 /** `data.json` `semak`: what the log shows of the public check inside the window. */

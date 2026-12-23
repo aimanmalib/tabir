@@ -139,15 +139,16 @@ describe("the public check's agent", () => {
     expect(d.ejen.map((e) => [e.peranan, e.anggaran, e.dipindah])).toEqual([["pengawal", 41, null], ["awam", 800, 5000]]);
   });
 
-  it("stays out of the hero sentence and the pixel office, and is listed with the agents in both languages", async () => {
+  it("is counted in the hero, has a desk in the pixel office, and is listed with the agents in both languages", async () => {
     const s = await binaSumber(new Palsu(LOG), k, SEKARANG);
     const muka = Object.fromEntries(janaHalaman(s, k).map((h) => [h.fail, h.html]));
-    for (const [fail, nama] of [["index.html", "public check"], ["ms/index.html", "semakan awam"]] as const) {
+    for (const [fail, nama, ayat] of [["index.html", "public check", "2 agents work through Terminal 3 contracts: 1 on"],
+      ["ms/index.html", "semakan awam", "2 ejen bekerja melalui kontrak Terminal 3: 1 pada"]] as const) {
       const html = muka[fail] ?? "";
       const [wira = "", bawah = ""] = html.split('id="angka"');
-      expect(wira).toMatch(/class="wira-sub">1 /);
-      expect(wira).not.toContain('class="ej-awam"');
-      expect(wira).not.toContain("&quot;awam&quot;");
+      expect(wira).toContain(`<p class="wira-ejen">${ayat}`);
+      expect(wira).toContain('class="ej-awam"');
+      expect(wira).toContain("{&quot;p&quot;:&quot;awam&quot;,&quot;n&quot;:8}");
       expect(bawah).toContain(`<li class="ej-awam"><span class="nama-ejen">${nama}</span><code>`);
     }
     expect(muka["index.html"]).toContain("One public check costs 100 credits, measured on 15 Nov.");

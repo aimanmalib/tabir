@@ -1,7 +1,7 @@
 // One static page per language. All text comes from papan/bahasa; all colour from gaya.css.
 import { binaAlat } from "./alat.ts";
 import { esc, svgCarta } from "./carta.ts";
-import { kiraanPantau, type KonfigPantauHalaman } from "./halaman-pantau.ts";
+import { kiraanPantau, pantauDipapar, type KonfigPantauHalaman } from "./halaman-pantau.ts";
 import { wiraSemak, type KonfigSemakHalaman } from "./halaman-semak.ts";
 import { bungkus, type PilihanKerangka } from "./kerangka.ts";
 import { KEPUTUSAN, type DataPapan } from "./model.ts";
@@ -11,8 +11,8 @@ import { ejenOperasi } from "./semak.ts";
 export interface PilihanHalaman extends PilihanKerangka {
   /** Repository link; "" = not public yet, so no source link and no clone command. */
   pautanRepo: string;
-  /** Walkthrough video link and its length as shown ("75 s"); no url = no video section. */
-  video?: { url: string; tempoh: string };
+  /** Walkthrough video link, its length as shown ("64 s") and its poster image beside the pages; no url = no video section. */
+  video?: { url: string; tempoh: string; poster?: { fail: string; lebar: number; tinggi: number } };
   /** The public domain check's config; absent or not `aktif` = no form in the hero. */
   semak?: KonfigSemakHalaman;
   /** The domain watch's config; absent or not `papar` = the pages do not mention it. */
@@ -29,14 +29,15 @@ export function tiraiDunia(d: DataPapan, o: Pick<PilihanHalaman, "bahasa" | "t">
   const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
   const nombor = (n: number) => n.toLocaleString(LOKAL[o.bahasa]);
   const peranan = (p: string) => (o.t(`peranan.${p}`) === `peranan.${p}` ? esc(p) : t(`peranan.${p}`));
-  // Four desks, for the agents that read the accounts; the public check is listed with the agents below.
-  const operasi = ejenOperasi(d.ejen);
+  // A desk for every agent; the agents of domains watched for other people share one more, with a lamp for each.
+  const jaga = d.pantau?.aktif ?? 0;
+  const meja = d.ejen.map((e) => ({ p: e.peranan, n: d.guna ? e.jumlah : 0, kiraan: d.guna ? t("dunia.panggilan", { n: nombor(e.jumlah) }) : t("fakta.tiada") }));
   const dunia = JSON.stringify({
-    ejen: operasi.map((e) => ({ p: e.peranan, n: d.guna ? e.jumlah : 0 })), zon: d.zon ?? 0, nafi: d.dinafikan ?? 0,
+    ejen: [...meja.map(({ p, n }) => ({ p, n })), ...(jaga ? [{ p: "pantau", n: d.pantau!.panggilan, b: jaga }] : [])], zon: d.zon ?? 0, nafi: d.dinafikan ?? 0,
   });
-  const labelDunia = t("dunia.label", { ejen: nombor(operasi.length), hari: nombor(d.hari.length) });
-  const petunjukEjen = operasi.map((e) =>
-    `<li class="ej-${esc(e.peranan)}"><span class="nama-ejen">${peranan(e.peranan)}</span> <span class="kiraan">${d.guna ? t("dunia.panggilan", { n: nombor(e.jumlah) }) : t("fakta.tiada")}</span></li>`).join("");
+  const labelDunia = t("dunia.label", { ejen: nombor(meja.length + jaga), hari: nombor(d.hari.length) });
+  const petunjukEjen = [...meja, ...(jaga ? [{ p: "pantau", kiraan: t(jaga === 1 ? "dunia.pantau_satu" : "dunia.pantau", { e: nombor(jaga), n: nombor(d.pantau!.panggilan) }) }] : [])]
+    .map((e) => `<li class="ej-${esc(e.p)}"><span class="nama-ejen">${peranan(e.p)}</span> <span class="kiraan">${e.kiraan}</span></li>`).join("");
   return `
   <figure class="dunia wira-${keadaanImbas(d)}">
     <canvas id="dunia" width="192" height="104" role="img" aria-label="${labelDunia}" data-dunia="${esc(dunia)}">${labelDunia}</canvas>
@@ -45,6 +46,24 @@ export function tiraiDunia(d: DataPapan, o: Pick<PilihanHalaman, "bahasa" | "t">
       <p class="dunia-cf"><span class="meterai-kecil" aria-hidden="true"></span>${t("tirai.meterai")}. ${d.zon === null ? t("fakta.tiada") : t("tirai.zon", { n: nombor(d.zon) })}${d.akaun === null ? "" : `, ${t("tirai.akaun", { n: nombor(d.akaun) })}`}.</p>
     </figcaption>
   </figure>`;
+}
+
+/** How many agents there are and what they work on: the ones on the accounts, the public check's, and one for each watched domain. */
+function ayatEjen(d: DataPapan, o: PilihanHalaman): string {
+  const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
+  const nombor = (n: number) => n.toLocaleString(LOKAL[o.bahasa]);
+  const operasi = ejenOperasi(d.ejen).length;
+  const akaun = d.akaun === null ? "?" : nombor(d.akaun);
+  const asas = operasi === d.ejen.length ? t("wira.ejen", { ejen: nombor(operasi), akaun })
+    : t("wira.ejen_awam", { ejen: nombor(d.ejen.length), operasi: nombor(operasi), awam: nombor(d.ejen.length - operasi), akaun });
+  return `${asas}${ayatJaga(d, o)}`;
+}
+
+/** The agents of watched domains, after a sentence about the others; nothing while the pages do not offer the watch. */
+function ayatJaga(d: DataPapan, o: PilihanHalaman): string {
+  if (!pantauDipapar(o)) return "";
+  const n = d.pantau?.aktif ?? 0;
+  return ` ${esc(o.t(n === 0 ? "wira.pantau" : n === 1 ? "wira.pantau_satu" : "wira.pantau_n", { n: n.toLocaleString(LOKAL[o.bahasa]) }))}`;
 }
 
 export function bina(d: DataPapan, o: PilihanHalaman): string {
@@ -90,13 +109,12 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
 
   // Refusals split by cause, counted from the log and the watcher's top-ups; no sentence is fixed in the page.
   const pn = d.penolakan;
-  const notaNafi = !pn ? "" : [
-    pn.isi > 0 ? t("fakta.dinafikan_isi", { n: nombor(pn.isi) }) : "",
-    pn.kecil > 0 ? (pn.ukuran
-      ? t("fakta.dinafikan_kecil_angka", { n: nombor(pn.kecil), isi: nombor(pn.ukuran.isi), perlu: nombor(pn.ukuran.perlu) })
-      : t("fakta.dinafikan_kecil", { n: nombor(pn.kecil) })) : "",
-    pn.lain > 0 ? t("fakta.dinafikan_lain", { n: nombor(pn.lain) }) : "",
-  ].filter(Boolean).join(" ");
+  const sebabNafi = !pn ? [] : ([
+    [pn.isi, t("fakta.dinafikan_isi")],
+    [pn.kecil, pn.ukuran ? t("fakta.dinafikan_kecil_angka", { isi: nombor(pn.ukuran.isi) }) : t("fakta.dinafikan_kecil")],
+    [pn.lain, t("fakta.dinafikan_lain")],
+  ] as [number, string][]).filter(([n]) => n > 0);
+  const notaNafi = sebabNafi.length === 0 ? "" : `<ul class="sebab-nafi">${sebabNafi.map(([n, ayat]) => `<li><b>${nombor(n)}</b> <span>${ayat}</span></li>`).join("")}</ul>`;
 
   const larian = d.larianTerakhir;
   const kr = d.kredit;
@@ -141,10 +159,13 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   const tiada = `<span class="tiada">${t("kredit.tiada")}</span>`;
   const ks = d.semak?.kos;
   const notaSemak = !ks || ks.kredit === null ? "" : ` ${t("kredit.semak_nota", { kos: nombor(ks.kredit), hari: labelHari(ks.diukur) })}`;
-  const jadualKredit = !d.guna ? "" : `<div class="gulung jadual-kredit"><table>
+  // On a phone each row is a block with its column names beside the figures (gaya.css), so the roles are written out.
+  const sel = (kunci: string, nilai: string) => `<td role="cell" data-lajur="${t(kunci)}">${nilai}</td>`;
+  const jadualKredit = !d.guna ? "" : `<div class="gulung jadual-kredit"><table role="table">
     <caption>${t("kredit.jadual")}</caption>
-    <thead><tr><th scope="col">${t("kredit.ejen")}</th><th scope="col">${t("kredit.panggilan")}</th><th scope="col">${t("kredit.anggaran")}</th><th scope="col">${t("kredit.dipindah")}</th></tr></thead>
-    <tbody>${d.ejen.map((e) => `<tr class="ej-${esc(e.peranan)}"><th scope="row">${peranan(e.peranan)}</th><td>${nombor(e.jumlah)}</td><td>${e.anggaran === null ? tiada : nombor(e.anggaran)}</td><td>${e.dipindah === null ? tiada : nombor(e.dipindah)}</td></tr>`).join("")}</tbody>
+    <thead role="rowgroup"><tr role="row">${["ejen", "panggilan", "anggaran", "dipindah"].map((k) => `<th scope="col" role="columnheader">${t(`kredit.${k}`)}</th>`).join("")}</tr></thead>
+    <tbody role="rowgroup">${d.ejen.map((e) => `<tr role="row" class="ej-${esc(e.peranan)}"><th scope="row" role="rowheader">${peranan(e.peranan)}</th>${sel("kredit.panggilan", nombor(e.jumlah))}${
+      sel("kredit.anggaran", e.anggaran === null ? tiada : nombor(e.anggaran))}${sel("kredit.dipindah", e.dipindah === null ? tiada : nombor(e.dipindah))}</tr>`).join("")}</tbody>
   </table></div>
   <p class="nota-jadual">${kr.kos === null ? "" : `${t("kredit.anggaran_nota", { kos: nombor(kr.kos), hari: kr.diukur ? labelHari(kr.diukur) : "?" })} `}${t("kredit.dipindah_nota")}${notaSemak}</p>`;
 
@@ -156,8 +177,9 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   const operator = op.bilangan < 1 ? "" : `<p class="operator-luar">${t(op.bilangan === 1 ? "operator.baris_satu" : "operator.baris", { n: nombor(op.bilangan) })} ${
     op.did.map((x) => `<code>${esc(x)}</code>`).join(", ")}. ${op.panggilan === null ? t("operator.tiada_panggilan") : t("operator.panggilan", { n: nombor(op.panggilan), hari: nHari })} <a href="run/">${t("operator.pautan")}</a></p>`;
   const v = o.video;
+  const labelVideo = !v ? "" : v.tempoh ? t("video.pautan", { tempoh: v.tempoh }) : t("video.pautan_sahaja");
   const video = !v?.url ? "" : `<section class="bahagian video"><h2>${t("video.tajuk")}</h2><p class="sub">${t("video.sub")}</p>
-  <p><a class="butang" href="${esc(v.url)}">${t("video.pautan", { tempoh: v.tempoh })}</a></p></section>`;
+  <p><a class="${v.poster ? "video-poster" : "butang"}" href="${esc(v.url)}">${!v.poster ? labelVideo : `<img src="${esc((o.akar ?? "") + v.poster.fail)}" width="${v.poster.lebar}" height="${v.poster.tinggi}" alt="" loading="lazy" decoding="async"><span class="butang"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1v12l10-6z"/></svg>${labelVideo}</span>`}</a></p></section>`;
   return bungkus(o, {
     tajuk: "laman.tajuk", perihal: "laman.perihal", langkau: { kunci: "laman.langkau", ke: "angka" }, laluan: "",
     nav: { href: "run/", panjang: "jalankan.nav", pendek: "jalankan.nav_pendek" }, rumah: "./",
@@ -165,7 +187,8 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
 <section class="wira">
   <div class="wira-teks">
   <h1>${wira}</h1>
-  <p class="wira-sub">${t("wira.sub", { ejen: nombor(ejenOperasi(d.ejen).length), akaun: d.akaun === null ? "?" : nombor(d.akaun) })}</p>
+  <p class="wira-sub">${t("wira.sub")}</p>
+  <p class="wira-ejen">${ayatEjen(d, o)}</p>
   ${p ? `<p class="wira-semak">${t("wira.semak", { masa: masa(p.masa) })}</p>` : ""}
   ${wiraSemak(d, o)}
   ${kreditWira}
@@ -183,7 +206,7 @@ ${video}
 </section>
 <section class="bahagian"><dl class="grid-fakta">${fakta}</dl></section>
 <section class="bahagian"><h2>${t("perubahan.tajuk")}</h2>${perubahan}</section>
-<section class="bahagian"><h2>${t("ejen.tajuk")}</h2><p class="sub">${t("ejen.sub")}</p><ul class="senarai-ejen">${identiti}${senaraiEjen}</ul>${operator}${jadualKredit}</section>
+<section class="bahagian"><h2>${t("ejen.tajuk")}</h2><p class="sub">${t("ejen.sub")}${ayatJaga(d, o)}</p><ul class="senarai-ejen">${identiti}${senaraiEjen}</ul>${operator}${jadualKredit}</section>
 ${kiraanPantau(d, o)}
 ${!o.pautanRepo ? "" : `<section class="bahagian cuba"><h2>${t("cuba.tajuk")}</h2>
   <p class="sub">${t("cuba.sub")}</p>

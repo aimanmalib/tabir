@@ -82,13 +82,13 @@ describe("refusals by cause", () => {
     expect(kumpul(hari18(), 1, KOS).penolakan).toEqual({ isi: 7, kecil: 54, lain: 0, ukuran: { isi: 4_000, perlu: 10_000 } });
   });
 
-  it("says those runs were refused twice, with an empty agent and when the top-up ran out, never that the tenant could not spare the credit", () => {
+  it("says on a line of its own that those runs were refused twice because the top-up ran out, never that the tenant could not spare the credit", () => {
     const [en, ms] = janaHalaman(hari18(), { papan: { ...KONFIG.papan, hari: 1, kos_baca: KOS } }).map((h) => h.html);
-    expect(en).toContain("Early runs with a 4,000-credit top-up were refused twice: once with an empty agent, and once more when the top-up ran out before the run was done: 54.");
-    expect(ms).toContain("Larian awal dengan isian 4,000 kredit ditolak dua kali: sekali semasa ejen kosong, dan sekali lagi bila isian itu habis sebelum larian siap: 54.");
-    expect(en).toContain("the retry went through: 7.");
+    expect(en).toContain("<li><b>54</b> <span>Early runs, refused twice because a 4,000-credit top-up ran out before the end.</span></li>");
+    expect(ms).toContain("<li><b>54</b> <span>Larian awal, ditolak dua kali kerana isian 4,000 kredit habis sebelum larian siap.</span></li>");
+    expect(en).toContain("<li><b>7</b> <span>Ran out of credit mid-run. Topped up, and the retry went through.</span></li>");
     for (const h of [en, ms]) {
-      expect(h).not.toMatch(/no top-up the same day|could not spare|Not matched to a watcher top-up|tidak dapat memberi/);
+      expect(h).not.toMatch(/no top-up the same day|could not spare|Not matched to a top-up|tidak dapat memberi/);
       // The top-up paid for 98 reads before it ran out; it was never smaller than one call (ADR-0010, ADR-0014).
       expect(h).not.toMatch(/smaller than the|lebih kecil daripada|10,000/);
     }
@@ -98,8 +98,8 @@ describe("refusals by cause", () => {
     const s = hari18();
     s.larian![0] = { ...s.larian![0]!, isi: { jumlah: 6_000, kali: 1, perlu: 10_000 } };
     const [en, ms] = janaHalaman(s, { papan: { ...KONFIG.papan, hari: 1, kos_baca: KOS } }).map((h) => h.html);
-    expect(en).toMatch(/Early runs were refused twice: once with an empty agent, and once more when the top-up ran out before the run was done: \d+\./);
-    expect(ms).toMatch(/Larian awal ditolak dua kali: sekali semasa ejen kosong, dan sekali lagi bila isian itu habis sebelum larian siap: \d+\./);
+    expect(en).toMatch(/<b>\d+<\/b> <span>Early runs, refused twice because the top-up ran out before the end\./);
+    expect(ms).toMatch(/<b>\d+<\/b> <span>Larian awal, ditolak dua kali kerana isian itu habis sebelum larian siap\./);
     for (const h of [en, ms]) expect(h).not.toMatch(/did not cover the call|tidak menampung panggilan/);
   });
 
@@ -172,8 +172,8 @@ describe("page", () => {
     expect(en).toMatch(/class="wira-kredit">.*30,000/s);
     expect(en).toContain("Calls and credits per agent");
     expect(en).toContain("6,150");
-    expect(en).toContain("the retry went through: 3.");
-    expect(en).toContain("does not say why a call was refused): 1.");
+    expect(en).toContain("<b>3</b> <span>Ran out of credit mid-run.");
+    expect(en).toContain("<b>1</b> <span>Not matched to a top-up.");
     expect(en).toContain("in 3 top-ups");
     expect(en).not.toContain("had no grant for");
     expect(ms).toContain("Kredit digunakan");

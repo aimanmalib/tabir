@@ -10,7 +10,7 @@ import { bungkus } from "./kerangka.ts";
 import type { DataPapan } from "./model.ts";
 
 /** The part of the `semak` config the pages need. Absent = the check is not offered (form hidden). */
-export type KonfigSemakHalaman = Pick<KonfigSemak, "aktif" | "contoh" | "cloudflare" | "had" | "mcp_papar" | "ulang">;
+export type KonfigSemakHalaman = Pick<KonfigSemak, "aktif" | "contoh" | "cloudflare" | "had" | "mcp_papar" | "ulang"> & Partial<Pick<KonfigSemak, "dibuka">>;
 
 export interface PilihanSemakHalaman extends Omit<PilihanHalaman, "video"> {
   semak?: KonfigSemakHalaman;
@@ -112,6 +112,16 @@ function sambungEjen(o: PilihanSemakHalaman): string {
 `;
 }
 
+/** "Open since 22 Dec", from a day in the config; "" without one. It stands where a count would still be zero. */
+export function ayatDibuka(o: Pick<PilihanSemakHalaman, "bahasa" | "t">, hari?: string): string {
+  if (!hari || !/^\d{4}-\d{2}-\d{2}$/.test(hari)) return "";
+  return `${esc(o.t("semak.dibuka", { hari: new Intl.DateTimeFormat(LOKAL[o.bahasa], { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(hari)) }))} `;
+}
+
+/** Our own tests, said apart from other people's counts; "" when there were none. */
+export const ayatUjian = (o: Pick<PilihanSemakHalaman, "bahasa" | "t">, n: number): string =>
+  n === 0 ? "" : ` ${esc(o.t(n === 1 ? "pantau.papan_ujian_satu" : "pantau.papan_ujian", { n: n.toLocaleString(LOKAL[o.bahasa]) }))}`;
+
 /** The check page. Without the check switched on it still shows the counts and receipts, with a sentence saying so. */
 export function binaSemak(d: DataPapan, o: PilihanSemakHalaman): string {
   const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
@@ -130,9 +140,11 @@ export function binaSemak(d: DataPapan, o: PilihanSemakHalaman): string {
     : `<p class="semak-tutup">${t("semak.tutup")}</p>`;
 
   const ds = d.semak;
-  const fakta = !ds ? `<p class="tiada">${t("semak.kiraan_tiada")}</p>` : `<dl class="grid-fakta kiraan-semak">${[
+  const fakta = !ds || ds.semakan === 0
+    ? `<p>${buka ? `${ayatDibuka(o, s.dibuka)}${t("semak.kiraan_buka")}` : t("semak.kiraan_tiada")}${ayatUjian(o, ds?.ujian ?? 0)}</p>`
+    : `<dl class="grid-fakta kiraan-semak">${[
     ["semak.kiraan_semakan", ds.semakan, t("semak.kiraan_mula", { hari: labelHari(ds.mula) }), "utama"],
-    ["semak.kiraan_pelawat", ds.pelawat, t("semak.kiraan_pelawat_nota"), "utama"],
+    ...(ds.pelawat > 0 ? [["semak.kiraan_pelawat", ds.pelawat, t("semak.kiraan_pelawat_nota"), "utama"]] : []),
     ["semak.kiraan_ujian", ds.ujian, t("semak.kiraan_ujian_nota"), "ujian"],
   ].map(([k, n, nota, kelas]) =>
     `<div class="fakta ${kelas}"><dt>${t(String(k))}</dt><dd class="angka">${nombor(Number(n))}</dd><dd class="nota">${nota}</dd></div>`).join("")}</dl>`;

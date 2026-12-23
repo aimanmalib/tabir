@@ -10,7 +10,7 @@ without holding a token, and every number comes from the Terminal 3 audit log, n
 - **Job:** show the claim (no token on disk), then the evidence (calls per agent per day, denied calls, changes found
   and how they were judged), then the method (how often agents run and why).
 - **Not a console.** Nothing is clickable except the language switch, the theme switch, the disclosures (data table,
-  questions), the video link, the repository link and the public domain check (below).
+  questions), the video (its poster and button are one link), the repository link and the public domain check (below).
 
 ## The public domain check (`/check/`, ADR-0023)
 
@@ -41,15 +41,18 @@ changed, pale for the days to come) with the same facts in a sentence, the newes
 and the list of changes. Copy the link is the primary button because the link cannot be recovered; Stop is outlined and
 asks once more in place, in madder. Share stands apart from both, after the answer, and says that it does not send the private link. In one column the answer comes before the pixel world. States with their own
 sentence: waiting for the agent (with the answer of the visitor's own check already in the panel, labelled as such), last read failed, paused by us, out of credits, stopped, unknown link. On the dashboard
-the counts are other people's only; while there are none, a sentence stands there instead of zeros.
+the counts are other people's only; while there are none, one sentence says when it opened (`pantau.dibuka`) and how to
+ask, instead of zeros. The check page does the same for its visitors (`semak.dibuka`).
 
 ## Concept: the veil, lived in
 
 *Tabir* means curtain. The hero is a small pixel world drawn on a canvas (`papan/src/dunia.js`, inlined): an office
-on the left with one desk per agent, a pleated curtain in the middle with the sealed contract hanging in front of it,
+on the left with one desk per agent (five, two a row; the agents of domains watched for other people share a sixth, with
+a lamp for each domain), a pleated curtain in the middle with the sealed contract hanging in front of it,
 and Cloudflare on the right as a cloud with one square per zone. Agents that have calls in the window get up, walk to
 the curtain and hand a request through the contract's slot; the request travels on to Cloudflare, one zone square
-lights, and the answer comes back. How often each agent goes follows its real share of calls, and a refused call
+lights, and the answer comes back; the public check and the domain watch read public DNS, so theirs go to the cloud and
+light no square. How often each agent goes follows its real share of calls, and a refused call
 bounces back red at the rate the log shows. Agents with no calls stay at their desks with their screens dark. The
 canvas only gets counts (role, calls, zones, refused), never a name, and the caption below it lists the same numbers
 as text. This replaced the earlier CSS-only curtain after review asked for a world with characters (ADR-0013).
@@ -77,7 +80,8 @@ reads like folded fabric. Everything else is plain text and numbers.
 
 Pixel people use `--kulit-1`, `--kulit-2` (alternating skin tones) and `--rambut` (hair); these are the same in both
 themes. Agent bands: watcher `--nila`, triage `--hijau`-teal mix, interactive `--kunyit`, deploy `--kesumba`,
-public check `--ej-awam` (umber, far from the other bands under common colour blindness too). Every colour
+public check `--ej-awam` (umber, far from the other bands under common colour blindness too),
+domain watch `--ej-pantau` (olive). Every colour
 pair used for text passes WCAG AA on its ground in both themes. Colours live only in `papan/src/gaya.css` custom
 properties; the SVG uses `currentColor` and classes, never hex values.
 
@@ -97,7 +101,7 @@ are written in the file, because the same file is also the icon and the logo.
  [T] tabir                                 [EN | BM] [theme]
  ┌──────────────────────────────────────────────────────────┐
  │ Zero Cloudflare tokens on disk.          checked <time>  │
- │ 4 agents · 6 accounts · 31 zones                         │
+ │ who it is for, what the agent does, how many agents      │
  │  agents ──────┤ ║║║ sealed ║║║ ├────── Cloudflare        │
  │  one read: agent ⇄ Terminal 3 contract ⇄ Cloudflare      │
  └──────────────────────────────────────────────────────────┘
@@ -105,7 +109,7 @@ are written in the file, because the same file is also the icon and the logo.
    output of one zone from the newest run, names and values hidden, capped by
    papan.alat_baris; the run's last watcher call on the Terminal 3 log under it;
    no completed run = no frame]
- [video: only when papan.video.url is set]
+ [video: only when papan.video.url is set; poster from papan.video.poster]
  Calls per agent per day     [pleated stacked bars, 14 days]
                              (table in <details>)
  Denied   Zones watched   Accounts   Last run
@@ -132,6 +136,8 @@ one still frame. No blur or backdrop filter anywhere, animated or not (WebKit cr
 - Text comes only from `papan/bahasa/{en,ms}.json` (same keys).
 - Light and dark follow the system; the theme switch overrides and remembers the choice in local storage.
 - Must fit 320 px wide without horizontal scroll; tested in Chromium and WebKit (iPhone 13).
+- On a phone the credit table is one block per agent, each figure beside its column name; no column is cut off.
+- Refusals are one line per cause: the figure, then what it stands for.
 - The chart has a data table equivalent; SVG has `role="img"` and a text label.
 
 ## Do not

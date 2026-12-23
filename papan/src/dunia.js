@@ -11,7 +11,7 @@
   var W = 192, H = 104;
   var data;
   try { data = JSON.parse(kanvas.getAttribute("data-dunia") || "{}"); } catch { return; }
-  var ejen = (data.ejen || []).slice(0, 4);
+  var ejen = (data.ejen || []).slice(0, 6);
   var zon = Math.max(0, Math.min(96, data.zon || 0));
   var jumlahSemua = ejen.reduce(function (a, e) { return a + e.n; }, 0);
   var peluangNafi = jumlahSemua > 0 ? Math.min(0.5, (data.nafi || 0) / jumlahSemua) : 0;
@@ -19,14 +19,17 @@
 
   var ORANG = ["..hhhh..", ".hhhhhh.", ".hsesesh", "..ssss..", "..bbbb..", ".bbbbbb.", "sbbbbbbs", ".bbbbbb.", "..dddd.."];
   var KAKI = [["..d..d..", "..d..d..", ".dd..dd."], ["..d..d..", ".d...d..", "dd...dd."], ["..d..d..", "..d...d.", ".dd...dd"]];
-  var MEJA = [[8, 34], [44, 34], [8, 70], [44, 70]];
+  // Two desks a row; a third row, closer together, once there are more than four agents.
+  var MEJA = ejen.length > 4 ? [[8, 32], [44, 32], [8, 56], [44, 56], [8, 80], [44, 80]] : [[8, 34], [44, 34], [8, 70], [44, 70]];
+  // These read public DNS, not an account: their requests go to the cloud and light no zone.
+  var DNS_AWAM = { awam: true, pantau: true };
   var PINTU = 74, SLOT_Y = 52;
 
   var w = {};
   function baca() {
     var g = getComputedStyle(kanvas);
     ["kertas", "lapik", "dakwat", "kelabu", "garis", "nila", "nila-2", "nila-3", "hijau", "kesumba", "meterai", "kulit-1", "kulit-2", "rambut",
-      "ej-pengawal", "ej-siasat", "ej-interaktif", "ej-deploy"].forEach(function (k) { w[k] = g.getPropertyValue("--" + k).trim() || "#888"; });
+      "ej-pengawal", "ej-siasat", "ej-interaktif", "ej-deploy", "ej-awam", "ej-pantau"].forEach(function (k) { w[k] = g.getPropertyValue("--" + k).trim() || "#888"; });
   }
   function kotak(x, y, l, t, c) { ctx.fillStyle = c; ctx.fillRect(x | 0, y | 0, l, t); }
   function sprit(baris, x, y, peta, balik) {
@@ -38,7 +41,7 @@
 
   var orang = ejen.map(function (e, i) {
     var m = MEJA[i];
-    return { peranan: e.p, n: e.n, mx: m[0] + 3, my: m[1] - 1, x: m[0] + 3, y: m[1] - 1, keadaan: "duduk", masa: 0, nafi: false, langkah: 0 };
+    return { peranan: e.p, n: e.n, lampu: Math.min(14, e.b || 0), mx: m[0] + 3, my: m[1] - 1, x: m[0] + 3, y: m[1] - 1, keadaan: "duduk", masa: 0, nafi: false, langkah: 0 };
   });
   var bungkus = null, zonNyala = {}, meteraiNyala = 0, meteraiWarna = "", rehat = 1.2;
 
@@ -79,7 +82,7 @@
       if (b.x >= 90) {
         meteraiNyala = 0.6;
         if (b.o.nafi) { meteraiWarna = w.kesumba; b.fasa = "tolak"; b.warna = w.kesumba; }
-        else { meteraiWarna = w.meterai; b.fasa = "awan"; b.x = 108; b.sx = 108; b.sy = SLOT_Y; b.t = 0; b.zon = zon ? (Math.random() * zon) | 0 : -1; }
+        else { meteraiWarna = w.meterai; b.fasa = "awan"; b.x = 108; b.sx = 108; b.sy = SLOT_Y; b.t = 0; b.zon = zon && !DNS_AWAM[b.o.peranan] ? (Math.random() * zon) | 0 : -1; }
       }
     } else if (b.fasa === "tolak") {
       b.x -= laju * 0.6; b.y += Math.sin(b.x / 2) * 0.3;
@@ -147,6 +150,8 @@
     // Desk and monitor; the screen lights in the agent's colour when it has calls in the window.
     kotak(m[0], m[1] + 8, 24, 2, w.dakwat); kotak(m[0] + 1, m[1] + 10, 1, 6, w.dakwat); kotak(m[0] + 22, m[1] + 10, 1, 6, w.dakwat);
     kotak(m[0] + 13, m[1] - 1, 9, 7, w.dakwat); kotak(m[0] + 14, m[1], 7, 5, aktif ? warnaEjen(o) : w.garis); kotak(m[0] + 17, m[1] + 6, 1, 2, w.dakwat);
+    // One lamp under the desk for each watched domain, as far as they fit; the caption has the number.
+    for (var l = 0; l < o.lampu; l++) kotak(m[0] + 2 + (l % 7) * 3, m[1] + 11 + (l / 7 | 0) * 3, 2, 2, warnaEjen(o));
     if (o.keadaan !== "duduk") {
       var f = o.keadaan === "tunggu" ? 0 : 1 + ((o.langkah * 6) | 0) % 2;
       var balik = o.keadaan === "balik";
