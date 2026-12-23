@@ -5,7 +5,7 @@
 <p align="center"><img src="https://img.shields.io/badge/licence-MIT-181818" alt="MIT licence"> <img src="https://img.shields.io/badge/runs%20on-Terminal%203%20TEE-ff2f00" alt="Runs on Terminal 3 TEE"> <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-181818" alt="Node 22.18 or newer"></p>
 
 <p align="center"><b>Cloudflare for AI agents, with the token sealed in a Terminal 3 contract.</b> · <i>Cloudflare untuk ejen AI, dengan token dimeterai dalam kontrak Terminal 3.</i><br>
-<a href="https://youtu.be/YEbqj5yI8Xk"><b>▶︎ Demo video, 64 s</b></a> · <a href="https://tabir.sasateguh.com/check/">Check a domain</a> · <a href="#watch-a-domain">Watch a domain</a> · <a href="https://tabir.sasateguh.com/">Live dashboard</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="#try-it-offline">Offline demo</a> · <a href="#limitations">Limitations</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+<a href="https://youtu.be/KePbfSdxL6o"><b>▶︎ Demo video, 71 s</b></a> · <a href="https://tabir.sasateguh.com/check/">Check a domain</a> · <a href="#watch-a-domain">Watch a domain</a> · <a href="https://tabir.sasateguh.com/">Live dashboard</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="#try-it-offline">Offline demo</a> · <a href="#limitations">Limitations</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://github.com/sasateguh">Sasa Teguh</a></p>
 
 On 23 December 2026 at 04:07 UTC the live dashboard showed 14,799 testnet contract calls from 4 agent DIDs, 85 Cloudflare zones read from 2 sealed accounts, and 602,000 credits moved to the watcher's agent.
