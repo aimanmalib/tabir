@@ -29,6 +29,7 @@ on the build host.
   served the same way: `TABIR_PAPAN_MEDIA_SEMAK` as `check.mp4` (9:16) and
   `TABIR_PAPAN_MEDIA_SEMAK_4X5` as `check-4x5.mp4` (4:5). Added 2026-12-22.
   `TABIR_PAPAN_MEDIA_SEMAK_KULIT` is the cover of the 9:16 clip, `check.jpg`.
+  `TABIR_PAPAN_MEDIA_PANTAU` is a picture of a watch page, `pantau.jpg`.
 
 ## Consequences
 

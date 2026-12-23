@@ -15,7 +15,7 @@ LALUAN=tabir-papan.yaml
 HALAMAN=("" ms/ check/ ms/check/ check/watch/ ms/check/watch/ data.json robots.txt og.png kad.png kad-semak-en.png kad-semak-ms.png)
 # Optional post media, served for social APIs that need an https URL, never linked: <name in the folder>=<host variable>
 MEDIA=(reel.mp4=TABIR_PAPAN_MEDIA check.mp4=TABIR_PAPAN_MEDIA_SEMAK check-4x5.mp4=TABIR_PAPAN_MEDIA_SEMAK_4X5
-  check.jpg=TABIR_PAPAN_MEDIA_SEMAK_KULIT)
+  check.jpg=TABIR_PAPAN_MEDIA_SEMAK_KULIT pantau.jpg=TABIR_PAPAN_MEDIA_PANTAU)
 CUBAAN="${TABIR_PAPAN_CUBAAN:-12}"
 JEDA="${TABIR_PAPAN_JEDA:-10}"
 

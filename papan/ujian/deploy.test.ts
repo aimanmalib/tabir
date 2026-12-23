@@ -107,11 +107,11 @@ done
       expect(readdirSync(keluar).sort()).toEqual(["check", "check.mp4", "index.html", "ms", "reel.mp4"]);
     });
 
-    it("serves the cover of the check clip as check.jpg", () => {
+    it.each([["check.jpg", "SEMAK_KULIT"], ["pantau.jpg", "PANTAU"]])("serves the picture %s", (nama, pemboleh) => {
       const { keluar, env } = sediakan(null);
-      writeFileSync(join(tmp, "kulit.jpg"), "cover");
-      expect(lari(`${env}\nTABIR_PAPAN_MEDIA_SEMAK_KULIT=${join(tmp, "kulit.jpg")}`, "--jana").status).toBe(0);
-      expect(readFileSync(join(keluar, "check.jpg"), "utf8")).toBe("cover");
+      writeFileSync(join(tmp, "gambar.jpg"), nama);
+      expect(lari(`${env}\nTABIR_PAPAN_MEDIA_${pemboleh}=${join(tmp, "gambar.jpg")}`, "--jana").status).toBe(0);
+      expect(readFileSync(join(keluar, nama), "utf8")).toBe(nama);
     });
 
     it.each(["check/", "ms/check/", "check/watch/"])("fails when the build leaves out %s, a page the public check asks for", (tanpa) => {
