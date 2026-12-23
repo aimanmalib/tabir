@@ -103,9 +103,26 @@ describe("while it is shown", () => {
 describe("browser script", () => {
   interface Klien {
     lipatan: (tamat: string, hari: number, ubah: { masa: string }[], kini: number) => { lepas: boolean; ubah: boolean }[];
+    tawar: (doc: object, cfg: object, hasil: object) => { ringkas: Nod; penuh: Nod };
     tanya: (cfg: object, badan: object, ambil: unknown) => Promise<{ ok: boolean; tiada: boolean; mesej: string }>;
   }
-  const ctx: { TabirPantau?: Klien } = {};
+  /** As much of an element as the offer touches. */
+  class Nod {
+    anak: Nod[] = [];
+    disabled = false;
+    className = "";
+    textContent = "";
+    atribut: Record<string, string> = {};
+    tekan: () => void = () => undefined;
+    nama: string;
+    constructor(nama: string) { this.nama = nama; }
+    appendChild(n: Nod) { this.anak.push(n); }
+    setAttribute(k: string, v: string) { this.atribut[k] = v; }
+    addEventListener(_: string, f: () => void) { this.tekan = f; }
+    cari(nama: string): Nod[] { return this.anak.flatMap((a) => (a.nama === nama ? [a] : a.cari(nama))); }
+  }
+  const doc = { createElement: (n: string) => new Nod(n) };
+  const ctx: { TabirPantau?: Klien; TabirSemak?: { keJawapan: (kotak: object) => void }; fetch?: unknown; localStorage?: object; location?: object } = {};
   runInNewContext(baca("semak.js") + baca("pantau.js"), ctx);
   const k = ctx.TabirPantau!;
 
@@ -114,6 +131,47 @@ describe("browser script", () => {
     expect(l).toHaveLength(30);
     expect(l.filter((x) => x.lepas)).toHaveLength(4);
     expect(l.flatMap((x, i) => (x.ubah ? [i] : []))).toEqual([0, 2]);
+  });
+
+  it("offers the watch twice with one request between them, and says a refusal beside the button that was pressed", async () => {
+    const cfg = { api: "api", bahasa: "en", ke: "watch/", teks: { rangkaian: "no answer", butang: "Watch", butang_sibuk: "Asking", ringkas: "short", ringkas_ada: "already", tawar_buka: "Open" } };
+    const badan: string[] = [];
+    let jawab: (r: object) => void = () => undefined;
+    const simpan: Record<string, string> = {};
+    const pergi: string[] = [];
+    ctx.localStorage = { getItem: (n: string) => simpan[n] ?? null, setItem: (n: string, v: string) => { simpan[n] = v; } };
+    ctx.location = { assign: (u: string) => pergi.push(u) };
+    ctx.fetch = (_: string, i: { body: string }) => { badan.push(i.body); return new Promise((r) => { jawab = r; }); };
+    const balas = async (ok: boolean, isi: object) => { jawab({ ok, json: () => Promise.resolve(isi) }); await new Promise((r) => setTimeout(r, 0)); };
+
+    const { ringkas, penuh } = k.tawar(doc, cfg, { domain: "shop.example.com" });
+    const [atas, bawah] = [ringkas.cari("button")[0]!, penuh.cari("button")[0]!];
+    const status = (n: Nod) => n.cari("p").find((p) => p.atribut.role === "status")!;
+    for (const [ditekan, sebelah, lain] of [[atas, ringkas, penuh], [bawah, penuh, ringkas]] as const) {
+      badan.length = 0;
+      ditekan.tekan();
+      expect([atas, bawah].map((b) => [b.disabled, b.textContent])).toEqual([[true, "Asking"], [true, "Asking"]]);
+      expect(badan).toEqual([JSON.stringify({ tindakan: "minta", domain: "shop.example.com", bahasa: "en" })]);
+      status(lain).textContent = "";
+      await balas(false, { kod: "penuh", mesej: "full" });
+      expect([atas, bawah].map((b) => [b.disabled, b.textContent])).toEqual([[false, "Watch"], [false, "Watch"]]);
+      expect([status(sebelah).textContent, status(lain).textContent]).toEqual(["full", ""]);
+    }
+    atas.tekan();
+    await balas(true, { kunci: "b".repeat(32) });
+    expect(pergi).toEqual([`watch/#${"b".repeat(32)}`]);
+    // Now this browser has its one watch: both places lead back to it and neither asks for another.
+    const ada = k.tawar(doc, cfg, { domain: "other.example.com" });
+    for (const n of [ada.ringkas, ada.penuh]) {
+      expect(n.cari("button")).toEqual([]);
+      expect(n.cari("a").map((a) => a.atribut.href)).toEqual(["watch/"]);
+    }
+  });
+
+  it("brings the top of an answer to the top of the screen, after focus that does not scroll", () => {
+    const urutan: unknown[] = [];
+    ctx.TabirSemak!.keJawapan({ focus: (o: unknown) => urutan.push(["focus", o]), scrollIntoView: (o: unknown) => urutan.push(["scroll", o]) });
+    expect(JSON.parse(JSON.stringify(urutan))).toEqual([["focus", { preventScroll: true }], ["scroll", { block: "start" }]]);
   });
 
   it("puts the key in the body only, and takes a watch for ended only when the service says so", async () => {

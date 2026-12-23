@@ -1,4 +1,4 @@
-// "Watch this domain" in the browser (ADR-0027), inlined after semak.js on the check page (the offer under an answer)
+// "Watch this domain" in the browser (ADR-0027), inlined after semak.js on the check page (the offer on an answer)
 // and on the watch page (/check/watch/). The page key sits after the # of the link, which browsers do not send; the
 // script passes it in a POST body. This browser remembers the key so that its owner can find the page again, one watch
 // at a time; the domain itself is never kept here. Everything is written with textContent.
@@ -54,42 +54,55 @@
   }
   function pautan(doc, href, teks, kelas) { var a = el(doc, "a", kelas || "", teks); a.setAttribute("href", href); return a; }
 
-  /** Under an answer on the check page: the offer, or the way back to the watch this browser already has. */
+  /**
+   * The offer on an answer of the check page, twice: a line under the name, seen without scrolling, and the full
+   * explanation at the end. One request for both: pressing either button disables the pair, and a refusal is said beside
+   * the one that was pressed. A browser that already watches a domain gets the way back to it instead.
+   */
   function tawar(doc, cfg, hasil) {
     var t = cfg.teks;
-    var kotak = el(doc, "section", "tawar-pantau");
-    kotak.appendChild(el(doc, "h2", "", t.tawar_tajuk));
-    if (diingat()) {
-      kotak.appendChild(el(doc, "p", "", t.tawar_ada));
-      kotak.appendChild(pautan(doc, cfg.ke, t.tawar_buka, "butang"));
-      return kotak;
-    }
-    kotak.appendChild(el(doc, "p", "", t.tawar_ayat));
-    var b = el(doc, "button", "butang", t.butang);
-    b.type = "button";
-    var status = el(doc, "p", "semak-status");
-    status.setAttribute("role", "status");
-    b.addEventListener("click", function () {
-      b.disabled = true;
-      b.textContent = t.butang_sibuk;
+    var ada = diingat();
+    var butang = [];
+
+    var minta = function (status) {
+      butang.forEach(function (b) { b.disabled = true; b.textContent = t.butang_sibuk; });
       status.className = "semak-status";
       status.textContent = "";
-      tanya(cfg, { tindakan: "minta", domain: hasil.domain }, g.fetch.bind(g)).then(function (h) {
+      return tanya(cfg, { tindakan: "minta", domain: hasil.domain }, g.fetch.bind(g)).then(function (h) {
         if (h.ok && KUNCI.test(h.isi.kunci)) {
           ingat(h.isi.kunci);
           location.assign(cfg.ke + "#" + h.isi.kunci);
           return;
         }
-        b.disabled = false;
-        b.textContent = t.butang;
+        butang.forEach(function (b) { b.disabled = false; b.textContent = t.butang; });
         status.className = "semak-status ralat";
         status.textContent = h.mesej;
       });
-    });
-    kotak.appendChild(b);
-    kotak.appendChild(status);
-    kotak.appendChild(el(doc, "p", "hasil-nota", t.tawar_simpan));
-    return kotak;
+    };
+
+    /** The button and its status line, or the link to the watch this browser has. */
+    var tindakan = function (kotak) {
+      if (ada) { kotak.appendChild(pautan(doc, cfg.ke, t.tawar_buka, "butang")); return; }
+      var b = el(doc, "button", "butang", t.butang);
+      b.type = "button";
+      var status = el(doc, "p", "semak-status");
+      status.setAttribute("role", "status");
+      b.addEventListener("click", function () { void minta(status); });
+      butang.push(b);
+      kotak.appendChild(b);
+      kotak.appendChild(status);
+    };
+
+    var ringkas = el(doc, "div", "tawar-ringkas");
+    ringkas.appendChild(el(doc, "p", "", ada ? t.ringkas_ada : t.ringkas));
+    tindakan(ringkas);
+
+    var penuh = el(doc, "section", "tawar-pantau");
+    penuh.appendChild(el(doc, "h2", "", t.tawar_tajuk));
+    penuh.appendChild(el(doc, "p", "", ada ? t.tawar_ada : t.tawar_ayat));
+    tindakan(penuh);
+    if (!ada) penuh.appendChild(el(doc, "p", "hasil-nota", t.tawar_simpan));
+    return { ringkas: ringkas, penuh: penuh };
   }
 
   function tirai(doc, cfg, h) {
@@ -248,10 +261,14 @@
     try { cfg = JSON.parse(data.textContent || "{}"); } catch { return; }
     if (doc.getElementById("pantau-hasil")) halaman(doc, cfg);
     else doc.addEventListener("tabir-hasil", function (ev) {
-      if (ev.detail.wujud) ev.detail.kotak.appendChild(tawar(doc, cfg, ev.detail));
+      if (!ev.detail.wujud) return;
+      var kotak = ev.detail.kotak;
+      var dua = tawar(doc, cfg, ev.detail);
+      kotak.insertBefore(dua.ringkas, kotak.querySelector(".hasil-senarai"));
+      kotak.appendChild(dua.penuh);
     });
   }
 
-  g.TabirPantau = { tanya: tanya, lipatan: lipatan, waktu: waktu };
+  g.TabirPantau = { tanya: tanya, lipatan: lipatan, waktu: waktu, tawar: tawar };
   if (typeof document !== "undefined") sedia(document);
 })(globalThis);

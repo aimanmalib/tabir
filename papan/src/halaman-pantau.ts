@@ -11,7 +11,7 @@ import type { DataPapan } from "./model.ts";
 /** The part of the `pantau` config the pages need. */
 export type KonfigPantauHalaman = Pick<KonfigPantau, "aktif" | "papar" | "selang_minit" | "tamat_hari">;
 
-const KUNCI_TAWAR = ["butang", "butang_sibuk", "tawar_tajuk", "tawar_ayat", "tawar_simpan", "tawar_ada", "tawar_buka"] as const;
+const KUNCI_TAWAR = ["butang", "butang_sibuk", "tawar_tajuk", "tawar_ayat", "tawar_simpan", "tawar_ada", "tawar_buka", "ringkas", "ringkas_ada"] as const;
 const KUNCI_LAMAN = [
   "membuka", "tiada_kunci", "tunggu", "simpan", "seterusnya", "dijeda", "habis", "gagal_baca", "dihenti", "salin", "disalin",
   "salin_gagal", "tirai", "tirai_satu", "tirai_tiada", "ubah_tajuk", "ubah_tiada",

@@ -272,6 +272,15 @@
     kotak.appendChild(el(doc, "p", "hasil-nota", teks.simpan));
   }
 
+  /**
+   * Bring a new answer to the top of the screen and move focus to it. Focus alone centres a tall box, which on a phone
+   * puts its first lines above the screen; the space left over it is `scroll-margin-top` in the stylesheet.
+   */
+  function keJawapan(kotak) {
+    kotak.focus({ preventScroll: true });
+    kotak.scrollIntoView({ block: "start" });
+  }
+
   function mula(doc) {
     var dataEl = doc.getElementById("semak-data");
     if (!dataEl) return;
@@ -308,9 +317,9 @@
           tunjuk("", "");
           lukis(doc, kotak, domain, h.jawapan, cfg);
           kotak.hidden = false;
-          // papan/src/pantau.js adds its offer under the answer, when the page has it.
+          // papan/src/pantau.js adds its offer to the answer, when the page has it.
           doc.dispatchEvent(new CustomEvent("tabir-hasil", { detail: { domain: domain, wujud: h.jawapan.semakan.wujud === true, kotak: kotak } }));
-          if (kotak.focus) kotak.focus();
+          keJawapan(kotak);
         } else {
           tunjuk(h.mesej, "ralat");
         }
@@ -345,6 +354,6 @@
     }
   }
 
-  g.TabirSemak = { isi: isi, bersih: bersih, dalamJulat: dalamJulat, tafsir: tafsir, hantar: hantar, lukis: lukis };
+  g.TabirSemak = { isi: isi, bersih: bersih, dalamJulat: dalamJulat, tafsir: tafsir, hantar: hantar, lukis: lukis, keJawapan: keJawapan };
   if (typeof document !== "undefined") mula(document);
 })(globalThis);

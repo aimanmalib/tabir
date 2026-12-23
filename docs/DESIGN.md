@@ -24,12 +24,15 @@ follows the state, and each address tagged Cloudflare or visible. Below: visitor
 figures, and the newest visitor checks as log number and time (rebuilt hourly). Between the answer and the counts, one
 settings line for agents that want the same check over MCP (ADR-0025), wrapped rather than scrolled so a phone shows it whole. Text in `papan/bahasa`; the example
 name, limits and Cloudflare's ranges in the `semak` config (`semak.aktif` false = no form, the page says it is closed).
-Without JavaScript the hero shows a link and the check page a sentence. The browser script (`papan/src/semak.js`)
+A link to the page previews with its own card, one for each language (`scripts/tangkap-kad.py --semak`): the question, the
+curtain, the answer panel for a made-up name. Without JavaScript the hero shows a link and the check page a sentence. The browser script (`papan/src/semak.js`)
 writes answers with `textContent` only.
 
 ## The watched domain (`/check/watch/`, ADR-0027)
 
-Under an answer the check page offers one thing: watch this domain. The page behind the link answers one question, what
+On an answer the check page offers one thing, watch this domain, twice: one sentence and the button right under the name,
+so it is on the first screen of a phone, and the full explanation at the end. Both buttons are one request. A new answer
+scrolls to the top of the screen; focus alone would centre it and hide its first lines. The page behind the link answers one question, what
 changed, in this order: the days of the watch as folds of the curtain (indigo up to today, turmeric where something
 changed, pale for the days to come) with the same facts in a sentence, the newest answer in the check page's own panel,
 and the list of changes. Copy the link is the primary button because the link cannot be recovered; Stop is outlined and

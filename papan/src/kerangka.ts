@@ -15,8 +15,8 @@ export interface PilihanKerangka {
   akar?: string;
   /** Public address with a trailing slash; "" = no share card. */
   urlAwam?: string;
-  /** The large share image published beside the pages: its file name and pixel size (read from the PNG). */
-  kadKongsi?: { fail: string; lebar: number; tinggi: number };
+  /** The large share image published beside the pages: its file name, pixel size (read from the PNG) and the language-file key of its description. */
+  kadKongsi?: { fail: string; lebar: number; tinggi: number; alt?: string };
   /** The hero's pixel world script (papan/src/dunia.js), inlined; "" = the canvas stays still. */
   dunia?: string;
   /** The domain check script (papan/src/semak.js), inlined on pages that carry the check form. */
@@ -46,14 +46,14 @@ export function bungkus(o: PilihanKerangka, b: IsiKerangka): string {
   const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
   const akar = esc(o.akar ?? "");
   const url = o.urlAwam ?? "";
-  const imej = o.kadKongsi ?? { fail: "og.png", lebar: 512, tinggi: 512 };
+  const imej: NonNullable<PilihanKerangka["kadKongsi"]> = o.kadKongsi ?? { fail: "og.png", lebar: 512, tinggi: 512 };
   const kad = !url ? "" : `
 <meta property="og:type" content="website">
 <meta property="og:url" content="${esc(url + (o.bahasa === "en" ? "" : "ms/") + b.laluan)}">
 <meta property="og:image" content="${esc(url + imej.fail)}">
 <meta property="og:image:width" content="${imej.lebar}">
 <meta property="og:image:height" content="${imej.tinggi}">
-<meta property="og:image:alt" content="${t("laman.og_alt")}">
+<meta property="og:image:alt" content="${t(imej.alt ?? "laman.og_alt")}">
 <meta name="twitter:image" content="${esc(url + imej.fail)}">`;
   // A wide image gets the large card; the square icon fallback keeps the small one.
   const jenisKad = url && imej.lebar > imej.tinggi ? "summary_large_image" : "summary";

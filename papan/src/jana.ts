@@ -15,9 +15,14 @@ import { nilaiPemilikan } from "./pemilikan.ts";
 import { binaSumber } from "./sumber.ts";
 
 const AKAR = fileURLToPath(new URL("..", import.meta.url));
-/** The large share card: drawn once by scripts/tangkap-kad.py into brand/, published under this name. */
+/** The large share cards: drawn once by scripts/tangkap-kad.py into brand/, published under these names. */
 const KAD_BRAND = "og-1200x630.png";
 export const KAD_FAIL = "kad.png";
+/** The check page's own card, in its language: a link sent to someone shows the question, not the dashboard. */
+const KAD_SEMAK = {
+  en: { brand: "og-check-en-1200x630.png", fail: "kad-semak-en.png" },
+  ms: { brand: "og-check-ms-1200x630.png", fail: "kad-semak-ms.png" },
+} as const;
 
 export function muatKamusPapan(b: "en" | "ms"): Kamus {
   return JSON.parse(readFileSync(join(AKAR, "bahasa", `${b}.json`), "utf8")) as Kamus;
@@ -115,12 +120,12 @@ export function janaHalaman(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): Hal
 /** Width and height from a PNG header (IHDR); throws on anything that is not a PNG. */
 export function saizPng(isi: Buffer): { lebar: number; tinggi: number } {
   if (isi.length < 24 || isi.subarray(1, 4).toString() !== "PNG" || isi.subarray(12, 16).toString() !== "IHDR") {
-    throw new Error(`brand/${KAD_BRAND}: not a PNG`);
+    throw new Error("share card: not a PNG");
   }
   return { lebar: isi.readUInt32BE(16), tinggi: isi.readUInt32BE(20) };
 }
 
-const bacaKad = (): Buffer => readFileSync(join(AKAR, "..", "brand", KAD_BRAND));
+const bacaKad = (brand: string): Buffer => readFileSync(join(AKAR, "..", "brand", brand));
 
 function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: HalamanSiap[]; data: DataPapan; zon: string[] } {
   const zon = namaZon(s);
@@ -133,7 +138,7 @@ function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: H
   const skripPantau = readFileSync(join(AKAR, "src", "pantau.js"), "utf8");
   const video = pautanVideo(k);
   const tanda = tandaJenama(readFileSync(join(AKAR, "..", "brand", "logo.svg"), "utf8"));
-  const kadKongsi = { fail: KAD_FAIL, ...saizPng(bacaKad()) };
+  const kadKongsi = { fail: KAD_FAIL, ...saizPng(bacaKad(KAD_BRAND)) };
   const en = muatKamusPapan("en");
   const halaman: HalamanSiap[] = [];
   const jalan: HalamanSiap[] = [];
@@ -149,7 +154,8 @@ function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: H
       ...asas, pautanLain: b === "en" ? "../ms/run/" : "../../run/", akar: b === "en" ? "../" : "../../", kredit: k.operator?.kredit,
       tuntut: k.operator?.tuntut, repoDibuka: k.papan.repo_dibuka, kosBaca: k.papan.kos_baca,
     });
-    const cek = binaSemak(data, { ...asas, pautanLain: b === "en" ? "../ms/check/" : "../../check/", akar: b === "en" ? "../" : "../../" });
+    const kadCek = { fail: KAD_SEMAK[b].fail, ...saizPng(bacaKad(KAD_SEMAK[b].brand)), alt: "semak.og_alt" };
+    const cek = binaSemak(data, { ...asas, kadKongsi: kadCek, pautanLain: b === "en" ? "../ms/check/" : "../../check/", akar: b === "en" ? "../" : "../../" });
     const jaga = binaPantau(data, { ...asas, pautanLain: b === "en" ? "../../ms/check/watch/" : "../../../check/watch/", akar: b === "en" ? "../../" : "../../../" });
     halaman.push({ fail, html });
     jalan.push({ fail: fail.replace("index.html", "run/index.html"), html: run });
@@ -163,7 +169,7 @@ function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: H
 }
 
 /**
- * Every file of the published folder: the dashboard, run, check and watch pages, the counts as data.json, the icon, the two share images and robots.txt.
+ * Every file of the published folder: the dashboard, run, check and watch pages, the counts as data.json, the icon, the share images and robots.txt.
  * Throws before anything is returned if a zone, host or IP would leak.
  */
 export function janaKeluaran(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): FailSiap[] {
@@ -174,7 +180,8 @@ export function janaKeluaran(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): Fa
   return [
     { fail: "favicon.svg", isi: readFileSync(join(brand, "logo.svg")) },
     { fail: "og.png", isi: readFileSync(join(brand, "logo-512.png")) },
-    { fail: KAD_FAIL, isi: bacaKad() },
+    { fail: KAD_FAIL, isi: bacaKad(KAD_BRAND) },
+    ...Object.values(KAD_SEMAK).map((x) => ({ fail: x.fail, isi: bacaKad(x.brand) })),
     { fail: "robots.txt", isi: "User-agent: *\nAllow: /\n" },
     { fail: "data.json", isi: json },
     ...halaman.map((h) => ({ fail: h.fail, isi: h.html })),

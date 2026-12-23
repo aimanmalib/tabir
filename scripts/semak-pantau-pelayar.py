@@ -2,7 +2,7 @@
 """Browser walk of the domain watch, with no Terminal 3 call (needs Python Playwright with Chromium and WebKit).
 
 Serves the pages and the service locally (scripts/pantau-olok.ts), then in each browser and language: check a made-up
-domain, press Watch, read the waiting page, an answer with changes, a failed read, stop, and open the dead link again.
+domain, see the answer and Watch without scrolling, press it, read the waiting page, an answer with changes, a failed read, stop, and open the dead link again.
 At every step: no horizontal scroll, no control wider or shorter than it should be, no console error, no key or domain
 in any request address.
 Usage: scripts/semak-pantau-pelayar.py [screenshot folder]. Exit 0 = all good. Not part of the CI gate.
@@ -33,6 +33,10 @@ UKUR = """() => {
   return salah;
 }"""
 
+# Where the answer and the first Watch button sit on the screen right after a check, in CSS pixels from the top.
+LETAK = """() => ({ atas: Math.round(document.getElementById('semak-hasil').getBoundingClientRect().top),
+  butang: Math.round(document.querySelector('.tawar-ringkas .butang').getBoundingClientRect().bottom), tatal: Math.round(scrollY) })"""
+
 
 def jalan(enjin: str, lebar: int, bahasa: str, tema: str, url: str, gambar: Path | None) -> list[str]:
     nama = f"{enjin} {lebar} {bahasa} {tema}"
@@ -62,8 +66,12 @@ def jalan(enjin: str, lebar: int, bahasa: str, tema: str, url: str, gambar: Path
         pg.click("#semak-borang button")
         tawar = pg.locator(".tawar-pantau button")
         expect(tawar).to_be_visible()
+        letak = pg.evaluate(LETAK)
+        if not (0 <= letak["atas"] <= 80 and 0 <= letak["butang"] <= 600):
+            salah.append(f"{nama}: after a check the answer or the Watch button is off the screen: {letak}")
+        langkah("jawapan", penuh=False)
         langkah("tawar")
-        tawar.click()
+        pg.click(".tawar-ringkas button")
         pg.wait_for_url(re.compile(r"/check/watch/#[0-9a-f]{32}$"))
         kunci = pg.url.split("#")[1]
         expect(pg.locator(".hasil-nama")).to_have_text(DOMAIN)
