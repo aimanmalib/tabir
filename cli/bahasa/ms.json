@@ -241,5 +241,18 @@
   "pantau.tik.baca": "satu domain dibaca.",
   "pantau.tik.isi": "satu ejen diisi semula.",
   "pantau.tik.gagal": "gagal, akan dicuba lagi kemudian ({kod}).",
-  "pantau.tamat": "Tamat: {n}."
+  "pantau.tamat": "Tamat: {n}.",
+  "pantau.telegram.sambung": "Disambungkan. Anda menerima satu mesej bila sesuatu berubah pada domain yang anda pantau, dan satu bila pantauan tamat. Mesej tidak pernah menyebut nama domain. Hantar /stop untuk menghentikannya.",
+  "pantau.telegram.tolak": "Pautan ini tidak berfungsi. Ia sudah digunakan, atau pantauannya sudah tamat.",
+  "pantau.telegram.ubah": "Sesuatu berubah pada domain yang anda pantau: {bahagian}. Halaman pantauan anda memaparkan jawapan baharu.",
+  "pantau.telegram.tamat": "Pantauan anda sudah tamat. Ini mesej terakhir, dan nombor sembang ini dipadam.",
+  "pantau.telegram.putus": "Dihentikan. Tiada lagi mesej, dan nombor sembang ini dipadam. Pantauan diteruskan sehingga anda menghentikannya pada halamannya.",
+  "pantau.telegram.gagal": "Telegram tidak menerima satu panggilan, akan dicuba lagi ({kod}).",
+  "pantau.bahagian.wujud": "nama itu sendiri",
+  "pantau.bahagian.alamat": "alamat web",
+  "pantau.bahagian.mel": "mel",
+  "pantau.bahagian.spf": "siapa boleh menghantar melnya (SPF)",
+  "pantau.bahagian.dmarc": "mel palsu atas namanya (DMARC)",
+  "pantau.bahagian.caa": "sijil (CAA)",
+  "pantau.bahagian.dnssec": "jawapan bertandatangan (DNSSEC)"
 }

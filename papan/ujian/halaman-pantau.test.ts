@@ -3,6 +3,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import lalai from "../../cli/lalai.json" with { type: "json" };
+import { idKunci } from "../../cli/src/pantau-stor.ts";
+import { kodTelegram } from "../../cli/src/pantau-telegram.ts";
 import type { KonfigPantauHalaman } from "../src/halaman-pantau.ts";
 import type { KonfigSemakHalaman } from "../src/halaman-semak.ts";
 import { janaHalaman, muatKamusPapan } from "../src/jana.ts";
@@ -74,6 +76,19 @@ describe("while it is shown", () => {
     expect(m[LAMAN[1]!]).toContain('href="../../../check/watch/"');
   });
 
+  it("offers Telegram only when a bot is named, in both languages", () => {
+    const ada = muka({ pantau: { ...PANTAU, telegram: { bot: "example_watch_bot" } } });
+    for (const f of LAMAN) {
+      expect(m[f]).not.toContain("pantau-telegram\"");
+      expect(blok(m[f]!)!.teks.telegram_ayat).toBeUndefined();
+      expect(ada[f]).toMatch(/id="pantau-telegram"[^>]*hidden/);
+      const d = blok(ada[f]!)! as Blok & { bot: string };
+      expect(d.bot).toBe("example_watch_bot");
+      for (const n of ["telegram_ayat", "telegram_ada", "telegram_tamat"]) expect(d.teks[n], n).not.toMatch(/^(undefined|pantau\.)/);
+    }
+    expect(ada["check/index.html"]).not.toContain("example_watch_bot");
+  });
+
   it("stops offering with the switch off, while links already given out still open", () => {
     const mati = muka({ pantau: { ...PANTAU, aktif: false } });
     expect(blok(mati["check/index.html"]!)).toBeNull();
@@ -104,11 +119,21 @@ describe("browser script", () => {
   interface Klien {
     lipatan: (tamat: string, hari: number, ubah: { masa: string }[], kini: number) => { lepas: boolean; ubah: boolean }[];
     tawar: (doc: object, cfg: object, hasil: object) => { ringkas: Nod; penuh: Nod };
+    pautanTelegram: (cfg: object, kunci: string) => Promise<string>;
     tanya: (cfg: object, badan: object, ambil: unknown) => Promise<{ ok: boolean; tiada: boolean; mesej: string }>;
   }
   const ctx: { TabirPantau?: Klien; TabirSemak?: { keJawapan: (kotak: object) => void }; fetch?: unknown; localStorage?: object; location?: object } = {};
   jalankan(["semak.js", "pantau.js"], ctx);
   const k = ctx.TabirPantau!;
+
+  it("makes the bot's link from the key with the code the engine expects, and without the key or its id", async () => {
+    Object.assign(ctx, { crypto: globalThis.crypto, TextEncoder });
+    const kunci = "a".repeat(32);
+    const u = await k.pautanTelegram({ bot: "example_watch_bot", bahasa: "ms" }, kunci);
+    expect(u).toBe(`https://t.me/example_watch_bot?start=${kodTelegram(idKunci(kunci))}_ms`);
+    expect(u).not.toContain(kunci);
+    expect(u).not.toContain(idKunci(kunci).slice(0, 32));
+  });
 
   it("draws one fold a day up to today, and marks the days something changed", () => {
     const l = k.lipatan("2026-12-31T06:00:00Z", 30, [{ masa: "2026-12-02T05:00:00Z" }, { masa: "2026-12-03T07:00:00Z" }, { masa: "2020-01-01T00:00:00Z" }], Date.parse("2026-12-04T06:00:00Z"));

@@ -7,7 +7,7 @@ At every step: no horizontal scroll, no control wider or shorter than it should 
 in any request address.
 Usage: scripts/semak-pantau-pelayar.py [screenshot folder]. Exit 0 = all good. Not part of the CI gate.
 """
-import json, os, re, subprocess, sys, tempfile
+import hashlib, json, os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
@@ -92,11 +92,17 @@ def jalan(enjin: str, lebar: int, bahasa: str, tema: str, url: str, gambar: Path
         expect(pg.locator(".pantau-asal")).to_be_visible()
         expect(pg.locator(".hasil-baris")).to_have_count(6)
         expect(pg.locator("#pantau-kongsi .butang")).to_be_visible()
+        kod = hashlib.sha256(("telegram:" + hashlib.sha256(kunci.encode()).hexdigest()).encode()).hexdigest()[:32]
+        expect(pg.locator("#pantau-telegram-buka")).to_be_visible()
+        expect(pg.locator("#pantau-telegram-buka")).to_have_attribute("href", f"https://t.me/example_watch_bot?start={kod}_{bahasa}")
         langkah("tunggu")
-        for jenis in ("tenang", "gagal", "ubah"):
-            ctx.request.post(url + "__hasil", data=json.dumps({"kunci": kunci, "jenis": jenis}))
+        for jenis, telegram in (("tenang", None), ("gagal", "ada"), ("ubah", "tamat")):
+            ctx.request.post(url + "__hasil", data=json.dumps({"kunci": kunci, "jenis": jenis, **({"telegram": telegram} if telegram else {})}))
             pg.reload()
             expect(pg.locator(".berubah")).to_be_visible()
+            if telegram:
+                expect(pg.locator("#pantau-telegram-buka")).to_be_hidden()
+            expect(pg.locator("#pantau-telegram-ayat")).not_to_be_empty()
             langkah(jenis)
             if pg.locator(".pantau-asal").count() or pg.evaluate("sessionStorage.length"):
                 salah.append(f"{nama} {jenis}: the check's answer is still kept beside the agent's own")
@@ -121,6 +127,7 @@ def jalan(enjin: str, lebar: int, bahasa: str, tema: str, url: str, gambar: Path
         if "#" in pg.url or pg.locator(".hasil-nama").count():
             salah.append(f"{nama}: something of the watch is left after Stop")
         expect(pg.locator("#pantau-kongsi")).to_be_hidden()
+        expect(pg.locator("#pantau-telegram")).to_be_hidden()
         langkah("dihenti")
         pg.goto(akar + "check/watch/#" + kunci)
         expect(pg.locator("#pantau-mula")).to_be_visible()

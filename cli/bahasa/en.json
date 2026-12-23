@@ -241,5 +241,18 @@
   "pantau.tik.baca": "one domain read.",
   "pantau.tik.isi": "one agent refilled.",
   "pantau.tik.gagal": "failed, will try again later ({kod}).",
-  "pantau.tamat": "Ended: {n}."
+  "pantau.tamat": "Ended: {n}.",
+  "pantau.telegram.sambung": "Connected. You get one message when something changes on the domain you watch, and one when the watch ends. Messages never name the domain. Send /stop to end them.",
+  "pantau.telegram.tolak": "This link does not work. It was used before, or its watch has ended.",
+  "pantau.telegram.ubah": "Something changed on the domain you watch: {bahagian}. Your watch page shows the new answers.",
+  "pantau.telegram.tamat": "Your watch has ended. This is the last message, and this chat's number is deleted.",
+  "pantau.telegram.putus": "Stopped. You get no more messages, and this chat's number is deleted. The watch goes on until you stop it on its page.",
+  "pantau.telegram.gagal": "Telegram did not take a call, will try again ({kod}).",
+  "pantau.bahagian.wujud": "the name itself",
+  "pantau.bahagian.alamat": "web addresses",
+  "pantau.bahagian.mel": "mail",
+  "pantau.bahagian.spf": "who may send its mail (SPF)",
+  "pantau.bahagian.dmarc": "fake mail in its name (DMARC)",
+  "pantau.bahagian.caa": "certificates (CAA)",
+  "pantau.bahagian.dnssec": "signed answers (DNSSEC)"
 }

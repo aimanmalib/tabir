@@ -9,13 +9,15 @@ import { bungkus } from "./kerangka.ts";
 import type { DataPapan } from "./model.ts";
 
 /** The part of the `pantau` config the pages need. */
-export type KonfigPantauHalaman = Pick<KonfigPantau, "aktif" | "papar" | "selang_minit" | "tamat_hari"> & Partial<Pick<KonfigPantau, "dibuka">>;
+export type KonfigPantauHalaman = Pick<KonfigPantau, "aktif" | "papar" | "selang_minit" | "tamat_hari"> & Partial<Pick<KonfigPantau, "dibuka">> &
+  { telegram?: Pick<KonfigPantau["telegram"], "bot"> };
 
 const KUNCI_TAWAR = ["butang", "butang_sibuk", "tawar_tajuk", "tawar_ayat", "tawar_simpan", "tawar_ada", "tawar_buka", "ringkas", "ringkas_ada"] as const;
 const KUNCI_LAMAN = [
   "membuka", "tiada_kunci", "tunggu", "asal", "asal_ejen", "simpan", "seterusnya", "dijeda", "habis", "gagal_baca", "dihenti", "salin", "disalin",
   "salin_gagal", "tirai", "tirai_satu", "tirai_tiada", "ubah_tajuk", "ubah_tiada",
 ] as const;
+const KUNCI_TELEGRAM = ["telegram_ayat", "telegram_ada", "telegram_tamat"] as const;
 /** How often an open watch page asks for news. */
 const ULANG_MS = 60_000;
 
@@ -40,6 +42,7 @@ export function binaPantau(d: DataPapan, o: Pilihan): string {
   const p = o.pantau;
   const papar = !!p && pantauDipapar(o);
   const nilai = { minit: p?.selang_minit ?? 0, hari: p?.tamat_hari ?? 0 };
+  const bot = p?.telegram?.bot ?? "";
   const alat = !papar ? `<p class="semak-tutup">${t("pantau.tutup")}</p>` : `<div class="perlu-js">
   <p id="pantau-status" class="semak-status" role="status" aria-live="polite" tabindex="-1"></p>
   <p id="pantau-mula" hidden><a class="butang" href="../">${t("semak.wira_pautan")}</a></p>
@@ -53,6 +56,10 @@ export function binaPantau(d: DataPapan, o: Pilihan): string {
     <button type="button" id="pantau-ya" class="butang butang-henti">${t("pantau.ya")}</button>
     <button type="button" id="pantau-tidak" class="butang butang-garis">${t("pantau.tidak")}</button>
   </div>
+  ${bot ? `<div id="pantau-telegram" class="pantau-telegram" hidden>
+    <p id="pantau-telegram-ayat"></p>
+    <a id="pantau-telegram-buka" class="butang butang-garis" target="_blank" rel="noopener noreferrer">${t("pantau.telegram_butang")}</a>
+  </div>` : ""}
   </div>
   <p class="tanpa-js">${t("pantau.tanpa_js")}</p>`;
   const utama = `<section class="wira wira-cek wira-pantau">
@@ -64,7 +71,7 @@ export function binaPantau(d: DataPapan, o: Pilihan): string {
   <div class="wira-lukisan">${tiraiDunia(d, o)}</div>
 </section>
 ${!papar ? "" : `<div id="pantau-hasil" class="pantau-hasil"></div>${o.urlAwam ? '\n<div id="pantau-kongsi" hidden></div>' : ""}
-${blokData(o, p, KUNCI_LAMAN, { hari: p.tamat_hari, ulang_ms: ULANG_MS, julat: o.semak!.cloudflare.julat, semak: teksKlien(o, o.semak!), ...dataKongsi(o, "pantau") })}`}`;
+${blokData(o, p, [...KUNCI_LAMAN, ...(bot ? KUNCI_TELEGRAM : [])], { ...(bot ? { bot } : {}), hari: p.tamat_hari, ulang_ms: ULANG_MS, julat: o.semak!.cloudflare.julat, semak: teksKlien(o, o.semak!), ...dataKongsi(o, "pantau") })}`}`;
   return bungkus(o, {
     tajuk: "pantau.laman_tajuk", perihal: "pantau.laman_perihal", langkau: { kunci: "pantau.langkau", ke: "utama" },
     laluan: "check/watch/", nav: { href: "../", panjang: "semak.wira_pautan", pendek: "pantau.nav_pendek" }, rumah: "../../",

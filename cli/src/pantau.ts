@@ -12,6 +12,7 @@ import { cetak, type Konteks } from "./konteks.ts";
 import {
   idKunci, StorPantau, tandaSegar, type DaftarPantau, type EntriPantau, type HasilPantau, type KunciPantau, type PermintaanPantau,
 } from "./pantau-stor.ts";
+import { TelegramTik, type Ambil } from "./pantau-telegram.ts";
 import { bacaRekod, didPenyewa, namaKanonik } from "./rekod.ts";
 import type { Geran } from "./sedia.ts";
 
@@ -37,6 +38,8 @@ export interface PilihanTik {
   /** Opened only when a call is about to be made. */
   klien: () => Promise<KlienPantau>;
   sekarang: () => number;
+  /** Stands in for `fetch` towards Telegram in tests. */
+  ambil?: Ambil;
 }
 
 /** What one run did. `kod` names a failure and never quotes one. */
@@ -44,6 +47,8 @@ export interface HasilTik {
   apa: "tiada" | "mati" | "pengawal" | "sedia" | "baca" | "isi" | "gagal";
   tamat: number;
   kod?: string;
+  /** Telegram did not take a call of this run; reads are not affected. */
+  telegram?: string;
 }
 
 const MINIT = 60_000;
@@ -79,6 +84,8 @@ class Tik {
   private readonly stor: StorPantau;
   private readonly mula: number;
   private readonly d: DaftarPantau;
+  private readonly mati: boolean;
+  private readonly telegram: TelegramTik;
 
   constructor(o: PilihanTik) {
     this.o = o;
@@ -86,6 +93,8 @@ class Tik {
     this.stor = new StorPantau(o.k.pantau);
     this.stor.sedia();
     this.d = this.stor.daftar();
+    this.mati = !o.k.pantau.aktif || existsSync(o.k.pantau.henti_fail);
+    this.telegram = new TelegramTik(o.k.pantau, this.stor, this.mati, o.ambil);
   }
 
   private simpan = () => this.stor.tulisDaftar(this.d);
@@ -102,6 +111,7 @@ class Tik {
     const habis = this.d.aktif.filter((e) => ids.has(e.id));
     for (const e of habis) if (e.sumber === "ujian") this.stor.pulangSimpanan(e.id);
     for (const id of ids) this.stor.lupakan(id);
+    this.telegram.tamat(ids);
     if (habis.length > 0) {
       this.d.aktif = this.d.aktif.filter((e) => !ids.has(e.id));
       this.d.tamat.push(...habis.map(({ sumber, laluan, did, panggilan }) => ({ sumber, laluan, did, panggilan })));
@@ -189,6 +199,7 @@ class Tik {
     const lama = this.stor.hasil(e.id);
     const h: HasilPantau = {
       perubahan: [], asas: {}, ...lama, status, seterusnya: iso(e.seterusnya), tamat: e.tamat,
+      telegram: this.telegram.keadaan(e.id),
     };
     if (r) {
       const semakan = { ...r };
@@ -197,7 +208,10 @@ class Tik {
       const beza = Object.keys(baharu).filter((b) => h.asas[b] !== undefined && h.asas[b] !== baharu[b]);
       h.masa = iso(this.o.sekarang());
       h.semakan = semakan;
-      if (beza.length > 0) h.perubahan = [{ masa: h.masa, bahagian: beza }, ...h.perubahan].slice(0, this.o.k.pantau.had_perubahan);
+      if (beza.length > 0) {
+        h.perubahan = [{ masa: h.masa, bahagian: beza }, ...h.perubahan].slice(0, this.o.k.pantau.had_perubahan);
+        this.telegram.ubah(e.id, beza);
+      }
       h.asas = { ...h.asas, ...baharu };
     }
     this.stor.tulisHasil(e.id, h);
@@ -262,7 +276,8 @@ class Tik {
     const tamat = this.tamatkan();
     let h: Omit<HasilTik, "tamat"> = { apa: "tiada" };
     let menunggu = false;
-    if (!p.aktif || existsSync(p.henti_fail)) {
+    await this.telegram.terima(this.stor.semuaPermintaan().map((x) => x.id));
+    if (this.mati) {
       h = { apa: "mati" };
     } else {
       const tiba = (sedia: boolean) => this.d.aktif
@@ -277,7 +292,9 @@ class Tik {
     // Never later than one interval, so a changed config or a removed off switch is noticed.
     const bila = this.d.aktif.filter((e) => !e.habis).map((e) => e.seterusnya);
     this.stor.tulisSeterusnya(menunggu ? 0 : Math.min(this.mula + p.selang_minit * MINIT, ...(h.apa === "mati" ? [] : bila)), this.mula);
-    return { ...h, tamat };
+    await this.telegram.hantar();
+    this.telegram.tandakan(this.stor.semuaPermintaan().length > 0);
+    return { ...h, tamat, ...(this.telegram.kod ? { telegram: this.telegram.kod } : {}) };
   }
 }
 
@@ -289,7 +306,8 @@ export async function perintahPantauTik(kx: Konteks, klien: () => Promise<KlienP
   else if (h.tamat > 0 || h.apa !== "tiada") {
     kx.tulis(`${iso(kx.sekarang())} ${kx.t(`pantau.tik.${h.apa}`, { kod: h.kod ?? "" })} ${kx.t("pantau.tamat", { n: h.tamat })}`);
   }
-  return h.apa === "gagal" ? 1 : 0;
+  if (h.telegram && !kx.json) kx.tulis(`${iso(kx.sekarang())} ${kx.t("pantau.telegram.gagal", { kod: h.telegram })}`);
+  return h.apa === "gagal" || h.telegram ? 1 : 0;
 }
 
 /** One request of our own. It is logged and counted as `ujian`; a visitor's request can only come from the page. */

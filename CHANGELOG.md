@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Telegram messages about a watch: one when something changes, one when it ends, without the domain's name (ADR-0032).
+  Off until a bot is named in `pantau.telegram.bot`.
+
 ## [0.3.0] - 2026-12-23
 
 Anyone can have a domain watched, by an agent of its own.

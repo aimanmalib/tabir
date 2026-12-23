@@ -151,7 +151,15 @@
     "folder": "{state}/semak/pantau",
     "kunci_folder": "{konfig}/agen/pantau",
     "state": "{state}/pantau",
-    "henti_fail": "{state}/semak/pantau/HENTI"
+    "henti_fail": "{state}/semak/pantau/HENTI",
+    "telegram": {
+      "bot": "",
+      "token_fail": "{konfig}/telegram.token",
+      "api": "https://api.telegram.org",
+      "had_sekali": 20,
+      "tamat_ms": 10000,
+      "henti_fail": ""
+    }
   },
   "rahsia": {
     "cincangan_fail": "{konfig}/cincangan.json",

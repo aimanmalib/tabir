@@ -1,13 +1,13 @@
 // The published pages and the public service together on one local port, with a made-up domain and no Terminal 3 call:
 // for scripts/semak-pantau-pelayar.py. Usage: node scripts/pantau-olok.ts <empty folder>. Prints the port.
-// POST /__hasil { kunci, jenis } stands in for the engine: "tenang" | "ubah" | "gagal" | "habis".
+// POST /__hasil { kunci, jenis, telegram } stands in for the engine: "tenang" | "ubah" | "gagal" | "habis".
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import type { SemakRespons } from "../cli/src/klien.ts";
 import { muat } from "../cli/src/konfig.ts";
-import { idKunci, StorPantau, type HasilPantau } from "../cli/src/pantau-stor.ts";
+import { idKunci, StorPantau, type HasilPantau, type TelegramPantau } from "../cli/src/pantau-stor.ts";
 import { janaKeluaran, tulis } from "../papan/src/jana.ts";
 import type { Sumber } from "../papan/src/model.ts";
 import { bina } from "../semak/src/jalan.ts";
@@ -19,7 +19,7 @@ Object.assign(k.semak, { aktif: true, mcp_papar: true });
 Object.assign(k.papan, { url_awam: "https://tabir.example.test/" });
 Object.assign(k.semak.had, { jeda_ms: 0 });
 Object.assign(k.semak.laluan, { minit: [] });
-Object.assign(k.pantau, { papar: true, had_ip_sehari: 100 });
+Object.assign(k.pantau, { papar: true, had_ip_sehari: 100, telegram: { ...k.pantau.telegram, bot: "example_watch_bot" } });
 mkdirSync(join(akar, "state", "semak"), { recursive: true });
 
 const JAWAPAN: SemakRespons = {
@@ -52,8 +52,8 @@ const s = createServer((req, res) => {
   } else if (laluan === "/__hasil") {
     let b = "";
     req.on("data", (x) => (b += String(x))).on("end", () => {
-      const { kunci, jenis } = JSON.parse(b) as { kunci: string; jenis: string };
-      stor.tulisHasil(idKunci(kunci), hasil(jenis));
+      const { kunci, jenis, telegram } = JSON.parse(b) as { kunci: string; jenis: string; telegram?: TelegramPantau };
+      stor.tulisHasil(idKunci(kunci), { ...hasil(jenis), telegram });
       res.end("{}");
     });
   } else {

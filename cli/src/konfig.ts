@@ -143,6 +143,19 @@ export interface KonfigPantau {
   state: string;
   /** Off switch: while this file exists nothing is set up or read; stops still work. */
   henti_fail: string;
+  /** Messages about a watch in Telegram (ADR-0032). */
+  telegram: {
+    /** The bot's user name, without @. Empty = not offered. Needs `token_fail` and a public link `https://t.me/<bot>`. */
+    bot: string;
+    /** File with the bot's token, on this host only. */
+    token_fail: string;
+    api: string;
+    /** Most messages sent in one run, and how long to wait for one answer. */
+    had_sekali: number;
+    tamat_ms: number;
+    /** Off switch of the messages alone; empty = none. */
+    henti_fail: string;
+  };
 }
 
 export interface KonfigSiasat {
@@ -226,6 +239,7 @@ export function muat(env: NodeJS.ProcessEnv = process.env): Konfig {
   for (const n of ["pelawat_fail", "hari_fail", "henti_fail", "token_fail"] as const) k.semak[n] = kembang(k.semak[n], f, env);
   k.semak.laluan.fail = kembang(k.semak.laluan.fail, f, env);
   for (const n of ["folder", "kunci_folder", "state", "henti_fail"] as const) k.pantau[n] = kembang(k.pantau[n], f, env);
+  for (const n of ["token_fail", "henti_fail"] as const) if (k.pantau.telegram[n]) k.pantau.telegram[n] = kembang(k.pantau.telegram[n], f, env);
   k.state = kembang(k.state, f, env);
   k.rahsia.cincangan_fail = kembang(k.rahsia.cincangan_fail, f, env);
   k.periksa.laluan = k.periksa.laluan.map((p) => kembang(p, f, env));

@@ -118,5 +118,10 @@ describe("deploy/pantau.sh", () => {
     expect(mula()).toBe(true);
     for (const c of ["1", "2"]) stor.lupakan(c.repeat(64));
     expect(mula()).toBe(false);
+    // The bot may have messages: asked for by the engine, and only until it takes the mark away.
+    stor.tulisTanya(true);
+    expect(mula()).toBe(true);
+    stor.tulisTanya(false);
+    expect(mula()).toBe(false);
   });
 });

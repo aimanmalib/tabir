@@ -331,6 +331,9 @@ button.butang:disabled { cursor: progress; opacity: .75; text-decoration: none; 
 .pantau-alat[hidden], .pantau-sahkan[hidden] { display: none; }
 .pantau-sahkan { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
 .pantau-sahkan p { flex: 1 1 100%; max-width: 52ch; margin: 0; }
+.pantau-telegram { margin-top: 1.5rem; }
+.pantau-telegram p { max-width: 52ch; margin: 0 0 .75rem; }
+.pantau-telegram .butang[hidden] { display: none; }
 #pantau-mula { margin: 1.25rem 0 0; }
 .pantau-hasil:empty { display: none; }
 /* Where the page is one column, the answer comes before the pixel world. */

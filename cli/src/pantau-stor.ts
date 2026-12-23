@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { namaDomain } from "../../semak/src/nama.ts";
 import type { SemakRespons } from "./klien.ts";
 import type { KonfigPantau } from "./konfig.ts";
+import type { DaftarTelegram } from "./pantau-telegram.ts";
 
 export type SumberPantau = "awam" | "ujian";
 export type LaluanPantau = "A" | "B";
@@ -68,6 +69,9 @@ export interface PanggilanAwam {
   sumber: SumberPantau;
 }
 
+/** Telegram messages of a watch: on, or ended by the chat. A code works once, so an ended one stays ended. */
+export type TelegramPantau = "ada" | "tamat";
+
 /** The page's own data. `perubahan` lists which parts changed and when, newest first. */
 export interface HasilPantau {
   status: "ok" | "gagal" | "habis";
@@ -77,6 +81,8 @@ export interface HasilPantau {
   perubahan: { masa: string; bahagian: string[] }[];
   /** Last known value of each part, so an unanswered question is not taken for a change. */
   asas: Record<string, string>;
+  /** Absent until a chat was connected. */
+  telegram?: TelegramPantau;
   seterusnya: string;
   tamat: string;
 }
@@ -271,6 +277,22 @@ export class StorPantau {
     for (const e of d.tamat) tambah(e, false);
     for (const e of d.aktif) tambah(e, true);
     this.tulis(join(this.k.state, "did.json"), [...baris.values()]);
+  }
+
+  telegram(): DaftarTelegram {
+    const f = join(this.k.state, "telegram.json");
+    return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as DaftarTelegram) : { seterusnya: 0, sambung: {}, guna: [], hantar: [] };
+  }
+
+  tulisTelegram(d: DaftarTelegram): void {
+    this.tulis(join(this.k.state, "telegram.json"), d);
+  }
+
+  /** A mark for `deploy/pantau.sh`: while it exists, the engine starts every minute to read the bot's messages. */
+  tulisTanya(perlu: boolean): void {
+    const f = join(this.k.state, "telegram-tanya");
+    if (perlu) writeFileSync(f, "", { mode: 0o600 });
+    else this.buang(f);
   }
 
   /** Appended before the register is written: a call missing here would be counted as a visitor's. */

@@ -197,6 +197,21 @@
     kotak.appendChild(berubah(doc, cfg, h));
   }
 
+  function cincang(teks) {
+    return g.crypto.subtle.digest("SHA-256", new TextEncoder().encode(teks)).then(function (b) {
+      return Array.from(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, "0"); }).join("");
+    });
+  }
+  /**
+   * The bot's link for a watch (ADR-0032). Its code comes from the key by two hashes, so Telegram never sees anything
+   * that opens the page. The server makes the same code from the id it keeps.
+   */
+  function pautanTelegram(cfg, kunci) {
+    return cincang(kunci).then(function (id) { return cincang("telegram:" + id); }).then(function (h) {
+      return "https://t.me/" + cfg.bot + "?start=" + h.slice(0, 32) + "_" + cfg.bahasa;
+    });
+  }
+
   function halaman(doc, cfg) {
     var t = cfg.teks;
     var id = function (n) { return doc.getElementById("pantau-" + n); };
@@ -205,6 +220,7 @@
     var alat = id("alat");
     var kongsi = id("kongsi");
     if (kongsi) kongsi.appendChild(S.kongsi(doc, cfg.kongsi));
+    var telegram = g.crypto && g.crypto.subtle ? id("telegram") : null;
     var tanyaHenti = id("sahkan");
     var bHenti = id("henti");
     var kunci = null;
@@ -213,7 +229,21 @@
 
     var kata = function (teks, kelas) { status.textContent = teks; status.className = "semak-status" + (kelas ? " " + kelas : ""); };
     /** Copy, Stop and Share belong to an open watch. */
-    var papar = function (buka) { alat.hidden = !buka; if (kongsi) kongsi.hidden = !buka; };
+    var papar = function (buka) { alat.hidden = !buka; if (kongsi) kongsi.hidden = !buka; if (telegram && !buka) telegram.hidden = true; };
+    /** Offer the bot until a chat is connected; after that, say whether its messages are on. */
+    var paparTelegram = function (hasil) {
+      if (!telegram) return;
+      var ada = hasil && hasil.telegram;
+      var k = kunci;
+      id("telegram-ayat").textContent = ada === "ada" ? t.telegram_ada : ada === "tamat" ? t.telegram_tamat : t.telegram_ayat;
+      id("telegram-buka").hidden = !!ada;
+      if (ada) { telegram.hidden = false; return; }
+      pautanTelegram(cfg, k).then(function (u) {
+        if (k !== kunci) return;
+        id("telegram-buka").setAttribute("href", u);
+        telegram.hidden = false;
+      }, function () { telegram.hidden = true; });
+    };
     var tutup = function (teks) {
       kunci = null;
       bawa(null, null);
@@ -233,6 +263,7 @@
         if (h.ok) {
           kata("", "");
           papar(true);
+          paparTelegram(h.isi.hasil);
           // Drawn again only when something is new: a reader's place on the page is not lost every minute.
           var baharu = JSON.stringify(h.isi);
           if (baharu !== lama) { lama = baharu; lukis(doc, kotak, cfg, h.isi); }
@@ -303,6 +334,6 @@
     });
   }
 
-  g.TabirPantau = { tanya: tanya, lipatan: lipatan, waktu: waktu, tawar: tawar, lukis: lukis };
+  g.TabirPantau = { tanya: tanya, lipatan: lipatan, waktu: waktu, tawar: tawar, lukis: lukis, pautanTelegram: pautanTelegram };
   if (typeof document !== "undefined") sedia(document);
 })(globalThis);

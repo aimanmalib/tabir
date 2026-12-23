@@ -81,3 +81,5 @@ One line per working session, newest last. Decisions with lasting effect live in
 - 2026-12-23: a third Cloudflare account is sealed. The hourly run of 09:45 UTC read it for the first time: 89 zones in 3 accounts, up from 85 in 2, at the same hourly pace. Both READMEs and the four dashboard pictures now come from the build of 10:07 UTC.
 - 2026-12-23: a post on Instagram shows the watch page, with the picture the dashboard serves (`pantau.jpg`, our own test watch of example.com). An article on DEV covers what the agents' calls taught about credits and rate limits.
 - 2026-12-23: a Terminal 3 organiser agreed, in the developer group, to one call for testers, and asked how the public check uses Terminal 3. The answer and the call are written as one message and wait to be sent. No outside person had opened a watch by the build of 13:07 UTC.
+- 2026-12-23: the call for testers was sent in the Terminal 3 developer group at 13:20 UTC.
+- 2026-12-23: a watch can send its messages to a Telegram chat: one when something changes, one when it ends. The code is ready and tested against a fake Telegram. It is off, and the pages do not mention it, because there is no bot yet.
