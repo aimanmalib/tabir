@@ -132,7 +132,7 @@ describe("leak guard", () => {
   it("builds both pages from the sample with no zone name, host or IP in them", () => {
     const s = sumber();
     const halaman = janaHalaman(s, KONFIG);
-    expect(halaman.map((h) => h.fail)).toEqual(["index.html", "ms/index.html", "run/index.html", "ms/run/index.html", "check/index.html", "ms/check/index.html", "check/watch/index.html", "ms/check/watch/index.html"]);
+    expect(halaman.map((h) => h.fail)).toEqual(["index.html", "ms/index.html", "run/index.html", "ms/run/index.html", "check/index.html", "ms/check/index.html", "check/watch/index.html", "ms/check/watch/index.html", "404.html", "ms/404.html"]);
     const zon = new Set((s.sejarah ?? []).map((b) => String(b.zon)));
     expect(zon.size).toBeGreaterThan(0);
     for (const h of halaman) {

@@ -9,6 +9,7 @@ import { PapanBocor, semakData, semakHalaman } from "./kawal.ts";
 import { bina } from "./halaman.ts";
 import { binaSemak, type KonfigSemakHalaman } from "./halaman-semak.ts";
 import { binaPantau, type KonfigPantauHalaman } from "./halaman-pantau.ts";
+import { binaTiada } from "./halaman-tiada.ts";
 import { binaJalankan } from "./jalankan.ts";
 import { kumpul, namaZon, type DataPapan, type Sumber } from "./model.ts";
 import { nilaiPemilikan } from "./pemilikan.ts";
@@ -150,6 +151,8 @@ function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: H
   const jalan: HalamanSiap[] = [];
   const semak: HalamanSiap[] = [];
   const pantau: HalamanSiap[] = [];
+  const tiada: HalamanSiap[] = [];
+  const akarTapak = url ? new URL(url).pathname : "/";
   for (const b of ["en", "ms"] as const) {
     const kamus = b === "en" ? en : muatKamusPapan("ms");
     semakData(kamus, zon, `bahasa/${b}`);
@@ -167,15 +170,17 @@ function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: H
     jalan.push({ fail: fail.replace("index.html", "run/index.html"), html: run });
     semak.push({ fail: fail.replace("index.html", "check/index.html"), html: cek });
     pantau.push({ fail: fail.replace("index.html", "check/watch/index.html"), html: jaga });
+    tiada.push({ fail: fail.replace("index.html", "404.html"), html: binaTiada(data, { ...asas, akar: akarTapak, pautanLain: `${akarTapak}${b === "en" ? "ms/" : ""}` }) });
   }
   // The public address is the owner's own choice and may sit in a watched zone; everything else is checked.
-  for (const h of [...halaman, ...jalan, ...semak, ...pantau]) semakHalaman(tanpaUrl(h.html, url), zon, h.fail);
-  // Dashboards first, then the run, check and watch pages.
-  return { halaman: [...halaman, ...jalan, ...semak, ...pantau], data, zon, ...(video?.poster ? { poster: video.poster } : {}) };
+  const semua = [...halaman, ...jalan, ...semak, ...pantau, ...tiada];
+  for (const h of semua) semakHalaman(tanpaUrl(h.html, url), zon, h.fail);
+  // Dashboards first, then the run, check and watch pages and the one for a missing address.
+  return { halaman: semua, data, zon, ...(video?.poster ? { poster: video.poster } : {}) };
 }
 
 /**
- * Every file of the published folder: the dashboard, run, check and watch pages, the counts as data.json, the icon, the share images, robots.txt and,
+ * Every file of the published folder: the dashboard, run, check, watch and 404 pages, the counts as data.json, the icon, the share images, robots.txt and,
  * with a public address, llms.txt and sitemap.xml; with a registry key, its proof file.
  * Throws before anything is returned if a zone, host or IP would leak.
  */

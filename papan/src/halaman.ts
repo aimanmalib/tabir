@@ -155,10 +155,14 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
     seq: d.terakhir.seq_no, masa: masa(d.terakhir.masa), arahan: KOD }).replace(KOD, "<code>tabir log</code>")}</p>`;
   const akar = esc(o.akar ?? "");
 
-  // Credits: what was actually moved to the agents leads; the estimate (calls × measured cost) is labelled as one.
+  // Credits: the estimate of what every agent used leads (the sum of the table's column) and says it is one, with what was
+  // moved under it. An agent with calls and no measured cost would make the sum too small: then the moved figure leads.
   const pd = d.pindahan;
-  const kreditWira = !pd || pd.kali === 0 ? "" : `<dl class="wira-kredit"><div><dt>${t("kredit.tajuk")}</dt><dd class="angka">${nombor(pd.kredit)}</dd><dd class="nota">${
-    t(pd.kali === 1 ? "kredit.nota_satu" : "kredit.nota", { kali: nombor(pd.kali), hari: nombor(nHari) })}</dd></div></dl>`;
+  const guna = d.ejen.some((e) => e.jumlah > 0 && e.anggaran === null) ? 0 : d.ejen.reduce((a, e) => a + (e.anggaran ?? 0), 0);
+  const dipindah = !pd || pd.kali === 0 ? "" : t(`kredit.${guna ? "wira_nota" : "nota"}${pd.kali === 1 ? "_satu" : ""}`, {
+    kredit: nombor(pd.kredit), kali: nombor(pd.kali), hari: nombor(nHari) });
+  const kreditWira = !guna && !dipindah ? "" : `<dl class="wira-kredit"><div><dt>${t("kredit.tajuk")}</dt><dd class="angka">${nombor(guna || pd!.kredit)}</dd>${
+    guna ? `<dd class="nota">${t("kredit.wira_anggaran", { hari: nombor(nHari) })}</dd>` : ""}${dipindah ? `<dd class="nota">${dipindah}</dd>` : ""}</div></dl>`;
   const tiada = `<span class="tiada">${t("kredit.tiada")}</span>`;
   const ks = d.semak?.kos;
   const notaSemak = !ks || ks.kredit === null ? "" : ` ${t("kredit.semak_nota", { kos: nombor(ks.kredit), hari: labelHari(ks.diukur) })}`;
@@ -191,9 +195,9 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   <div class="wira-teks">
   <h1>${wira}</h1>
   <p class="wira-sub">${t("wira.sub")}</p>
+  ${wiraSemak(d, o)}
   <p class="wira-ejen">${ayatEjen(d, o)}</p>
   ${p ? `<p class="wira-semak">${t("wira.semak", { masa: masa(p.masa) })}</p>` : ""}
-  ${wiraSemak(d, o)}
   ${kreditWira}
   </div>
   <div class="wira-lukisan">${tirai}${rajahAliran(o)}</div>

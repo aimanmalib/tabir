@@ -58,7 +58,7 @@ const s = createServer((req, res) => {
     });
   } else {
     const f = join(keluar, laluan.replaceAll("..", ""), laluan.endsWith("/") ? "index.html" : "");
-    if (!existsSync(f)) res.writeHead(404).end();
+    if (!existsSync(f)) res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" }).end(readFileSync(join(keluar, laluan.startsWith("/ms/") ? "ms" : "", "404.html")));
     else res.writeHead(200, { "Content-Type": f.endsWith(".html") ? "text/html; charset=utf-8" : f.endsWith(".svg") ? "image/svg+xml" : "application/octet-stream" }).end(readFileSync(f));
   }
 });

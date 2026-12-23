@@ -12,10 +12,15 @@ All notable changes to this project are documented here. The format follows
 - One step under each missing SPF, `DMARC` or CAA record of a check: what to add, a button that copies it, and Check again.
   A strict record is shown only for a domain that takes no mail (ADR-0034).
 - An example answer for example.com under the check form, until a real answer replaces it.
+- A page of our own for an address that does not exist, in both languages; the status stays 404.
 
 ### Changed
 
 - The check page asks "Can someone send email as your domain?" and says how the check works further down.
+- "Credits consumed" on the dashboard is now the estimate of what the agents used. What was moved to the watcher's agent
+  stands under it.
+- On a phone the dashboard shows the domain field and its button on the first screen, the tool frame shows every column,
+  and every link and button is at least 44px high.
 
 ## [0.3.0] - 2026-12-23
 

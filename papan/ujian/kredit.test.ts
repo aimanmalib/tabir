@@ -166,10 +166,30 @@ describe("page", () => {
   const halaman = (repoAwam?: boolean) =>
     janaHalaman(sumber(), { papan: { ...KONFIG.papan, kos_baca: KOS } }, repoAwam === undefined ? {} : { repoAwam });
 
-  it("shows credits moved in the hero, a per-agent table and the refusal split, from the counts", () => {
+  const wiraKredit = (html: string) => /<dl class="wira-kredit">.*?<\/dl>/s.exec(html)?.[0] ?? "";
+
+  it("leads the hero with the estimate, the sum of the table's column, and puts what was moved under it", () => {
+    const [en, ms] = halaman().map((h) => wiraKredit(h.html));
+    // (150 watcher calls + 4 triage calls) × 41
+    for (const h of [en, ms]) expect(h).toContain('<dd class="angka">6,314</dd>');
+    expect(en).toContain("Estimated for the agents listed below");
+    expect(en).toContain("30,000 moved in 3 top-ups");
+    expect(ms).toContain("30,000 dipindah dalam 3 isian");
+  });
+
+  it("leads with the moved figure when an agent with calls has no measured cost, since the sum would be too small", () => {
+    // The public check's agent has its own cost, not measured here; the other two have one.
+    const s = sumber();
+    s.ejen.push({ peranan: "awam", did: did("c") });
+    s.guna!.push({ hari: "2026-11-16", peranan: "awam", ejen: did("c"), fungsi: "semak-domain", jumlah: 5, dinafikan: 0, ralat: 0 });
+    const [en] = janaHalaman(s, { papan: { ...KONFIG.papan, kos_baca: KOS } }).map((h) => wiraKredit(h.html));
+    expect(en).toContain('<dd class="angka">30,000</dd>');
+    expect(en).not.toContain("Estimated");
+  });
+
+  it("shows a per-agent table and the refusal split, from the counts", () => {
     const [en, ms] = halaman().map((h) => h.html);
     expect(en).toContain("Credits consumed");
-    expect(en).toMatch(/class="wira-kredit">.*30,000/s);
     expect(en).toContain("Calls and credits per agent");
     expect(en).toContain("6,150");
     expect(en).toContain("<b>3</b> <span>Ran out of credit mid-run.");
@@ -197,7 +217,7 @@ describe("page", () => {
       expect(h.html).not.toContain(KONFIG.papan.pautan_repo);
       expect(h.html).not.toContain("git clone");
     }
-    for (const h of halaman(true).filter((x) => !x.fail.includes("run/") && !x.fail.includes("check/"))) expect(h.html).toContain(`git clone ${KONFIG.papan.pautan_repo}`);
+    for (const h of halaman(true).filter((x) => !x.fail.includes("run/") && !x.fail.includes("check/") && !x.fail.endsWith("404.html"))) expect(h.html).toContain(`git clone ${KONFIG.papan.pautan_repo}`);
   });
 });
 

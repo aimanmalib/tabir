@@ -38,7 +38,7 @@ afterEach(() => rmSync(tmp, { recursive: true, force: true }));
 describe("published folder", () => {
   it("holds both pages, the counts, a real icon, a share image under 300 KB and an open robots.txt", () => {
     const fail = janaKeluaran(sumber(), konfig(URL_AWAM));
-    expect(fail.map((f) => f.fail)).toEqual(["favicon.svg", "og.png", "kad.png", "kad-semak-en.png", "kad-semak-ms.png", "robots.txt", "llms.txt", "sitemap.xml", "data.json", "index.html", "ms/index.html", "run/index.html", "ms/run/index.html", "check/index.html", "ms/check/index.html", "check/watch/index.html", "ms/check/watch/index.html"]);
+    expect(fail.map((f) => f.fail)).toEqual(["favicon.svg", "og.png", "kad.png", "kad-semak-en.png", "kad-semak-ms.png", "robots.txt", "llms.txt", "sitemap.xml", "data.json", "index.html", "ms/index.html", "run/index.html", "ms/run/index.html", "check/index.html", "ms/check/index.html", "check/watch/index.html", "ms/check/watch/index.html", "404.html", "ms/404.html"]);
     const isi = Object.fromEntries(fail.map((f) => [f.fail, f.isi]));
     expect(String(isi["favicon.svg"])).toMatch(/^<svg/);
     const png = isi["og.png"] as Buffer;
@@ -69,8 +69,8 @@ describe("published folder", () => {
     const sebelum = statSync(keluar).ino;
     tulis(janaKeluaran(sumber(), konfig()), keluar);
     expect(statSync(keluar).ino).toBe(sebelum);
-    expect(readdirSync(keluar).sort()).toEqual(["check", "data.json", "favicon.svg", "index.html", "kad-semak-en.png", "kad-semak-ms.png", "kad.png", "ms", "og.png", "robots.txt", "run"]);
-    expect(readdirSync(join(keluar, "ms")).sort()).toEqual(["check", "index.html", "run"]);
+    expect(readdirSync(keluar).sort()).toEqual(["404.html", "check", "data.json", "favicon.svg", "index.html", "kad-semak-en.png", "kad-semak-ms.png", "kad.png", "ms", "og.png", "robots.txt", "run"]);
+    expect(readdirSync(join(keluar, "ms")).sort()).toEqual(["404.html", "check", "index.html", "run"]);
   });
 
   it("carries the MCP Registry proof only while a public key is set, and takes the served copy away with the key", () => {

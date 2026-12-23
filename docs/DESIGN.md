@@ -50,6 +50,11 @@ sentence: waiting for the agent (with the answer of the visitor's own check alre
 the counts are other people's only; while there are none, one sentence says when it opened (`pantau.dibuka`) and how to
 ask, instead of zeros. The check page does the same for its visitors (`semak.dibuka`).
 
+## The page for a missing address (`404.html`, `ms/404.html`)
+
+One sentence with two ways on, check a domain or go back to the dashboard, beside the same pixel world. nginx serves it
+at any depth with the status still 404, in Malay under `/ms/`, so its links start at the site's root.
+
 ## Concept: the veil, lived in
 
 *Tabir* means curtain. The hero is a small pixel world drawn on a canvas (`papan/src/dunia.js`, inlined): an office
@@ -142,6 +147,12 @@ one still frame. No blur or backdrop filter anywhere, animated or not (WebKit cr
 - Text comes only from `papan/bahasa/{en,ms}.json` (same keys).
 - Light and dark follow the system; the theme switch overrides and remembers the choice in local storage.
 - Must fit 320 px wide without horizontal scroll; tested in Chromium and WebKit (iPhone 13).
+- Every link and button is at least 44px high to a finger, links inside a sentence included (padding, not bigger text).
+- On the dashboard the domain field comes before the sentences about the agents and the last scan: on an iPhone 13 the
+  field and its button fit the first screen in both languages. The tool frame shows all its columns there, with the log
+  line wrapped under its label; a narrower phone scrolls the table inside the frame.
+- "Credits consumed" leads with the estimate, the sum of the table's column, and says that it is one. What was moved to
+  the watcher's agent is the small line under it. If an agent with calls has no measured cost, the moved figure leads.
 - On a phone the credit table is one block per agent, each figure beside its column name; no column is cut off.
 - Refusals are one line per cause: the figure, then what it stands for.
 - The chart has a data table equivalent; SVG has `role="img"` and a text label.

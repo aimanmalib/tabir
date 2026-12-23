@@ -28,19 +28,21 @@
 html { background: var(--kertas); color: var(--dakwat); -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 1rem/1.55 var(--sans); font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 a { color: var(--nila); text-underline-offset: .2em; }
+/* A link inside a sentence is 44px to a finger; the padding of an inline box does not move the lines. */
+main p a:not(.butang, .video-poster), .langkah a, .kaki a { padding-block: .875rem; }
 :focus-visible { outline: 2px solid var(--nila); outline-offset: 3px; border-radius: 2px; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 600; font-variant-numeric: oldstyle-nums proportional-nums; letter-spacing: -.01em; }
 h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 .sub, .nota, .tiada { color: var(--kelabu); }
 .sub { margin: 0 0 1.25rem; max-width: 64ch; }
 
-.langkau { position: absolute; left: var(--sela); top: -4rem; background: var(--dakwat); color: var(--kertas); padding: .5rem .8rem; }
+.langkau { position: absolute; left: var(--sela); top: -4rem; background: var(--dakwat); color: var(--kertas); padding: .5rem .8rem; display: flex; align-items: center; min-height: 2.75rem; }
 .langkau:focus { top: .5rem; }
 
 .kepala, main, .kaki { max-width: var(--lebar); margin: 0 auto; padding-inline: var(--sela); }
 .kepala { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
 .jenama { display: flex; align-items: center; gap: .6rem; margin: 0; font: 600 1.4rem/1 var(--serif); letter-spacing: .02em; }
-.jenama a { display: flex; align-items: center; gap: .6rem; color: inherit; text-decoration: none; }
+.jenama a { min-height: 2.75rem; display: flex; align-items: center; gap: .6rem; color: inherit; text-decoration: none; }
 .tanda { flex: none; width: 2.25rem; height: 2.25rem; }
 .alat { display: flex; align-items: center; gap: .5rem; }
 .alat a, .alat button {
@@ -58,7 +60,7 @@ h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 .wira { padding-block: clamp(1rem, 4vw, 2.5rem) 1rem; }
 .wira h1 { font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1.05; margin: 0 0 1rem; max-width: 18ch; }
 .wira-sub { font-size: 1.15rem; max-width: 52ch; margin: 0 0 .4rem; }
-.wira-ejen { max-width: 56ch; margin: 0 0 .4rem; }
+.wira-ejen { max-width: 56ch; margin: 1.5rem 0 .4rem; }
 .wira-semak { color: var(--kelabu); margin: 0; font-size: .95rem; }
 /* Credits moved to the agents: a measured figure, set under the claim as the hero's second fact. */
 .wira-kredit { margin: 1.5rem 0 0; max-width: 34rem; }
@@ -139,7 +141,13 @@ h2 { font-size: 1.56rem; line-height: 1.2; margin: 0 0 .3rem; }
 .terminal .prom { color: var(--ej-pengawal); }
 .terminal .sorok { color: var(--kelabu); }
 .t3-baris { margin: 0; padding: .6rem 1.1rem .8rem; border-top: 1px dashed var(--garis); white-space: pre; width: max-content; min-width: 100%; }
-@media (max-width: 30rem) { .terminal { font-size: .74rem; } }
+/* A phone shows the frame whole: the table a size smaller, the log line wrapped under its label. */
+@media (max-width: 30rem) {
+  .terminal { font-size: .7rem; }
+  .terminal pre { padding-inline: .9rem; }
+  .t3-baris { padding-inline: .9rem; width: auto; white-space: normal; }
+  .t3-baris code { display: block; white-space: pre-wrap; }
+}
 .t3-label { font: 600 .8rem var(--sans); color: var(--ej-pengawal); margin-right: .5rem; }
 .terminal ::selection { background: var(--nila); color: var(--kertas); }
 .bingkai-alat figcaption { margin-top: .8rem; font-size: .92rem; color: var(--kelabu); max-width: 64ch; }
@@ -255,7 +263,7 @@ pre code { font-size: .9rem; line-height: 1.6; }
 /* The public domain check (ADR-0023): one slot to hand a name through, like the contract's slot in the curtain. */
 .js .tanpa-js { display: none; }
 html:not(.js) .perlu-js { display: none; }
-.wira-cuba { margin-top: 1.75rem; max-width: 36rem; }
+.wira-cuba { margin-top: 1.25rem; max-width: 36rem; }
 .wira-cuba-ayat { margin: 0 0 .9rem; font-size: 1.05rem; max-width: 46ch; }
 .wira-cuba-kiraan { margin: .75rem 0 0; font-size: .95rem; }
 .semak-borang { margin: 0; max-width: 36rem; }
@@ -387,7 +395,12 @@ button.butang:disabled { cursor: progress; opacity: .75; text-decoration: none; 
 .resit time { margin-left: auto; color: var(--kelabu); }
 
 @media (max-width: 40rem) {
-  .kepala { gap: .5rem; }
+  .kepala { gap: .5rem; padding-block: 1rem; }
+  /* The domain form and its button fit the first screen of an iPhone 13 in both languages. */
+  .wira h1 { margin-bottom: .75rem; }
+  .wira-cuba { margin-top: 1rem; }
+  .wira-cuba-ayat { margin-bottom: .75rem; }
+  .cuba pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .alat { gap: .35rem; }
   .alat a, .alat button { padding: 0 .7rem; }
   .panjang { display: none; }

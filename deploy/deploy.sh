@@ -26,6 +26,14 @@ HOS="$TABIR_PAPAN_HOS"
 DC=(docker compose -p tabir-papan --project-directory "$D" -f "$D/compose.yaml")
 
 kod() { curl -s -o /dev/null -m 20 -w '%{http_code}' "https://$HOS/$1" || echo 000; }
+tiada() {  # 1 when an address that does not exist answers 404 with our own page, in both languages
+  local p b
+  for p in "" ms/; do
+    b=$(curl -s -m 20 -w '\n%{http_code}' "https://$HOS/${p}no-such-page/" || true)
+    [[ "$b" == *wira-tiada*$'\n'404 ]] || { echo 0; return 0; }
+  done
+  echo 1
+}
 contoh() { curl -s -m 20 "https://$HOS/" | grep -c -i -F 'Sample data' || true; }
 
 jana() {  # writes through a temporary folder and swaps it in; a failed build leaves the served pages untouched
@@ -68,10 +76,10 @@ sahkan() {  # Traefik reloads the route and the certificate may be issued on the
   for i in $(seq 1 "$CUBAAN"); do
     ok=1
     for p in "${HALAMAN[@]}"; do [ "$(kod "$p")" = 200 ] || ok=0; done
-    [ "$ok" = 1 ] && [ "$(contoh)" = 0 ] && { say "public: ${HALAMAN[*]} = 200, live data (try $i)"; return 0; }
+    [ "$ok" = 1 ] && [ "$(contoh)" = 0 ] && [ "$(tiada)" = 1 ] && { say "public: ${HALAMAN[*]} = 200, live data (try $i)"; return 0; }
     sleep "$JEDA"
   done
-  warn "public check failed: $(for p in "${HALAMAN[@]}"; do printf '/%s=%s ' "$p" "$(kod "$p")"; done)"
+  warn "public check failed: $(for p in "${HALAMAN[@]}"; do printf '/%s=%s ' "$p" "$(kod "$p")"; done) own 404 page=$(tiada)"
   return 1
 }
 
@@ -82,6 +90,7 @@ status() {
   echo "dns      : $(dig +short "$HOS" @1.1.1.1 | head -1 | grep -c . || true) answer(s)"
   for p in "${HALAMAN[@]}"; do k=$(kod "$p"); echo "public   : /$p $k"; [ "$k" = 200 ] || rc=1; done
   [ "$(contoh)" = 0 ] || { echo "public   : sample banner shown"; rc=1; }
+  [ "$(tiada)" = 1 ] || { echo "public   : a missing page does not answer 404 with our own page"; rc=1; }
   echo "built    : $(date -u -r "$TABIR_PAPAN_KELUARAN/data.json" +%FT%TZ 2>/dev/null || echo never)"
   return "$rc"
 }
