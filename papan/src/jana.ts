@@ -13,6 +13,7 @@ import { binaJalankan } from "./jalankan.ts";
 import { kumpul, namaZon, type DataPapan, type Sumber } from "./model.ts";
 import { nilaiPemilikan } from "./pemilikan.ts";
 import { binaSumber } from "./sumber.ts";
+import { binaLlms, binaPeta } from "./peta.ts";
 
 const AKAR = fileURLToPath(new URL("..", import.meta.url));
 /** The large share cards: drawn once by scripts/tangkap-kad.py into brand/, published under these names. */
@@ -169,20 +170,29 @@ function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: H
 }
 
 /**
- * Every file of the published folder: the dashboard, run, check and watch pages, the counts as data.json, the icon, the share images and robots.txt.
+ * Every file of the published folder: the dashboard, run, check and watch pages, the counts as data.json, the icon, the share images, robots.txt and,
+ * with a public address, llms.txt and sitemap.xml.
  * Throws before anything is returned if a zone, host or IP would leak.
  */
 export function janaKeluaran(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): FailSiap[] {
   const { halaman, data, zon } = binaSemua(s, k, p);
   const json = JSON.stringify(data, null, 1) + "\n";
   semakHalaman(json, zon, "data.json");
+  const url = urlAwam(k);
+  const en = muatKamusPapan("en");
+  const teksMesin = url ? [
+    { fail: "llms.txt", isi: binaLlms(dariKamus(en, en), url, k.semak) },
+    { fail: "sitemap.xml", isi: binaPeta(halaman, url) },
+  ] : [];
+  for (const f of teksMesin) semakHalaman(f.isi.replaceAll(url, ""), zon, f.fail);
   const brand = join(AKAR, "..", "brand");
   return [
     { fail: "favicon.svg", isi: readFileSync(join(brand, "logo.svg")) },
     { fail: "og.png", isi: readFileSync(join(brand, "logo-512.png")) },
     { fail: KAD_FAIL, isi: bacaKad(KAD_BRAND) },
     ...Object.values(KAD_SEMAK).map((x) => ({ fail: x.fail, isi: bacaKad(x.brand) })),
-    { fail: "robots.txt", isi: "User-agent: *\nAllow: /\n" },
+    { fail: "robots.txt", isi: `User-agent: *\nAllow: /\n${url ? `\nSitemap: ${url}sitemap.xml\n` : ""}` },
+    ...teksMesin,
     { fail: "data.json", isi: json },
     ...halaman.map((h) => ({ fail: h.fail, isi: h.html })),
   ];

@@ -203,6 +203,8 @@
     var kotak = id("hasil");
     var status = id("status");
     var alat = id("alat");
+    var kongsi = id("kongsi");
+    if (kongsi) kongsi.appendChild(S.kongsi(doc, cfg.kongsi));
     var tanyaHenti = id("sahkan");
     var bHenti = id("henti");
     var kunci = null;
@@ -210,12 +212,14 @@
     var ambil = g.fetch.bind(g);
 
     var kata = function (teks, kelas) { status.textContent = teks; status.className = "semak-status" + (kelas ? " " + kelas : ""); };
+    /** Copy, Stop and Share belong to an open watch. */
+    var papar = function (buka) { alat.hidden = !buka; if (kongsi) kongsi.hidden = !buka; };
     var tutup = function (teks) {
       kunci = null;
       bawa(null, null);
       lama = "";
       kotak.textContent = "";
-      alat.hidden = true;
+      papar(false);
       tanyaHenti.hidden = true;
       id("mula").hidden = false;
       kata(teks, "");
@@ -228,7 +232,7 @@
         if (k !== kunci) return;
         if (h.ok) {
           kata("", "");
-          alat.hidden = false;
+          papar(true);
           // Drawn again only when something is new: a reader's place on the page is not lost every minute.
           var baharu = JSON.stringify(h.isi);
           if (baharu !== lama) { lama = baharu; lukis(doc, kotak, cfg, h.isi); }
@@ -247,7 +251,7 @@
       lama = "";
       kotak.textContent = "";
       tanyaHenti.hidden = true;
-      alat.hidden = true;
+      papar(false);
       if (!k) { tutup(t.tiada_kunci); return; }
       id("mula").hidden = true;
       kunci = k;

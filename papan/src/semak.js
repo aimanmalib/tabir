@@ -276,6 +276,39 @@
   }
 
   /**
+   * A sentence and the Share button: the system's share sheet, or a WhatsApp link where there is none or it fails. What
+   * is sent is fixed when the page is built (`cfg.teks`, `cfg.wa_url`): the check page's address, never this page's or the
+   * domain.
+   */
+  function kongsi(doc, cfg) {
+    var kotak = el(doc, "div", "kongsi");
+    var ayat = el(doc, "p", "", cfg.ayat);
+    var pautan = function () {
+      var a = el(doc, "a", "butang butang-garis", cfg.wa);
+      a.setAttribute("href", cfg.wa_url);
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener noreferrer");
+      return a;
+    };
+    kotak.appendChild(ayat);
+    if (!g.navigator || typeof g.navigator.share !== "function") { kotak.appendChild(pautan()); return kotak; }
+    var b = el(doc, "button", "butang butang-garis", cfg.butang);
+    b.type = "button";
+    b.addEventListener("click", function () {
+      g.navigator.share({ text: cfg.teks }).catch(function (e) {
+        if (e && e.name === "AbortError") return; // closed by the visitor
+        var a = pautan();
+        kotak.textContent = "";
+        kotak.appendChild(ayat);
+        kotak.appendChild(a);
+        a.focus();
+      });
+    });
+    kotak.appendChild(b);
+    return kotak;
+  }
+
+  /**
    * Bring a new answer to the top of the screen and move focus to it. Focus alone centres a tall box, which on a phone
    * puts its first lines above the screen; the space left over it is `scroll-margin-top` in the stylesheet.
    */
@@ -351,6 +384,7 @@
           kotak.hidden = false;
           // papan/src/pantau.js adds its offer to the answer, when the page has it.
           doc.dispatchEvent(new CustomEvent("tabir-hasil", { detail: { domain: domain, jawapan: h.jawapan, kotak: kotak } }));
+          if (cfg.kongsi && h.jawapan.semakan.wujud === true) kotak.appendChild(kongsi(doc, cfg.kongsi));
           keJawapan(kotak);
         } else if (batal && baki > 0 && h.cuba <= cfg.ulang.maks_s && bersih(medan.value) === domain) {
           tungguGiliran(domain, h.cuba, baki - 1);
@@ -390,6 +424,6 @@
     }
   }
 
-  g.TabirSemak = { isi: isi, bersih: bersih, dalamJulat: dalamJulat, tafsir: tafsir, hantar: hantar, lukis: lukis, keJawapan: keJawapan };
+  g.TabirSemak = { isi: isi, bersih: bersih, dalamJulat: dalamJulat, tafsir: tafsir, hantar: hantar, lukis: lukis, kongsi: kongsi, keJawapan: keJawapan };
   if (typeof document !== "undefined") mula(document);
 })(globalThis);

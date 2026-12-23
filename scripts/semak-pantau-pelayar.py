@@ -63,8 +63,9 @@ def jalan(enjin: str, lebar: int, bahasa: str, tema: str, url: str, gambar: Path
 
         pg.goto(akar + "check/")
         pg.fill("#semak-domain", DOMAIN)
-        sibuk = {"kod": "sibuk", "mesej": "busy", "cuba_semula": 4}
-        pg.route("**/check/api", lambda r: r.fulfill(status=503, headers={"Retry-After": "4"}, json=sibuk), times=2)
+        # Two refusals: a long wait, so that a slow screenshot cannot outlast it before Cancel, then a short one.
+        saat = iter((90, 10))
+        pg.route("**/check/api", lambda r: r.fulfill(status=503, json={"kod": "sibuk", "mesej": "busy", "cuba_semula": next(saat)}), times=2)
         pg.click("#semak-borang button")
         expect(pg.locator("#semak-batal")).to_be_visible()
         langkah("giliran", penuh=False)
@@ -78,6 +79,10 @@ def jalan(enjin: str, lebar: int, bahasa: str, tema: str, url: str, gambar: Path
         letak = pg.evaluate(LETAK)
         if not (0 <= letak["atas"] <= 80 and 0 <= letak["butang"] <= 600):
             salah.append(f"{nama}: after a check the answer or the Watch button is off the screen: {letak}")
+        kongsi = pg.locator("#semak-hasil .kongsi .butang")
+        expect(kongsi).to_be_visible()
+        if (pg.evaluate("typeof navigator.share") == "function") != (kongsi.evaluate("e => e.tagName") == "BUTTON"):
+            salah.append(f"{nama}: Share is not the system's sheet where there is one")
         langkah("jawapan", penuh=False)
         langkah("tawar")
         pg.click(".tawar-ringkas button")
@@ -86,6 +91,7 @@ def jalan(enjin: str, lebar: int, bahasa: str, tema: str, url: str, gambar: Path
         expect(pg.locator(".hasil-nama")).to_have_text(DOMAIN)
         expect(pg.locator(".pantau-asal")).to_be_visible()
         expect(pg.locator(".hasil-baris")).to_have_count(6)
+        expect(pg.locator("#pantau-kongsi .butang")).to_be_visible()
         langkah("tunggu")
         for jenis in ("tenang", "gagal", "ubah"):
             ctx.request.post(url + "__hasil", data=json.dumps({"kunci": kunci, "jenis": jenis}))
@@ -114,6 +120,7 @@ def jalan(enjin: str, lebar: int, bahasa: str, tema: str, url: str, gambar: Path
         expect(pg.locator("#pantau-mula")).to_be_visible()
         if "#" in pg.url or pg.locator(".hasil-nama").count():
             salah.append(f"{nama}: something of the watch is left after Stop")
+        expect(pg.locator("#pantau-kongsi")).to_be_hidden()
         langkah("dihenti")
         pg.goto(akar + "check/watch/#" + kunci)
         expect(pg.locator("#pantau-mula")).to_be_visible()
@@ -130,6 +137,7 @@ def jalan(enjin: str, lebar: int, bahasa: str, tema: str, url: str, gambar: Path
 
 
 def main() -> int:
+    expect.set_options(timeout=60_000)  # its own default is 5 s, whatever the context's; a busy host needs more
     gambar = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     if gambar:
         gambar.mkdir(parents=True, exist_ok=True)

@@ -5,6 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { muatKamus } from "../../cli/src/bahasa.ts";
 import { LALUAN_MCP } from "../src/pelayan.ts";
 import { tandaUjian } from "../src/ujian.ts";
+import type { SemakRespons } from "../../cli/src/klien.ts";
+import { ALAT_MCP } from "../../papan/src/peta.ts";
+import { ALAT } from "../src/mcp.ts";
 import { JAWAPAN, MULA, Servis } from "./bantu.ts";
 
 let s: Servis;
@@ -47,6 +50,7 @@ describe("MCP server", () => {
       name: "check_domain", description: EN["mcp.perihal"], annotations: { readOnlyHint: true, destructiveHint: false },
       inputSchema: { type: "object", required: ["domain"], properties: { domain: { type: "string" } } },
     });
+    expect(ALAT_MCP).toBe(ALAT);
     expect(s.dipanggil).toEqual([]);
   });
 
@@ -59,17 +63,47 @@ describe("MCP server", () => {
     expect((await r.text()).match(/"name":"check_domain"/g)).toHaveLength(1);
   });
 
-  it("checks one domain with one call and returns what the page's address returns", async () => {
+  it("checks one domain with one call and answers in English what the page's address answers", async () => {
     await buka();
     const r = await semak(await sambung(), "Shop.Example.com");
-    const semakan = { ...JAWAPAN };
-    delete semakan.custom;
-    const jawapan = { masa: new Date(MULA).toISOString(), semakan };
+    const jawapan = { checked_at: new Date(MULA).toISOString(), exists: true, dnssec: "found", dns_questions: 9, unanswered: [] };
     expect(r.isError).toBeFalsy();
     expect(r.structuredContent).toEqual(jawapan);
     expect(JSON.parse(teks(r))).toEqual(jawapan);
     expect(s.dipanggil).toEqual([{ domain: "shop.example.com", sumber: "awam" }]);
     expect(pelawat()).toEqual({ "2026-12-22": 1 });
+  });
+
+  // The official client checks each answer against the tool's outputSchema once it has listed the tools, and throws on a mismatch.
+  const PENUH: SemakRespons = {
+    wujud: true, alamat: { ipv4: ["192.0.2.7"], ipv6: [] }, mel: { status: "ada", pelayan: ["mx.example.net"] },
+    spf: { status: "ada", dasar: "softfail" }, dmarc: { status: "ada", dasar: "none", naik: 1 },
+    caa: { status: "ada", naik: 0, terhad: true, pengeluar: ["ca.example.net"] }, dnssec: "tiada", pertanyaan: 9, gagal: ["mel", "alamat", "spf"],
+  };
+  it.each<[string, SemakRespons, object]>([
+    ["every part", PENUH, {
+      exists: true, addresses: { ipv4: ["192.0.2.7"], ipv6: [] }, mail: { status: "found", servers: ["mx.example.net"] },
+      spf: { status: "found", policy: "softfail" }, dmarc: { status: "found", policy: "none", labels_up: 1 },
+      caa: { status: "found", labels_up: 0, restricted: true, issuers: ["ca.example.net"] }, dnssec: "none", dns_questions: 9,
+      unanswered: ["mail", "addresses", "spf"],
+    }],
+    ["the other states", {
+      wujud: true, mel: { status: "menolak" }, spf: { status: "berganda" }, dmarc: { status: "tiada" }, caa: { status: "tidak_diketahui" },
+      dnssec: "sesuatu" as "ada", pertanyaan: 7, gagal: [],
+    }, {
+      exists: true, mail: { status: "refuses_mail" }, spf: { status: "multiple" }, dmarc: { status: "none" }, caa: { status: "unknown" },
+      dnssec: "unknown", dns_questions: 7, unanswered: [],
+    }],
+    ["a name that does not exist", { wujud: false, pertanyaan: 1, gagal: [] }, { exists: false, dns_questions: 1, unanswered: [] }],
+  ])("matches its own outputSchema: %s", async (_, dari, jadi) => {
+    await buka();
+    s.jawab = async () => dari;
+    const k = await sambung();
+    const { tools } = await k.listTools();
+    expect(tools[0]!.outputSchema).toMatchObject({ type: "object", additionalProperties: false, required: ["checked_at", "exists", "dns_questions", "unanswered"] });
+    const r = await semak(k, "example.com");
+    expect(r.isError).toBeFalsy();
+    expect(r.structuredContent).toEqual({ checked_at: new Date(MULA).toISOString(), ...jadi });
   });
 
   it.each(["localhost", "192.0.2.1", "https://example.com/", ""])("refuses %j in plain words with no call", async (d) => {

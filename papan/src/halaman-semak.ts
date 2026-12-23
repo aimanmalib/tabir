@@ -41,13 +41,25 @@ export function teksKlien(o: Pick<PilihanSemakHalaman, "t" | "semak" | "pantau">
   return Object.fromEntries(KUNCI_KLIEN.map((k) => [k, o.t(k === "simpan" && pantauDibuka(o) ? "semak.simpan_pantau" : `semak.${k}`, nilai)]));
 }
 
+/**
+ * What the Share button sends: a sentence and the check page's public address in the page's language. It is fixed here,
+ * so neither the domain nor a watch's private link can get into it. Nothing without a public address.
+ */
+export function dataKongsi(o: Pick<PilihanSemakHalaman, "bahasa" | "t" | "urlAwam">, awalan: "semak" | "pantau"): { kongsi?: Record<"butang" | "wa" | "wa_url" | "ayat" | "teks", string> } {
+  if (!o.urlAwam) return {};
+  const url = `${o.urlAwam}${o.bahasa === "en" ? "" : "ms/"}check/`;
+  const teks = o.t(`${awalan}.kongsi_teks`, { url });
+  const wa_url = `https://wa.me/?text=${encodeURIComponent(teks)}`;
+  return { kongsi: { butang: o.t("semak.kongsi"), wa: o.t("semak.kongsi_wa"), wa_url, ayat: o.t(`${awalan}.kongsi_ayat`), teks } };
+}
+
 /** The form and its data block. `ke` = hand the name to the check page there instead of checking in place. */
-export function borangSemak(o: Pick<PilihanSemakHalaman, "bahasa" | "t" | "akar" | "semak" | "pantau">, s: KonfigSemakHalaman, ke?: string): string {
+export function borangSemak(o: Pick<PilihanSemakHalaman, "bahasa" | "t" | "akar" | "semak" | "pantau" | "urlAwam">, s: KonfigSemakHalaman, ke?: string): string {
   const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
   const data = {
     bahasa: o.bahasa,
     api: `${o.akar ?? ""}check/api`,
-    ...(ke ? { ke } : {}),
+    ...(ke ? { ke } : dataKongsi(o, "semak")),
     // The client gives up a little after the service would: its own wait plus the pause before a check.
     masa_ms: s.had.masa_ms + s.had.jeda_ms + 10_000,
     ulang: s.ulang,

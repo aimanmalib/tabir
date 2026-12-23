@@ -7,6 +7,7 @@ import { pipeline } from "node:stream/promises";
 import type { ReadableStream } from "node:stream/web";
 import { createMcpHandler, fromJsonSchema, McpServer } from "@modelcontextprotocol/server";
 import type { Terjemah } from "../../cli/src/bahasa.ts";
+import { jawapanInggeris, skemaJawapan } from "./jawapan-mcp.ts";
 import { KEPALA_JAWAPAN, semakSatu, type Pemanggil, type PilihanPelayan } from "./pelayan.ts";
 
 export const ALAT = "check_domain";
@@ -27,11 +28,13 @@ function binaMcp(o: PilihanPelayan, p: Pemanggil): McpServer {
   const s = new McpServer({ name: o.k.kontrak.nama, version: o.k.kontrak.versi }, { capabilities: { tools: { listChanged: false } } });
   s.registerTool(ALAT, {
     title: t("mcp.tajuk"), description: t("mcp.perihal"), inputSchema: skema(t),
+    outputSchema: fromJsonSchema<Record<string, unknown>>(skemaJawapan(t)),
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   }, async ({ domain }) => {
     const h = await semakSatu(o, domain, p, "en");
     if (!h.ok) return { isError: true, content: [{ type: "text", text: h.mesej }] };
-    return { content: [{ type: "text", text: JSON.stringify(h.jawapan) }], structuredContent: { ...h.jawapan } };
+    const jawapan = jawapanInggeris(h.jawapan);
+    return { content: [{ type: "text", text: JSON.stringify(jawapan) }], structuredContent: jawapan };
   });
   return s;
 }

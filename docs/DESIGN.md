@@ -26,7 +26,9 @@ figures, and the newest visitor checks as log number and time (rebuilt hourly). 
 settings line for agents that want the same check over MCP (ADR-0025), wrapped rather than scrolled so a phone shows it whole. Text in `papan/bahasa`; the example
 name, limits and Cloudflare's ranges in the `semak` config (`semak.aktif` false = no form, the page says it is closed).
 A link to the page previews with its own card, one for each language (`scripts/tangkap-kad.py --semak`): the question, the
-curtain, the answer panel for a made-up name. Without JavaScript the hero shows a link and the check page a sentence. The browser script (`papan/src/semak.js`)
+curtain, the answer panel for a made-up name. Last in the answer, after the watch,
+an outlined Share button opens the system's share sheet, or WhatsApp where there is none; a sentence says that the domain is not
+sent. Without JavaScript the hero shows a link and the check page a sentence. The browser script (`papan/src/semak.js`)
 writes answers with `textContent` only.
 
 ## The watched domain (`/check/watch/`, ADR-0027)
@@ -37,7 +39,7 @@ scrolls to the top of the screen; focus alone would centre it and hide its first
 changed, in this order: the days of the watch as folds of the curtain (indigo up to today, turmeric where something
 changed, pale for the days to come) with the same facts in a sentence, the newest answer in the check page's own panel,
 and the list of changes. Copy the link is the primary button because the link cannot be recovered; Stop is outlined and
-asks once more in place, in madder. In one column the answer comes before the pixel world. States with their own
+asks once more in place, in madder. Share stands apart from both, after the answer, and says that it does not send the private link. In one column the answer comes before the pixel world. States with their own
 sentence: waiting for the agent (with the answer of the visitor's own check already in the panel, labelled as such), last read failed, paused by us, out of credits, stopped, unknown link. On the dashboard
 the counts are other people's only; while there are none, a sentence stands there instead of zeros.
 

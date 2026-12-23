@@ -4,7 +4,7 @@
 import type { KonfigPantau } from "../../cli/src/konfig.ts";
 import { esc } from "./carta.ts";
 import { LOKAL, tiraiDunia } from "./halaman.ts";
-import { jsonSkrip, semakDibuka, teksKlien, type KonfigSemakHalaman, type PilihanSemakHalaman } from "./halaman-semak.ts";
+import { dataKongsi, jsonSkrip, semakDibuka, teksKlien, type KonfigSemakHalaman, type PilihanSemakHalaman } from "./halaman-semak.ts";
 import { bungkus } from "./kerangka.ts";
 import type { DataPapan } from "./model.ts";
 
@@ -63,8 +63,8 @@ export function binaPantau(d: DataPapan, o: Pilihan): string {
   </div>
   <div class="wira-lukisan">${tiraiDunia(d, o)}</div>
 </section>
-${!papar ? "" : `<div id="pantau-hasil" class="pantau-hasil"></div>
-${blokData(o, p, KUNCI_LAMAN, { hari: p.tamat_hari, ulang_ms: ULANG_MS, julat: o.semak!.cloudflare.julat, semak: teksKlien(o, o.semak!) })}`}`;
+${!papar ? "" : `<div id="pantau-hasil" class="pantau-hasil"></div>${o.urlAwam ? '\n<div id="pantau-kongsi" hidden></div>' : ""}
+${blokData(o, p, KUNCI_LAMAN, { hari: p.tamat_hari, ulang_ms: ULANG_MS, julat: o.semak!.cloudflare.julat, semak: teksKlien(o, o.semak!), ...dataKongsi(o, "pantau") })}`}`;
   return bungkus(o, {
     tajuk: "pantau.laman_tajuk", perihal: "pantau.laman_perihal", langkau: { kunci: "pantau.langkau", ke: "utama" },
     laluan: "check/watch/", nav: { href: "../", panjang: "semak.wira_pautan", pendek: "pantau.nav_pendek" }, rumah: "../../",
