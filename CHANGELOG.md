@@ -22,6 +22,11 @@ All notable changes to this project are documented here. The format follows
 - On a phone the dashboard shows the domain field and its button on the first screen, the tool frame shows every column,
   and every link and button is at least 44px high.
 
+### Fixed
+
+- The line under the calls chart said the chart held every call Terminal 3 counted. Calls made by watch agents are not in the
+  chart, so the line now gives both numbers.
+
 ## [0.3.0] - 2026-12-23
 
 Anyone can have a domain watched, by an agent of its own.

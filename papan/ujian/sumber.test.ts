@@ -121,7 +121,7 @@ describe("building the sources", () => {
     expect(klien.panggilanLog[0]).toEqual({ dariMs: Date.parse("2026-11-14T00:00:00Z"), had: k.papan.had_log, pilihan: { ejenSahaja: true } });
     // Today is not over, so the count stops at midnight UTC.
     expect(klien.panggilanKira).toEqual([[Date.parse("2026-11-14T00:00:00Z"), Date.parse("2026-11-16T00:00:00Z")]]);
-    expect(s.semakan).toEqual({ dari: "2026-11-14", hingga: "2026-11-15", t3: 3, log: 3, terpotong: false });
+    expect(s.semakan).toEqual({ dari: "2026-11-14", hingga: "2026-11-15", t3: 3, log: 3, pantau: 0, terpotong: false });
     expect(s.ejen).toEqual([{ peranan: "pengawal", did: did("a") }, { peranan: "siasat", did: did("b") }]);
     expect(s.guna?.map((g) => [g.hari, g.peranan, g.fungsi, g.jumlah, g.dinafikan])).toEqual([
       ["2026-11-14", "siasat", "cf-baca", 1, 0],

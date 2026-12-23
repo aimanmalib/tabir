@@ -102,6 +102,7 @@
   "kaki.repo": "Source code",
   "masa.utc": "{masa} UTC",
   "semakan.sepadan": "Terminal 3 counts {t3} agent calls from {dari} to {hingga}. The chart shows the same {log}.",
+  "semakan.sepadan_pantau": "Terminal 3 counts {t3} agent calls from {dari} to {hingga}. So does our log: {carta} are in the chart, and {pantau} came from agents that watch one domain, counted apart.",
   "semakan.beza": "Terminal 3 counts {t3} agent calls from {dari} to {hingga}; the activity log returned {log}. The chart is drawn from the log, so it is off by the difference.",
   "jana.guna": "usage: {skrip} --sumber <sources file> | --t3 [--simpan-sumber <file>] [--keluar <folder>]",
   "jana.semakan_beza": "Pages written, but Terminal 3 counts {t3} agent calls over the complete days and the activity log returned {log}. The page says so.",

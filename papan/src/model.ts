@@ -24,7 +24,8 @@ export interface Sumber {
    * (`t3`), next to the activity-log rows for the same days (`log`).
    * `terpotong`: the log read stopped at its row cap. Absent in older files.
    */
-  semakan?: { dari: string; hingga: string; t3: number; log: number; terpotong: boolean } | null;
+  /** `pantau` = the rows among `log` made by watch agents, which the chart leaves out. */
+  semakan?: { dari: string; hingga: string; t3: number; log: number; pantau?: number; terpotong: boolean } | null;
   /** Lines of larian.jsonl (one per watcher run). */
   larian: {
     masa: string; status: StatusLarian; zon: number;
@@ -99,7 +100,7 @@ export interface DataPapan {
    */
   mula: { hari: string; sampai: string | null; dijeda: number; bakiMaks: number | null } | null;
   /** Activity log versus Terminal 3's own count; null when the count was not read. */
-  semakan: { dari: string; hingga: string; t3: number; log: number; sepadan: boolean } | null;
+  semakan: { dari: string; hingga: string; t3: number; log: number; pantau: number; sepadan: boolean } | null;
   zon: number | null;
   /** Zones that hold DNS records today, and those records; null while the last run's baselines are incomplete. */
   zon_berekod: number | null;
@@ -279,6 +280,7 @@ export function kumpul(
     semakan: s.semakan
       ? {
         dari: s.semakan.dari, hingga: s.semakan.hingga, t3: s.semakan.t3, log: s.semakan.log,
+        pantau: s.semakan.pantau ?? 0,
         sepadan: !s.semakan.terpotong && s.semakan.t3 === s.semakan.log,
       }
       : null,

@@ -102,6 +102,7 @@
   "kaki.repo": "Kod sumber",
   "masa.utc": "{masa} UTC",
   "semakan.sepadan": "Terminal 3 mengira {t3} panggilan ejen dari {dari} hingga {hingga}. Carta menunjukkan jumlah yang sama, {log}.",
+  "semakan.sepadan_pantau": "Terminal 3 mengira {t3} panggilan ejen dari {dari} hingga {hingga}. Log kami juga sama: {carta} ada dalam carta, dan {pantau} datang daripada ejen yang memantau satu domain, dikira berasingan.",
   "semakan.beza": "Terminal 3 mengira {t3} panggilan ejen dari {dari} hingga {hingga}; log aktiviti memulangkan {log}. Carta dilukis daripada log, jadi ia berbeza sebanyak itu.",
   "jana.guna": "guna: {skrip} --sumber <fail sumber> | --t3 [--simpan-sumber <fail>] [--keluar <folder>]",
   "jana.semakan_beza": "Halaman ditulis, tetapi Terminal 3 mengira {t3} panggilan ejen bagi hari lengkap dan log aktiviti memulangkan {log}. Halaman menyatakannya.",

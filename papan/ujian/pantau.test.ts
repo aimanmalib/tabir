@@ -73,7 +73,13 @@ describe("counting", () => {
     expect(d.ejen.map((e) => [e.peranan, e.jumlah])).toEqual([["pengawal", 0], ["awam", 1]]);
     expect(d.guna?.map((g) => g.peranan)).toEqual(["pengawal", "awam"]);
     expect(d.semak).toMatchObject({ semakan: 1, ujian: 0 });
-    expect(d.semakan).toMatchObject({ t3: 5, log: 5, sepadan: true });
+    expect(d.semakan).toMatchObject({ t3: 5, log: 5, pantau: 4, sepadan: true });
+    // The sentence under the chart must hold for the bars above it: whole days, watch agents left out.
+    const carta = (d.guna ?? []).flatMap((g) => g.sehari.slice(0, -1)).reduce((a, b) => a + b, 0);
+    expect(carta).toBe(1);
+    const muka = String(janaKeluaran(s, k).find((f) => f.fail === "index.html")?.isi);
+    expect(muka).toContain(`${carta} are in the chart, and 4 came from agents that watch one domain`);
+    expect(muka).not.toContain("The chart shows the same");
     const json = String(janaKeluaran(s, k).find((f) => f.fail === "data.json")?.isi);
     expect(json).not.toContain(did("b"));
   });

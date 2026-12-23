@@ -84,6 +84,7 @@ export async function binaSumber(klien: T3Klien, k: KonfigSumber, sekarang: numb
       hingga: new Date(hariIni - HARI_MS).toISOString().slice(0, 10),
       t3: await klien.kiraAktiviti(dari, hariIni),
       log: entri.filter((e) => e.timestamp_ms < hariIni).length,
+      pantau: entri.filter((e) => e.timestamp_ms < hariIni && pantau.did.has(e.actor.toLowerCase())).length,
       terpotong,
     };
   }

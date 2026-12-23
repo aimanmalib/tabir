@@ -104,8 +104,8 @@ export function bina(d: DataPapan, o: PilihanHalaman): string {
   // Terminal 3's own count beside the log the chart is drawn from (whole UTC days).
   const sm = d.semakan;
   const semakan = !sm ? "" : `<p class="semakan semakan-${sm.sepadan ? "sama" : "beza"}"><svg class="ikon-semak" viewBox="0 0 16 16" aria-hidden="true">${
-    sm.sepadan ? '<path d="M3.5 8.5l3 3 6-7"/>' : '<path d="M8 3.5v5.5M8 12v.5"/>'}</svg><span>${t(sm.sepadan ? "semakan.sepadan" : "semakan.beza", {
-    t3: nombor(sm.t3), log: nombor(sm.log), dari: labelHari(sm.dari), hingga: labelHari(sm.hingga) })}</span></p>`;
+    sm.sepadan ? '<path d="M3.5 8.5l3 3 6-7"/>' : '<path d="M8 3.5v5.5M8 12v.5"/>'}</svg><span>${t(!sm.sepadan ? "semakan.beza" : sm.pantau > 0 ? "semakan.sepadan_pantau" : "semakan.sepadan", {
+    t3: nombor(sm.t3), log: nombor(sm.log), carta: nombor(sm.log - sm.pantau), pantau: nombor(sm.pantau), dari: labelHari(sm.dari), hingga: labelHari(sm.hingga) })}</span></p>`;
 
   // Refusals split by cause, counted from the log and the watcher's top-ups; no sentence is fixed in the page.
   const pn = d.penolakan;
