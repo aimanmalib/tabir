@@ -84,3 +84,4 @@ One line per working session, newest last. Decisions with lasting effect live in
 - 2026-12-23: the call for testers was sent in the Terminal 3 developer group at 13:20 UTC.
 - 2026-12-23: a watch can send its messages to a Telegram chat: one when something changes, one when it ends. The code is ready and tested against a fake Telegram. It is off, and the pages do not mention it, because there is no bot yet.
 - 2026-12-23: checks from the page and checks by AI agents over MCP are counted apart (ADR-0033), and the pages and READMEs no longer give a number of visitors. The dashboard says how many of the watched zones hold DNS records.
+- 2026-12-23: the check page speaks to anyone who owns a domain. It asks whether someone can send email as that domain, shows an example answer, and puts one step with a copy button under each missing record (ADR-0034).

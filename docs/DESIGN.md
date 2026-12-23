@@ -31,6 +31,12 @@ an outlined Share button opens the system's share sheet, or WhatsApp where there
 sent. Without JavaScript the hero shows a link and the check page a sentence. The browser script (`papan/src/semak.js`)
 writes answers with `textContent` only.
 
+The page speaks to someone who owns a domain and may know nothing about DNS: the question is about their email, and what
+Tabir is comes further down, under "How the check works". Until the first answer, a marked and dated example for the
+example name fills the answer's place, in the same panel and written by the same script. A missing SPF, `DMARC` or CAA
+record gets one step under its row (ADR-0034): a sentence with the record in monospace, outlined copy buttons, and Check
+again as a text button. On an iPhone 13 the question, the field and its button fit the first screen in both languages.
+
 ## The watched domain (`/check/watch/`, ADR-0027)
 
 On an answer the check page offers one thing, watch this domain, twice: one sentence and the button right under the name,

@@ -82,6 +82,7 @@ html[lang="ms"] .kad h1 { font-size: 2.8rem; }  /* a longer question */
 SUSUN_SEMAK = """([tajuk, sub, gaya, semakan]) => {
   const jenama = document.querySelector('.kepala .jenama');
   const cfg = JSON.parse(document.getElementById('semak-data').textContent);
+  cfg.langkah = false;  // the card shows answers, not what to add
   const buat = (nama, kelas, teks) => { const e = document.createElement(nama); e.className = kelas; if (teks) e.textContent = teks; return e; };
   const kad = buat('main', 'kad'), kiri = buat('div', 'kiri'), hasil = buat('div', 'semak-hasil');
   kiri.append(jenama.cloneNode(true), buat('h1', '', tajuk), buat('p', 'ayat', sub));
@@ -144,7 +145,7 @@ def kad_semak(pelayar, hujah: list[str]) -> list[str]:
             if not port:
                 return ["the local pages did not start"]
             return [lukis(pelayar, f"http://127.0.0.1:{port}/{laluan}check/", SUSUN_SEMAK,
-                          [kamus(b)["semak.tajuk"], kamus(b)["kad.semak_sub"], GAYA_SEMAK, CONTOH], 200, folder / f"og-check-{b}-1200x630.png")
+                          [kamus(b)["semak.tajuk"].replace("-", "\u2011"), kamus(b)["kad.semak_sub"], GAYA_SEMAK, CONTOH], 200, folder / f"og-check-{b}-1200x630.png")
                     for b, laluan in (("en", ""), ("ms", "ms/"))]
         finally:
             servis.terminate()

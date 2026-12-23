@@ -133,7 +133,24 @@
       ]
     },
     "papar_baris": 10,
-    "contoh": "example.com"
+    "contoh": "example.com",
+    "contoh_jawapan": {
+      "domain": "example.com",
+      "hari": "2026-12-23",
+      "semakan": {
+        "wujud": true,
+        "alamat": { "ipv4": ["104.20.23.154", "172.66.147.243"], "ipv6": ["2606:4700:10::6814:179a", "2606:4700:10::ac42:93f3"] },
+        "mel": { "status": "menolak" },
+        "spf": { "status": "ada", "dasar": "fail" },
+        "dmarc": { "status": "ada", "dasar": "reject", "naik": 0 },
+        "caa": { "status": "tiada" },
+        "dnssec": "ada"
+      }
+    },
+    "spf_pembekal": [
+      { "nama": "Google Workspace", "nilai": "v=spf1 include:_spf.google.com ~all" },
+      { "nama": "Microsoft 365", "nilai": "v=spf1 include:spf.protection.outlook.com -all" }
+    ]
   },
   "pantau": {
     "aktif": true,

@@ -45,6 +45,10 @@ ramai boleh lihat tentang domain ini? Taip satu nama dan ejen kelima Tabir, `awa
 sendiri, `tabir-semak`, dalam TEE Terminal 3. Jawapannya meliputi alamat web (dan sama ada ia milik Cloudflare), pelayan mel,
 SPF, `DMARC`, CAA dan `DNSSEC`.
 
+Rekod SPF, `DMARC` atau CAA yang tiada datang dengan satu langkah: apa yang perlu ditambah, dengan butang untuk menyalinnya.
+Rekod ketat yang boleh menyekat e-mel hanya ditunjuk kepada domain yang tidak menerima e-mel
+([ADR-0034](docs/decisions/0034-a-missing-record-comes-with-one-safe-step.md)).
+
 - **Tanpa akaun, tiada apa perlu dipasang.** Setiap semakan ialah satu panggilan kontrak sebenar, kira-kira
   101 kredit, dan kami yang membayarnya.
 - **Nama itu tidak disimpan.** Kami tidak menyimpan atau melognya, dan log Terminal 3 merekod panggilan itu tanpa namanya.

@@ -90,6 +90,34 @@
     return false;
   }
 
+  /**
+   * What to add for each missing record, by row: `{ spf?, dmarc?, caa? }`, each `{ ayat, salin: [{ label, nilai }] }`.
+   * Records sit between backticks in the sentences. A strict record (`-all`, p=reject) can stop a domain's own mail, so it
+   * is offered only where the answer says there is none: no mail server, and no SPF record that lets a server send.
+   * Mail that could not be read counts as mail (ADR-0034).
+   */
+  function langkah(s, teks, pembekal) {
+    var hasil = {};
+    if (!s || s.wujud !== true) return hasil;
+    var status = function (r) { return r ? r.status : "tidak_diketahui"; };
+    var mel = status(s.mel);
+    var terima = mel !== "tiada" && mel !== "menolak";
+    var hantarMel = status(s.spf) !== "tiada" && !(status(s.spf) === "ada" && s.spf.dasar === "fail");
+    var satu = function (kunci) {
+      var nilai = (teks[kunci].match(/`v=[^`]+`/g) || []).map(function (n) { return n.slice(1, -1); });
+      return { ayat: teks[kunci], salin: nilai.map(function (n) { return { label: teks.salin, nilai: n }; }) };
+    };
+    if (status(s.spf) === "tiada") {
+      hasil.spf = !terima ? satu("langkah_spf_tanpa") : {
+        ayat: [teks.langkah_spf_mel].concat((pembekal || []).map(function (p) { return isi(teks.langkah_spf_pembekal, p); })).join(" "),
+        salin: (pembekal || []).map(function (p) { return { label: isi(teks.salin_nama, p), nilai: p.nilai }; }),
+      };
+    }
+    if (status(s.dmarc) === "tiada") hasil.dmarc = satu(terima || hantarMel ? "langkah_dmarc_mel" : "langkah_dmarc_tanpa");
+    if (status(s.caa) === "tiada") hasil.caa = satu("langkah_caa");
+    return hasil;
+  }
+
   var MARKAH = { baik: "baik", perhati: "perhati", awas: "awas", tiada: "tiada" };
 
   /**
@@ -231,7 +259,53 @@
     return s;
   }
 
-  /** Write one answer into the result area. */
+  /** Text with `code` between backticks, as nodes. */
+  function berkod(doc, nama, kelas, teks) {
+    var e = el(doc, nama, kelas);
+    var b = String(teks).split("`");
+    for (var i = 0; i < b.length; i++) if (b[i]) e.appendChild(el(doc, i % 2 ? "code" : "span", "", b[i]));
+    return e;
+  }
+
+  /** A button that copies one record and says so for a few seconds. */
+  function butangSalin(doc, s, teks) {
+    var b = el(doc, "button", "butang butang-garis", s.label);
+    b.type = "button";
+    var kata = function (t) {
+      b.textContent = t;
+      setTimeout(function () { b.textContent = s.label; }, 4000);
+    };
+    b.addEventListener("click", function () {
+      g.navigator.clipboard.writeText(s.nilai).then(function () { kata(teks.disalin); }, function () { kata(teks.salin_gagal); });
+    });
+    return b;
+  }
+
+  /** One step under a row: what to add, its copy buttons, and the way to check again (`cfg.semula`, set by the page). */
+  function lukisLangkah(doc, l, cfg) {
+    var teks = cfg.teks;
+    var kotak = el(doc, "div", "langkah-rekod");
+    kotak.appendChild(berkod(doc, "p", "", l.ayat));
+    if (l.salin.length && g.navigator && g.navigator.clipboard) {
+      var salin = el(doc, "div", "langkah-salin");
+      for (var i = 0; i < l.salin.length; i++) salin.appendChild(butangSalin(doc, l.salin[i], teks));
+      kotak.appendChild(salin);
+    }
+    if (typeof cfg.semula === "function") {
+      var p = el(doc, "p", "langkah-semula");
+      var b = el(doc, "button", "butang-pautan", teks.semula);
+      b.type = "button";
+      b.addEventListener("click", cfg.semula);
+      var bahagian = teks.langkah_semula.split("{semula}");
+      p.appendChild(el(doc, "span", "", bahagian[0]));
+      p.appendChild(b);
+      p.appendChild(el(doc, "span", "", bahagian[1]));
+      kotak.appendChild(p);
+    }
+    return kotak;
+  }
+
+  /** Write one answer into the result area; with the steps only where the page has their sentences (`cfg.langkah`). */
   function lukis(doc, kotak, domain, jawapan, cfg) {
     var teks = cfg.teks;
     var s = jawapan.semakan;
@@ -243,6 +317,7 @@
     kotak.appendChild(kepala);
     var dl = el(doc, "dl", "hasil-senarai");
     var baris = tafsir(s, teks, cfg.julat);
+    var betul = cfg.langkah ? langkah(s, teks, cfg.pembekal) : {};
     for (var i = 0; i < baris.length; i++) {
       var b = baris[i];
       var div = el(doc, "div", "hasil-baris k-" + b.keadaan);
@@ -262,6 +337,7 @@
         }
         dd.appendChild(ul);
       }
+      if (betul[b.kunci]) dd.appendChild(lukisLangkah(doc, betul[b.kunci], cfg));
       div.appendChild(dd);
       dl.appendChild(div);
     }
@@ -329,6 +405,7 @@
     var status = doc.getElementById("semak-status");
     var kotak = doc.getElementById("semak-hasil");
     var batal = doc.getElementById("semak-batal");
+    var contoh = doc.getElementById("semak-contoh");
     var sibuk = false;
     /** Timer of a check that waits for its turn, or null. */
     var giliran = null;
@@ -380,6 +457,13 @@
         borang.removeAttribute("aria-busy");
         if (h.ok && kotak) {
           tunjuk("", "");
+          if (contoh) contoh.hidden = true;
+          // Check again: the same name, whatever the field says by now. The answer goes away, so focus moves to the status line.
+          cfg.semula = function () {
+            medan.value = domain;
+            jalan(domain, cfg.ulang.kali);
+            status.focus();
+          };
           lukis(doc, kotak, domain, h.jawapan, cfg);
           kotak.hidden = false;
           // papan/src/pantau.js adds its offer to the answer, when the page has it.
@@ -424,6 +508,6 @@
     }
   }
 
-  g.TabirSemak = { isi: isi, bersih: bersih, dalamJulat: dalamJulat, tafsir: tafsir, hantar: hantar, lukis: lukis, kongsi: kongsi, keJawapan: keJawapan };
+  g.TabirSemak = { isi: isi, bersih: bersih, dalamJulat: dalamJulat, tafsir: tafsir, langkah: langkah, LAKAR: LAKAR, hantar: hantar, lukis: lukis, kongsi: kongsi, keJawapan: keJawapan };
   if (typeof document !== "undefined") mula(document);
 })(globalThis);

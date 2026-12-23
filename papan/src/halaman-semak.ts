@@ -6,11 +6,12 @@ import type { KonfigSemak } from "../../cli/src/konfig.ts";
 import { esc } from "./carta.ts";
 import { LOKAL, tiraiDunia, type PilihanHalaman } from "./halaman.ts";
 import { pantauDibuka, tawarPantau, type KonfigPantauHalaman } from "./halaman-pantau.ts";
+import { contohSemak } from "./contoh-semak.ts";
 import { bungkus } from "./kerangka.ts";
 import type { DataPapan } from "./model.ts";
 
 /** The part of the `semak` config the pages need. Absent = the check is not offered (form hidden). */
-export type KonfigSemakHalaman = Pick<KonfigSemak, "aktif" | "contoh" | "cloudflare" | "had" | "mcp_papar" | "ulang"> & Partial<Pick<KonfigSemak, "dibuka">>;
+export type KonfigSemakHalaman = Pick<KonfigSemak, "aktif" | "contoh" | "cloudflare" | "had" | "mcp_papar" | "ulang"> & Partial<Pick<KonfigSemak, "dibuka" | "contoh_jawapan" | "spf_pembekal">>;
 
 export interface PilihanSemakHalaman extends Omit<PilihanHalaman, "video"> {
   semak?: KonfigSemakHalaman;
@@ -29,6 +30,12 @@ const KUNCI_KLIEN = [
   "dnssec_ada", "dnssec_tiada", "tidak_diketahui",
 ] as const;
 
+/** The sentences of the steps under an answer: only the check page carries them, since only an answer drawn there is the visitor's to fix. */
+const KUNCI_LANGKAH = [
+  "langkah_spf_tanpa", "langkah_spf_mel", "langkah_spf_pembekal", "langkah_dmarc_tanpa", "langkah_dmarc_mel", "langkah_caa",
+  "langkah_semula", "semula", "salin", "salin_nama", "disalin", "salin_gagal",
+] as const;
+
 /** Whether the pages offer the check: only with a config that switches it on and names an example. */
 export const semakDibuka = (s?: KonfigSemakHalaman): s is KonfigSemakHalaman => !!s && s.aktif === true && !!s.contoh;
 
@@ -40,6 +47,10 @@ export function teksKlien(o: Pick<PilihanSemakHalaman, "t" | "semak" | "pantau">
   const nilai = { contoh: s.contoh, s: Math.ceil((s.had.jeda_ms + s.had.masa_ms) / 1000), hari: o.pantau?.tamat_hari ?? 0 };
   return Object.fromEntries(KUNCI_KLIEN.map((k) => [k, o.t(k === "simpan" && pantauDibuka(o) ? "semak.simpan_pantau" : `semak.${k}`, nilai)]));
 }
+
+/** The steps' sentences; "or press Watch" only while a watch can be asked for. */
+export const teksLangkah = (o: Pick<PilihanSemakHalaman, "t" | "semak" | "pantau">): Record<string, string> =>
+  Object.fromEntries(KUNCI_LANGKAH.map((k) => [k, o.t(k === "langkah_semula" && !pantauDibuka(o) ? "semak.langkah_semula_tanpa" : `semak.${k}`)]));
 
 /**
  * What the Share button sends: a sentence and the check page's public address in the page's language. It is fixed here,
@@ -59,12 +70,12 @@ export function borangSemak(o: Pick<PilihanSemakHalaman, "bahasa" | "t" | "akar"
   const data = {
     bahasa: o.bahasa,
     api: `${o.akar ?? ""}check/api`,
-    ...(ke ? { ke } : dataKongsi(o, "semak")),
+    ...(ke ? { ke } : { ...dataKongsi(o, "semak"), langkah: true, pembekal: s.spf_pembekal ?? [] }),
     // The client gives up a little after the service would: its own wait plus the pause before a check.
     masa_ms: s.had.masa_ms + s.had.jeda_ms + 10_000,
     ulang: s.ulang,
     julat: s.cloudflare.julat,
-    teks: teksKlien(o, s),
+    teks: { ...teksKlien(o, s), ...(ke ? {} : teksLangkah(o)) },
   };
   return `<form id="semak-borang" class="semak-borang perlu-js" method="post" novalidate>
     <label for="semak-domain">${t("semak.label")}</label>
@@ -73,7 +84,7 @@ export function borangSemak(o: Pick<PilihanSemakHalaman, "bahasa" | "t" | "akar"
       <button type="submit" class="butang">${t("semak.butang")}</button>
     </div>
     <p id="semak-petunjuk" class="semak-petunjuk">${t("semak.petunjuk", { contoh: s.contoh })}</p>
-    <p id="semak-status" class="semak-status" role="status" aria-live="polite"></p>${ke ? "" : `
+    <p id="semak-status" class="semak-status" role="status" aria-live="polite" tabindex="-1"></p>${ke ? "" : `
     <button type="button" id="semak-batal" class="butang butang-garis" hidden>${t("semak.batal")}</button>`}
   </form>
   <script type="application/json" id="semak-data">${jsonSkrip(data)}</script>`;
@@ -144,10 +155,15 @@ export function binaSemak(d: DataPapan, o: PilihanSemakHalaman): string {
 
   const borang = buka
     ? `${borangSemak(o, s)}
-  <p class="tanpa-js">${t("semak.tanpa_js")}</p>
-  <p class="semak-had">${t("semak.had", { sejam: nombor(s.had.sejam_pelawat), jeda: nombor(Math.round(s.had.jeda_ms / 1000)) })}</p>`
+  <p class="tanpa-js">${t("semak.tanpa_js")}</p>`
     : `<p class="semak-tutup">${t("semak.tutup")}</p>`;
 
+  const cara = `<section class="bahagian cara-semak">
+  <h2>${t("semak.cara_tajuk")}</h2>
+  <p>${t("semak.cara_ayat")}</p>${buka ? `
+  <p>${t("semak.had", { sejam: nombor(s.had.sejam_pelawat), jeda: nombor(Math.round(s.had.jeda_ms / 1000)) })}</p>` : ""}
+</section>
+`;
   const ds = d.semak;
   const fakta = !ds || ds.semakan === 0
     ? `<p>${buka ? `${ayatDibuka(o, s.dibuka)}${t("semak.kiraan_buka")}` : t("semak.kiraan_tiada")}${ayatUjian(o, ds?.ujian ?? 0)}</p>`
@@ -176,7 +192,7 @@ export function binaSemak(d: DataPapan, o: PilihanSemakHalaman): string {
   <div class="wira-lukisan">${tiraiDunia(d, o)}</div>
 </section>
 ${tawarPantau(o)}<div id="semak-hasil" class="semak-hasil" tabindex="-1" hidden></div>
-${sambungEjen(o)}<section id="kiraan" class="bahagian kiraan">
+${buka ? contohSemak(o, s) : ""}${cara}${sambungEjen(o)}<section id="kiraan" class="bahagian kiraan">
   <h2>${t("semak.kiraan_tajuk")}</h2>
   <p class="sub">${t("semak.kiraan_sub")}</p>
   ${fakta}

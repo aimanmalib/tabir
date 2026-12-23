@@ -277,6 +277,7 @@ button.butang:disabled { cursor: progress; opacity: .75; text-decoration: none; 
 .semak-petunjuk { margin: .5rem 0 0; font-size: .9rem; color: var(--kelabu); }
 .semak-status { display: flex; align-items: center; gap: .6rem; margin: .75rem 0 0; max-width: 52ch; font-size: .95rem; }
 .semak-status:empty { display: none; }
+.semak-status:focus { outline: none; }
 .semak-status.ralat { color: var(--kesumba); }
 #semak-batal { margin-top: .75rem; }
 #semak-batal[hidden] { display: none; }
@@ -313,6 +314,18 @@ button.butang:disabled { cursor: progress; opacity: .75; text-decoration: none; 
 .lencana { font-size: .8rem; padding: 0 .45rem; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
 .lencana-cf { color: var(--nila); }
 .lencana-nampak { color: var(--kunyit); }
+/* What to add for a missing record: set in from the row's mark, so the row still reads as the finding. */
+.langkah-rekod { margin: .7rem 0 0 1.85rem; max-width: 60ch; }
+.langkah-rekod p { margin: 0; }
+.langkah-rekod code { overflow-wrap: anywhere; }
+.langkah-salin { display: flex; flex-wrap: wrap; gap: .6rem; margin: .75rem 0 0; }
+.langkah-salin .butang { flex: 0 1 auto; min-width: 0; white-space: normal; }
+.langkah-rekod .langkah-semula { margin-top: .75rem; font-size: .95rem; color: var(--kelabu); }
+.butang-pautan { min-height: 2.75rem; margin: -.65rem 0; padding: .65rem 0; border: 0; background: none; color: var(--nila); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.semak-contoh h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; margin: 0; }
+.semak-contoh .lencana { font: 600 .9rem/1.6 var(--sans); color: var(--ej-awam); }
+.semak-contoh[hidden] { display: none; }
+.cara-semak p { max-width: 64ch; }
 .hasil-nota { margin: 1rem 0 0; max-width: 64ch; font-size: .92rem; color: var(--kelabu); }
 
 /* The domain watch (ADR-0027): the offer on an answer (a line under the name, the full text at the end), and the page its link opens. */

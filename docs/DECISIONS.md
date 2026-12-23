@@ -37,5 +37,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0031](decisions/0031-the-mcp-answer-is-in-english-with-a-schema.md) | The MCP answer is in English, with a schema | accepted | 2026-12-23 |
 | [0032](decisions/0032-telegram-messages-about-a-watch.md) | Telegram messages about a watch | accepted | 2026-12-23 |
 | [0033](decisions/0033-page-checks-and-mcp-checks-are-counted-apart.md) | Page checks and MCP checks are counted apart | accepted | 2026-12-23 |
+| [0034](decisions/0034-a-missing-record-comes-with-one-safe-step.md) | A missing record comes with one safe step | accepted | 2026-12-23 |
 
 A new decision adds a file in `decisions/` and a row here.

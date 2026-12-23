@@ -67,8 +67,8 @@ describe("check pages", () => {
   it("exist in English and Malay, link to each other and back to the dashboard", () => {
     const m = muka(SEMAK);
     expect(m["check/index.html"]).toContain('<html lang="en">');
-    expect(m["check/index.html"]).toContain("<h1>What can anyone see of your domain?</h1>");
-    expect(m["ms/check/index.html"]).toContain("<h1>Apa yang semua orang boleh lihat tentang domain anda?</h1>");
+    expect(m["check/index.html"]).toContain("<h1>Can someone send email as your domain?</h1>");
+    expect(m["ms/check/index.html"]).toContain("<h1>Bolehkah orang lain hantar e-mel guna nama domain anda?</h1>");
     expect(m["check/index.html"]).toContain('hreflang="ms" lang="ms"');
     expect(m["check/index.html"]).toContain('href="../ms/check/"');
     expect(m["ms/check/index.html"]).toContain('href="../../check/"');

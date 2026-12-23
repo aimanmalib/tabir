@@ -48,6 +48,9 @@ of this domain? Type a name and Tabir's fifth agent, `awam`, asks public DNS thr
 in the Terminal 3 TEE. The answer covers web addresses (and whether they are Cloudflare's), mail servers, SPF, `DMARC`, CAA
 and `DNSSEC`.
 
+A missing SPF, `DMARC` or CAA record comes with one step: what to add, with a button that copies it. A strict record that
+could block mail is shown only for a domain that takes none ([ADR-0034](docs/decisions/0034-a-missing-record-comes-with-one-safe-step.md)).
+
 - **No account and nothing to install.** Each check is one real contract call, about 101 credits, paid by us.
 - **The name is not kept.** It is not stored or logged by us, and Terminal 3's log records the call without it.
 - **Checks from outside and our own tests are counted apart**, by a label the contract puts on each call. At 2026-12-23 14:07 UTC the log held

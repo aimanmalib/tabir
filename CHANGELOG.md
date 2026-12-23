@@ -9,6 +9,13 @@ All notable changes to this project are documented here. The format follows
 
 - Telegram messages about a watch: one when something changes, one when it ends, without the domain's name (ADR-0032).
   Off until a bot is named in `pantau.telegram.bot`.
+- One step under each missing SPF, `DMARC` or CAA record of a check: what to add, a button that copies it, and Check again.
+  A strict record is shown only for a domain that takes no mail (ADR-0034).
+- An example answer for example.com under the check form, until a real answer replaces it.
+
+### Changed
+
+- The check page asks "Can someone send email as your domain?" and says how the check works further down.
 
 ## [0.3.0] - 2026-12-23
 

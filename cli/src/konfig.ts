@@ -108,6 +108,10 @@ export interface KonfigSemak {
   mcp_papar: boolean;
   /** Example name shown beside the check form (a reserved name; RFC 2606). */
   contoh: string;
+  /** What public DNS said about that name on `hari`: the example answer under the form. Shown only while `domain` is `contoh`. */
+  contoh_jawapan?: { domain: string; hari: string; semakan: Record<string, unknown> };
+  /** SPF records of common mail providers, offered to a domain that takes mail and has none. */
+  spf_pembekal: { nama: string; nilai: string }[];
 }
 
 export interface KonfigPantau {
