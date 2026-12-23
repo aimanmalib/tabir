@@ -121,8 +121,8 @@ Daripada 17 semakan awam, 5 dari luar dan 12 ujian kami sendiri.
 - **Kadar:** DNS sejam sekali dan tetapan zon setiap 6 jam, kira-kira 100 bacaan sejam (2,464, 2,465,
   2,463 dan 2,463 panggilan pada 19 hingga 22 Disember). Kadar itu kekal di bawah had kadar yang diukur pada 17 Disember, kira-kira 14 bacaan dalam 30 saat
   ([ADR-0010](docs/decisions/0010-watcher-tops-up-its-agent.md)).
-- **Semakan kiraan:** kiraan papan sama dengan kiraan harian Terminal 3 sendiri, 14,359 dan 14,359 bagi 10 hingga 22 Disember. 4 daripadanya ujian Pantau kami sendiri, yang tidak dimasukkan dalam carta dan jadual.
-  Kedua-duanya termasuk panggilan ejen ujian pantauan kami.
+- **Semakan kiraan:** kiraan papan sama dengan kiraan harian Terminal 3 sendiri, 14,359 dan 14,359 bagi 10 hingga 22 Disember.
+  Kedua-dua kiraan termasuk 4 panggilan daripada ujian Pantau kami sendiri. Carta dan jadual tidak memasukkan 4 panggilan itu.
 - **Perubahan ditangkap:** 8 merentas 89 zon dalam 3 akaun. 5 dijangka dan 3 dihantar kepada pengendali untuk disemak.
 
 ## Cuba tanpa talian

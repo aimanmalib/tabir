@@ -121,8 +121,8 @@ Of the 17 public checks, 5 came from outside and 12 are our own tests.
 - **Pace:** DNS once an hour and zone settings every 6 hours, about 100 reads an hour (2,464, 2,465,
   2,463 and 2,463 calls on 19 to 22 December). That stays under the rate limit measured on 17 December, about 14 reads in 30 seconds
   ([ADR-0010](docs/decisions/0010-watcher-tops-up-its-agent.md)).
-- **Count check:** the dashboard's count equals Terminal 3's own daily count, 14,359 and 14,359 for 10 to 22 December. 4 of them are our own Watch tests, which the chart and the table leave out.
-  Both include the calls of our watch test agent.
+- **Count check:** the dashboard's count equals Terminal 3's own daily count, 14,359 and 14,359 for 10 to 22 December.
+  Both counts include 4 calls from our own Watch tests. The chart and the table leave those 4 out.
 - **Changes caught:** 8 across 89 zones in 3 accounts. 5 were expected and 3 went to the operator for review.
 
 ## Try it offline
