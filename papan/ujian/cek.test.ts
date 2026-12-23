@@ -168,6 +168,16 @@ describe("check pages", () => {
     expect(m["index.html"]).not.toContain("so far, each one");
   });
 
+  it("says one check and one visitor in the singular in the hero, and no visitor count when there is none to read", () => {
+    const wira = (semakan: number, pelawat: number) =>
+      /check\/#kiraan">([^<]*)</.exec(muka(SEMAK, sumber({ ...DATA_SEMAK, data: { ...DATA_SEMAK.data, semakan, pelawat } }))["index.html"]!)?.[1];
+    expect(wira(1, 1)).toBe("1 check by 1 visitor so far. It is in the Terminal 3 log.");
+    expect(wira(3, 1)).toBe("3 checks by 1 visitor so far, each one in the Terminal 3 log.");
+    expect(wira(3, 2)).toBe("3 checks by 2 visitors so far, each one in the Terminal 3 log.");
+    expect(wira(3, 0)).toBe("Checks by visitors so far: 3. Each one is in the Terminal 3 log.");
+    expect(wira(0, 0)).toBeUndefined();
+  });
+
   it("takes the example name, limits and ranges from the config, never from the language files", () => {
     for (const b of ["en", "ms"] as const) expect(JSON.stringify(muatKamusPapan(b))).not.toContain(SEMAK.contoh);
     const html = muka({ ...SEMAK, contoh: "contoh.test", had: { ...SEMAK.had, sejam_pelawat: 4, jeda_ms: 20_000 } })["check/index.html"]!;

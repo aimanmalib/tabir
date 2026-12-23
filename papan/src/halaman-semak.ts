@@ -85,8 +85,11 @@ export function wiraSemak(d: DataPapan, o: PilihanSemakHalaman): string {
   if (!semakDibuka(s)) return "";
   const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
   const nombor = (n: number) => n.toLocaleString(LOKAL[o.bahasa]);
-  const kiraan = d.semak && d.semak.semakan > 0
-    ? `<p class="wira-cuba-kiraan"><a href="check/#kiraan">${t("semak.wira_kiraan", { n: nombor(d.semak.semakan), m: nombor(d.semak.pelawat) })}</a></p>` : "";
+  // One check, one visitor and a visitor file that cannot be read each have their own sentence.
+  const [n, m] = [d.semak?.semakan ?? 0, d.semak?.pelawat ?? 0];
+  const ayat = m === 0 ? "semak.wira_semakan" : m > 1 ? "semak.wira_kiraan" : n === 1 ? "semak.wira_kiraan_pertama" : "semak.wira_kiraan_satu";
+  const kiraan = d.semak && n > 0
+    ? `<p class="wira-cuba-kiraan"><a href="check/#kiraan">${t(ayat, { n: nombor(n), m: nombor(m) })}</a></p>` : "";
   return `<div class="wira-cuba">
   <p class="wira-cuba-ayat">${t("semak.wira_ayat")}</p>
   ${borangSemak(o, s, "check/")}
