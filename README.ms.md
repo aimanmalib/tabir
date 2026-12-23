@@ -8,7 +8,7 @@
 <a href="https://youtu.be/KePbfSdxL6o"><b>▶︎ Video demo, 71 s</b></a> · <a href="https://tabir.sasateguh.com/ms/check/">Semak satu domain</a> · <a href="#pantau-satu-domain">Pantau satu domain</a> · <a href="https://tabir.sasateguh.com/">Papan langsung</a> · <a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#cuba-tanpa-talian">Demo tanpa talian</a> · <a href="#batasan">Batasan</a> · <a href="README.md">English</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://github.com/sasateguh">Sasa Teguh</a></p>
 
-Pada 23 Disember 2026 jam 04:07 UTC, papan langsung memaparkan 14,799 panggilan kontrak testnet daripada 4 DID ejen, 85 zon Cloudflare dibaca daripada 2 akaun yang dimeterai, dan 602,000 kredit dipindah kepada ejen pengawal.
+Pada 23 Disember 2026 jam 10:07 UTC, papan langsung memaparkan 15,426 panggilan kontrak testnet daripada 4 DID ejen, 89 zon Cloudflare dibaca daripada 3 akaun yang dimeterai, dan 622,000 kredit dipindah kepada ejen pengawal.
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Papan langsung Tabir di desktop, 23 Disember 2026"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Papan langsung Tabir di iPhone, 23 Disember 2026"></p>
 
@@ -49,7 +49,7 @@ SPF, `DMARC`, CAA dan `DNSSEC`.
   101 kredit, dan kami yang membayarnya.
 - **Nama itu tidak disimpan.** Kami tidak menyimpan atau melognya, dan log Terminal 3 merekod panggilan itu tanpa namanya.
 - **Pelawat dan ujian kami sendiri dikira berasingan**, melalui label yang kontrak letak pada setiap panggilan. Pada
-  2026-12-23 04:07 UTC, log ada 1 semakan pelawat dan 8 ujian kami. Halaman semakan memaparkan kiraan semasa.
+  2026-12-23 10:07 UTC, log ada 5 semakan oleh 4 pelawat, dikira sehari demi sehari, dan 9 ujian kami. Halaman semakan memaparkan kiraan semasa.
 - **Had:** 10 semakan sejam bagi setiap pelawat dan 500 sehari kesemuanya, satu demi satu. Semasa pengawal berjalan setiap
   jam, biasanya 8 hingga 17 minit, satu semakan boleh bermula setiap minit kerana kedua-duanya berkongsi satu had kadar
   Terminal 3 ([ADR-0029](docs/decisions/0029-checks-go-on-beside-a-watcher-run.md)).
@@ -83,42 +83,42 @@ hingga 30 hari, dan satu halaman peribadi memaparkan jawapan terbaharu serta apa
 - **Had:** 40 domain pada satu masa, satu bagi setiap pelayar, tiga permintaan sehari dari satu alamat. Ejen pantauan menunggu
   semasa pengawal berjalan setiap jam; semakan tidak perlu menunggu ([ADR-0029](docs/decisions/0029-checks-go-on-beside-a-watcher-run.md)).
 - **Ujian kami diasingkan.** Semuanya memakai satu ejen yang sama, jadi ujian tidak menambah DID ([ADR-0028](docs/decisions/0028-one-agent-serves-all-our-own-watch-tests.md)).
-  Pada 2026-12-23 04:07 UTC ada 0 permintaan daripada orang lain dan 3 ujian kami.
+  Pada 2026-12-23 10:07 UTC ada 0 permintaan daripada orang lain dan 4 ujian kami.
 
 ## Traksi
 
-Daripada [papan langsung](https://tabir.sasateguh.com/) pada 2026-12-23 04:07 UTC. Ia dibina semula setiap jam daripada log
+Daripada [papan langsung](https://tabir.sasateguh.com/) pada 2026-12-23 10:07 UTC. Ia dibina semula setiap jam daripada log
 aktiviti Terminal 3. Empat yang pertama membuat kerja operasi sebenar pada zon pengendali sendiri. Ejen kelima menjawab
 [semakan domain](#semak-satu-domain) awam. Setiap [domain yang dipantau](#pantau-satu-domain) menambah satu lagi. Tiada apa
 dijalankan untuk menaikkan kiraan.
 
 | Ejen | DID | Panggilan, 14 hari lalu | Anggaran kredit | Kredit dipindah |
 |---|---|---:|---:|---:|
-| pengawal | `did:t3n:01f1be…08d4` | 14,773 | 605,693 | 602,000 dalam 77 isian |
+| pengawal | `did:t3n:01f1be…08d4` | 15,393 | 631,113 | 622,000 dalam 79 isian |
 | siasat | `did:t3n:928e82…4640` | 13 | 533 | tidak direkod |
-| interaktif | `did:t3n:d520b3…779c` | 4 | 164 | tidak direkod |
+| interaktif | `did:t3n:d520b3…779c` | 6 | 246 | tidak direkod |
 | deploy | `did:t3n:23af86…e2aa` | 0 | 0 | tidak direkod |
-| semakan awam | `did:t3n:d87efa…cf3c` | 9 | 909 | 181,000 sekali, semasa disediakan |
+| semakan awam | `did:t3n:d87efa…cf3c` | 14 | 1,414 | 181,000 sekali, semasa disediakan |
 
 Anggaran kredit = panggilan × kos yang diukur: 41 bagi satu bacaan (17 Disember) dan 101 bagi satu semakan awam
 (22 Disember). Kredit dipindah = isian yang direkod log larian pengawal, dan satu pindahan kepada ejen semakan awam.
-Daripada 9 semakan awam, 1 daripada pelawat dan 8 ujian kami sendiri.
+Daripada 14 semakan awam, 5 daripada pelawat dan 9 ujian kami sendiri.
 
 - **Panggilan sehari, empat yang pertama:** 118 pada 17 Dis, 4,378 pada 18 Dis, 2,464 pada 19 Dis, 2,465 pada 20 Dis,
-  2,463 pada 21 Dis, 2,463 pada 22 Dis, dan 439 pada 23 Dis hingga 04:07 UTC.
+  2,463 pada 21 Dis, 2,463 pada 22 Dis, dan 1,061 pada 23 Dis hingga 10:07 UTC.
 - **Kenapa carta bermula 17 Disember:** pengawal mula hidup pada hari itu. Hingga 18 Disember ia menjeda dirinya 29 kali
   dan tidak memanggil; sementara menunggu, penyewa memegang paling banyak 12,307 kredit.
-- **Panggilan ditolak, 110 semuanya.** 49: kredit ejen habis di tengah larian, ia diisi, dan cubaan semula berjaya.
+- **Panggilan ditolak, 113 semuanya.** 51: kredit ejen habis di tengah larian, ia diisi, dan cubaan semula berjaya.
   56: 28 larian awal ditolak dua kali. Pada 18 Disember, 27 daripadanya ditolak sekali semasa ejen kosong dan sekali lagi
   bila isian 4,000 kredit habis selepas 98 bacaan. Larian pertama, pada 17 Disember, mencuba semula dalam saat yang sama
   dengan isiannya. 18 Disember lebih tinggi atas sebab yang sama: 27 larian itu dicuba semula setiap 15 minit sehingga
-  isian dinaikkan ke 10,000 kredit ([ADR-0014](docs/decisions/0014-watcher-tops-up-more-than-once.md)). 5: tidak sepadan dengan isian pengawal (log aktiviti tidak menyebut sebab panggilan ditolak).
+  isian dinaikkan ke 10,000 kredit ([ADR-0014](docs/decisions/0014-watcher-tops-up-more-than-once.md)). 6: tidak sepadan dengan isian pengawal (log aktiviti tidak menyebut sebab panggilan ditolak).
 - **Kadar:** DNS sejam sekali dan tetapan zon setiap 6 jam, kira-kira 100 bacaan sejam (2,464, 2,465,
   2,463 dan 2,463 panggilan pada 19 hingga 22 Disember). Kadar itu kekal di bawah had kadar yang diukur pada 17 Disember, kira-kira 14 bacaan dalam 30 saat
   ([ADR-0010](docs/decisions/0010-watcher-tops-up-its-agent.md)).
 - **Semakan kiraan:** kiraan papan sama dengan kiraan harian Terminal 3 sendiri, 14,359 dan 14,359 bagi 10 hingga 22 Disember.
   Kedua-duanya termasuk panggilan ejen ujian pantauan kami.
-- **Perubahan ditangkap:** 8 merentas 85 zon dalam 2 akaun. 5 dijangka dan 3 dihantar kepada pengendali untuk disemak.
+- **Perubahan ditangkap:** 8 merentas 89 zon dalam 3 akaun. 5 dijangka dan 3 dihantar kepada pengendali untuk disemak.
 
 ## Cuba tanpa talian
 

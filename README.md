@@ -8,7 +8,7 @@
 <a href="https://youtu.be/KePbfSdxL6o"><b>▶︎ Demo video, 71 s</b></a> · <a href="https://tabir.sasateguh.com/check/">Check a domain</a> · <a href="#watch-a-domain">Watch a domain</a> · <a href="https://tabir.sasateguh.com/">Live dashboard</a> · <a href="#judges-in-2-minutes">Judges in 2 minutes</a> · <a href="#try-it-offline">Offline demo</a> · <a href="#limitations">Limitations</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://github.com/sasateguh">Sasa Teguh</a></p>
 
-On 23 December 2026 at 04:07 UTC the live dashboard showed 14,799 testnet contract calls from 4 agent DIDs, 85 Cloudflare zones read from 2 sealed accounts, and 602,000 credits moved to the watcher's agent.
+On 23 December 2026 at 10:07 UTC the live dashboard showed 15,426 testnet contract calls from 4 agent DIDs, 89 Cloudflare zones read from 3 sealed accounts, and 622,000 credits moved to the watcher's agent.
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Tabir live dashboard on desktop, 23 December 2026"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Tabir live dashboard on iPhone, 23 December 2026"></p>
 
@@ -50,8 +50,8 @@ and `DNSSEC`.
 
 - **No account and nothing to install.** Each check is one real contract call, about 101 credits, paid by us.
 - **The name is not kept.** It is not stored or logged by us, and Terminal 3's log records the call without it.
-- **Visitors and our own tests are counted apart**, by a label the contract puts on each call. At 2026-12-23 04:07 UTC the log held
-  1 check by a visitor and 8 tests of ours. The check page shows the current count.
+- **Visitors and our own tests are counted apart**, by a label the contract puts on each call. At 2026-12-23 10:07 UTC the log held
+  5 checks by 4 visitors, counted per day, and 9 tests of ours. The check page shows the current count.
 - **Limits:** 10 checks an hour for each visitor and 500 a day in all, one at a time. While the hourly watcher runs, usually
   8 to 17 minutes, one check a minute can start, because both share one Terminal 3 rate limit
   ([ADR-0029](docs/decisions/0029-checks-go-on-beside-a-watcher-run.md)).
@@ -84,42 +84,42 @@ once an hour for up to 30 days, and a private page shows the newest answers and 
 - **Limits:** 40 domains at once, one in each browser, three requests a day from one address. Watch agents wait while the
   hourly watcher runs; a check does not have to ([ADR-0029](docs/decisions/0029-checks-go-on-beside-a-watcher-run.md)).
 - **Our tests stay apart.** They all reuse one agent, so testing adds no DID ([ADR-0028](docs/decisions/0028-one-agent-serves-all-our-own-watch-tests.md)).
-  At 2026-12-23 04:07 UTC there were 0 requests from other people and 3 tests of ours.
+  At 2026-12-23 10:07 UTC there were 0 requests from other people and 4 tests of ours.
 
 ## Traction
 
-From the [live dashboard](https://tabir.sasateguh.com/) at 2026-12-23 04:07 UTC. It is rebuilt every hour from the Terminal 3
+From the [live dashboard](https://tabir.sasateguh.com/) at 2026-12-23 10:07 UTC. It is rebuilt every hour from the Terminal 3
 activity log. The first four do real ops work on the operator's own zones. The fifth answers the public
 [domain check](#check-a-domain). Each [watched domain](#watch-a-domain) adds one more. Nothing runs to raise a count.
 
 | Agent | DID | Calls, last 14 days | Estimated credits | Credits moved |
 |---|---|---:|---:|---:|
-| watcher | `did:t3n:01f1be…08d4` | 14,773 | 605,693 | 602,000 in 77 top-ups |
+| watcher | `did:t3n:01f1be…08d4` | 15,393 | 631,113 | 622,000 in 79 top-ups |
 | triage | `did:t3n:928e82…4640` | 13 | 533 | not recorded |
-| interactive | `did:t3n:d520b3…779c` | 4 | 164 | not recorded |
+| interactive | `did:t3n:d520b3…779c` | 6 | 246 | not recorded |
 | deploy | `did:t3n:23af86…e2aa` | 0 | 0 | not recorded |
-| public check | `did:t3n:d87efa…cf3c` | 9 | 909 | 181,000 once, at setup |
+| public check | `did:t3n:d87efa…cf3c` | 14 | 1,414 | 181,000 once, at setup |
 
 Estimated credits = calls × the measured cost: 41 for one read (17 December) and 101 for one public check
 (22 December). Credits moved = the top-ups the watcher's run log records, and the one transfer to the public check's agent.
-Of the 9 public checks, 1 came from a visitor and 8 are our own tests.
+Of the 14 public checks, 5 came from visitors and 9 are our own tests.
 
 - **Calls per day, first four:** 118 on 17 Dec, 4,378 on 18 Dec, 2,464 on 19 Dec, 2,465 on 20 Dec, 2,463 on 21 Dec,
-  2,463 on 22 Dec, and 439 on 23 Dec by 04:07 UTC.
+  2,463 on 22 Dec, and 1,061 on 23 Dec by 10:07 UTC.
 - **Why the chart starts on 17 December:** the watcher went live that day. Until 18 December it paused itself 29 times
   instead of calling; while it waited, the tenant held at most 12,307 credits.
-- **Refused calls, 110 in all.** 49: the agent ran out of credit mid-run, was topped up, and the retry went through.
+- **Refused calls, 113 in all.** 51: the agent ran out of credit mid-run, was topped up, and the retry went through.
   56: 28 early runs were refused twice. On 18 December, 27 of them were refused once with an empty agent and once more
   when the 4,000-credit top-up ran out after 98 reads. The first run, on 17 December, retried in the same second as its
   top-up. 18 December is higher for the same reason: those 27 runs were tried again every 15 minutes until the top-up was
   raised to 10,000 credits ([ADR-0014](docs/decisions/0014-watcher-tops-up-more-than-once.md)).
-  5: not matched to a watcher top-up (the activity log does not say why a call was refused).
+  6: not matched to a watcher top-up (the activity log does not say why a call was refused).
 - **Pace:** DNS once an hour and zone settings every 6 hours, about 100 reads an hour (2,464, 2,465,
   2,463 and 2,463 calls on 19 to 22 December). That stays under the rate limit measured on 17 December, about 14 reads in 30 seconds
   ([ADR-0010](docs/decisions/0010-watcher-tops-up-its-agent.md)).
 - **Count check:** the dashboard's count equals Terminal 3's own daily count, 14,359 and 14,359 for 10 to 22 December.
   Both include the calls of our watch test agent.
-- **Changes caught:** 8 across 85 zones in 2 accounts. 5 were expected and 3 went to the operator for review.
+- **Changes caught:** 8 across 89 zones in 3 accounts. 5 were expected and 3 went to the operator for review.
 
 ## Try it offline
 
