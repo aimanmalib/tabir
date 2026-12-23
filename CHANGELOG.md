@@ -5,15 +5,35 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
+Anyone can have a domain watched, by an agent of its own.
+
 ### Added
 
-- The engine for watching a domain on someone's behalf, not yet offered on the page: `tabir pantau tik` gives each request
-  an agent of its own and reads the domain once an hour for up to 30 days (ADR-0026).
-- "Watch this domain" under an answer of the public check, and the private page its link opens at `/check/watch/`: the
-  newest answers, what changed and when, and Stop, which deletes the domain at once (ADR-0027). Hidden until the service
-  is deployed (`pantau.papar`).
+- "Watch this domain" under an answer of the public check. Each request gets an agent with its own DID and credits, which
+  reads that domain once an hour for up to 30 days (`tabir pantau tik`, ADR-0026). Our own tests all reuse one agent
+  (ADR-0028).
+- A private page for each watch, `/check/watch/` and `/ms/check/watch/`, opened by a key in its link: the newest answers,
+  what changed and when, and Stop, which deletes the domain at once (ADR-0027).
 - A check told to wait counts down to its turn and sends itself again, with Cancel beside it, and the page of a new watch
   shows the answer of the visitor's own check until its agent has read the domain (ADR-0030).
+- Share under an answer and on a watch. It sends the check page's address, never the domain or the private link.
+- `llms.txt`, `sitemap.xml` and the proof the official MCP Registry reads. The public check is listed there.
+- The dashboard counts the domains watched for other people, with our own tests apart.
+- Both READMEs have a "Watch a domain" section.
+
+### Changed
+
+- The public check no longer stops for the hourly watcher: one check a minute can start during a run. The watcher waits a
+  minute and reads once more after HTTP 429 (ADR-0029).
+- An answer starts at the top of the screen, with Watch right under the domain name.
+- `check_domain` answers with English keys and declares an output schema (ADR-0031). Agents that read the old Malay keys
+  need the new names.
+- The dashboard's first screen says who tabir is for and counts all five agents, plus one for each watched domain. The
+  credit table is one block per agent on a phone.
+- The check pages have their own share cards, one in each language.
+- New numbers from one dated reading and new screenshots in both READMEs.
 
 ## [0.2.0] - 2026-12-22
 
