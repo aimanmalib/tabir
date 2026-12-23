@@ -10,7 +10,7 @@ import { bungkus } from "./kerangka.ts";
 import type { DataPapan } from "./model.ts";
 
 /** The part of the `semak` config the pages need. Absent = the check is not offered (form hidden). */
-export type KonfigSemakHalaman = Pick<KonfigSemak, "aktif" | "contoh" | "cloudflare" | "had" | "mcp_papar">;
+export type KonfigSemakHalaman = Pick<KonfigSemak, "aktif" | "contoh" | "cloudflare" | "had" | "mcp_papar" | "ulang">;
 
 export interface PilihanSemakHalaman extends Omit<PilihanHalaman, "video"> {
   semak?: KonfigSemakHalaman;
@@ -19,7 +19,7 @@ export interface PilihanSemakHalaman extends Omit<PilihanHalaman, "video"> {
 
 /** Sentences the browser script needs; the build fills what it knows (example, limits), the script the rest. */
 const KUNCI_KLIEN = [
-  "butang", "butang_sibuk", "kosong", "tunggu", "rangkaian", "lambat", "masa", "simpan", "gagal", "waris",
+  "butang", "butang_sibuk", "kosong", "tunggu", "giliran", "rangkaian", "lambat", "masa", "simpan", "gagal", "waris",
   "label_nama", "label_alamat", "label_ipv6", "label_mel", "label_spf", "label_dmarc", "label_caa", "label_dnssec",
   "tiada_wujud", "alamat_tiada", "alamat_cf", "alamat_cf_satu", "alamat_nampak", "tanda_cf", "tanda_nampak",
   "mel_ada", "mel_ada_satu", "mel_menolak", "mel_tiada",
@@ -50,6 +50,7 @@ export function borangSemak(o: Pick<PilihanSemakHalaman, "bahasa" | "t" | "akar"
     ...(ke ? { ke } : {}),
     // The client gives up a little after the service would: its own wait plus the pause before a check.
     masa_ms: s.had.masa_ms + s.had.jeda_ms + 10_000,
+    ulang: s.ulang,
     julat: s.cloudflare.julat,
     teks: teksKlien(o, s),
   };
@@ -60,7 +61,8 @@ export function borangSemak(o: Pick<PilihanSemakHalaman, "bahasa" | "t" | "akar"
       <button type="submit" class="butang">${t("semak.butang")}</button>
     </div>
     <p id="semak-petunjuk" class="semak-petunjuk">${t("semak.petunjuk", { contoh: s.contoh })}</p>
-    <p id="semak-status" class="semak-status" role="status" aria-live="polite"></p>
+    <p id="semak-status" class="semak-status" role="status" aria-live="polite"></p>${ke ? "" : `
+    <button type="button" id="semak-batal" class="butang butang-garis" hidden>${t("semak.batal")}</button>`}
   </form>
   <script type="application/json" id="semak-data">${jsonSkrip(data)}</script>`;
 }

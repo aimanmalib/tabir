@@ -84,6 +84,8 @@ export interface KonfigSemak {
   kos: { kredit: number | null; diukur: string };
   /** Limits of the public service: checks at once, pause between them, per visitor an hour, all visitors a day, longest wait. */
   had: { serentak: number; jeda_ms: number; sejam_pelawat: number; sehari: number; masa_ms: number };
+  /** What the check page does when told to wait: how many times it asks again by itself, and the longest wait in seconds it counts down; a longer one is only said. */
+  ulang: { kali: number; maks_s: number };
   /**
    * Giving way to the watcher, which shares the tenant's per-minute limit: the file it leaves while it runs, the age at
    * which that file is taken for a dead run, and the minutes of the hour (UTC, inclusive) just before a run that count as

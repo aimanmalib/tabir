@@ -1,17 +1,34 @@
 // "Watch this domain" in the browser (ADR-0027), inlined after semak.js on the check page (the offer on an answer)
 // and on the watch page (/check/watch/). The page key sits after the # of the link, which browsers do not send; the
 // script passes it in a POST body. This browser remembers the key so that its owner can find the page again, one watch
-// at a time; the domain itself is never kept here. Everything is written with textContent.
+// at a time; the domain itself is never kept with it. The answer a watch was asked from goes to the watch page through
+// this tab's sessionStorage and leaves it when the agent's first answer arrives (ADR-0030). Written with textContent.
 /* global document, location */
 (function (g) {
   "use strict";
   var SIMPAN = "tabir-pantau";
+  var BAWA = "tabir-pantau-jawapan";
   var KUNCI = /^[0-9a-f]{32}$/;
   var S = g.TabirSemak;
   var HARI = 86400000;
 
   function ingat(k) { try { if (k) localStorage.setItem(SIMPAN, k); else localStorage.removeItem(SIMPAN); } catch { /* private mode */ } }
   function diingat() { try { var k = localStorage.getItem(SIMPAN); return KUNCI.test(k || "") ? k : null; } catch { return null; } }
+
+  /** Keep the check's answer for the watch page of the same tab; null = forget it. */
+  function bawa(domain, jawapan) {
+    try {
+      if (jawapan) sessionStorage.setItem(BAWA, JSON.stringify({ domain: domain, masa: jawapan.masa, semakan: jawapan.semakan }));
+      else sessionStorage.removeItem(BAWA);
+    } catch { /* private mode: the page waits for the agent */ }
+  }
+  /** The answer brought from the check page, only for the domain it was about. */
+  function dibawa(domain) {
+    try {
+      var j = JSON.parse(sessionStorage.getItem(BAWA) || "null");
+      return j && j.domain === domain && j.semakan && j.semakan.wujud === true ? j : null;
+    } catch { return null; }
+  }
 
   /** `2026-12-22T21:05:00Z` as `2026-12-22 21:05 UTC`. */
   function waktu(iso) { return String(iso || "").slice(0, 16).replace("T", " ") + " UTC"; }
@@ -71,6 +88,7 @@
       return tanya(cfg, { tindakan: "minta", domain: hasil.domain }, g.fetch.bind(g)).then(function (h) {
         if (h.ok && KUNCI.test(h.isi.kunci)) {
           ingat(h.isi.kunci);
+          bawa(hasil.domain, hasil.jawapan);
           location.assign(cfg.ke + "#" + h.isi.kunci);
           return;
         }
@@ -151,7 +169,18 @@
     var nota = j.dijeda ? t.dijeda : h && h.status === "habis" ? t.habis
       : h && h.status === "gagal" ? S.isi(t.gagal_baca, { masa: waktu(h.seterusnya) }) : "";
     if (nota) kotak.appendChild(el(doc, "p", "pantau-nota", nota));
-    if (!h || !h.semakan) {
+    if (h && h.semakan) {
+      bawa(j.domain, null);
+    } else {
+      var asal = dibawa(j.domain);
+      if (asal) {
+        kotak.appendChild(el(doc, "p", "pantau-asal", S.isi(t.asal, { masa: waktu(asal.masa) }) + (nota ? "" : " " + t.asal_ejen)));
+        if (!nota) kotak.appendChild(el(doc, "p", "semak-status sedang", t.tunggu));
+        var jawapan = el(doc, "div", "semak-hasil");
+        S.lukis(doc, jawapan, j.domain, asal, { julat: cfg.julat, teks: Object.assign({}, cfg.semak, { simpan: t.simpan }) });
+        kotak.appendChild(jawapan);
+        return;
+      }
       var tunggu = el(doc, "div", "semak-hasil");
       tunggu.appendChild(el(doc, "p", "hasil-nama", j.domain));
       if (!nota) tunggu.appendChild(el(doc, "p", "semak-status sedang", t.tunggu));
@@ -183,6 +212,7 @@
     var kata = function (teks, kelas) { status.textContent = teks; status.className = "semak-status" + (kelas ? " " + kelas : ""); };
     var tutup = function (teks) {
       kunci = null;
+      bawa(null, null);
       lama = "";
       kotak.textContent = "";
       alat.hidden = true;
@@ -261,7 +291,7 @@
     try { cfg = JSON.parse(data.textContent || "{}"); } catch { return; }
     if (doc.getElementById("pantau-hasil")) halaman(doc, cfg);
     else doc.addEventListener("tabir-hasil", function (ev) {
-      if (!ev.detail.wujud) return;
+      if (ev.detail.jawapan.semakan.wujud !== true) return;
       var kotak = ev.detail.kotak;
       var dua = tawar(doc, cfg, ev.detail);
       kotak.insertBefore(dua.ringkas, kotak.querySelector(".hasil-senarai"));
@@ -269,6 +299,6 @@
     });
   }
 
-  g.TabirPantau = { tanya: tanya, lipatan: lipatan, waktu: waktu, tawar: tawar };
+  g.TabirPantau = { tanya: tanya, lipatan: lipatan, waktu: waktu, tawar: tawar, lukis: lukis };
   if (typeof document !== "undefined") sedia(document);
 })(globalThis);

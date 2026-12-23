@@ -178,7 +178,8 @@
 
   /**
    * One POST to the check service. Resolves `{ ok: true, jawapan }` or `{ ok: false, mesej, kod }`; the service's own
-   * sentence is shown when it sent one, the page's otherwise. The name is in the body; the address never changes.
+   * sentence is shown when it sent one, the page's otherwise. A refusal that says when to come back also carries `cuba`,
+   * in seconds. The name is in the body; the address never changes.
    */
   function hantar(api, domain, bahasa, teks, ambil, masaMs) {
     var kawal = typeof AbortController === "function" ? new AbortController() : null;
@@ -197,7 +198,9 @@
     }).then(function (x) {
       if (x.r.ok && x.j && x.j.semakan) return tamat({ ok: true, jawapan: x.j });
       var mesej = x.j && typeof x.j.mesej === "string" && x.j.mesej ? x.j.mesej : teks.rangkaian;
-      return tamat({ ok: false, mesej: mesej, kod: x.j && x.j.kod ? String(x.j.kod) : "rangkaian" });
+      var kepala = x.r.headers ? x.r.headers.get("Retry-After") : null;
+      var cuba = Number((x.j && x.j.cuba_semula) || kepala);
+      return tamat({ ok: false, mesej: mesej, kod: x.j && x.j.kod ? String(x.j.kod) : "rangkaian", cuba: cuba > 0 ? cuba : undefined });
     }, function (e) {
       return tamat({ ok: false, mesej: e && e.name === "AbortError" ? teks.lambat : teks.rangkaian, kod: "rangkaian" });
     });
@@ -292,7 +295,10 @@
     var butang = borang.querySelector("button");
     var status = doc.getElementById("semak-status");
     var kotak = doc.getElementById("semak-hasil");
+    var batal = doc.getElementById("semak-batal");
     var sibuk = false;
+    /** Timer of a check that waits for its turn, or null. */
+    var giliran = null;
 
     var tunjuk = function (teks, kelas) {
       if (!status) return;
@@ -300,8 +306,34 @@
       status.className = "semak-status" + (kelas ? " " + kelas : "");
     };
 
-    var jalan = function (domain) {
+    var lepasGiliran = function () {
+      if (giliran === null) return;
+      clearInterval(giliran);
+      giliran = null;
+      batal.hidden = true;
+      status.setAttribute("aria-live", "polite");
+      tunjuk("", "");
+    };
+
+    /** Count down to this visitor's turn, then send the same name again. Read out once, not every second. */
+    var tungguGiliran = function (domain, saat, baki) {
+      var sampai = Date.now() + saat * 1000;
+      var detik = function () {
+        var n = Math.ceil((sampai - Date.now()) / 1000);
+        if (n > 0) { tunjuk(isi(cfg.teks.giliran, { n: n }), "sedang"); return; }
+        lepasGiliran();
+        jalan(domain, baki);
+      };
+      detik();
+      status.setAttribute("aria-live", "off");
+      batal.hidden = false;
+      giliran = setInterval(detik, 1000);
+    };
+
+    /** One check. `baki` = how many more times it may be sent again by itself. */
+    var jalan = function (domain, baki) {
       if (sibuk) return;
+      lepasGiliran();
       sibuk = true;
       butang.disabled = true;
       butang.textContent = cfg.teks.butang_sibuk;
@@ -318,8 +350,10 @@
           lukis(doc, kotak, domain, h.jawapan, cfg);
           kotak.hidden = false;
           // papan/src/pantau.js adds its offer to the answer, when the page has it.
-          doc.dispatchEvent(new CustomEvent("tabir-hasil", { detail: { domain: domain, wujud: h.jawapan.semakan.wujud === true, kotak: kotak } }));
+          doc.dispatchEvent(new CustomEvent("tabir-hasil", { detail: { domain: domain, jawapan: h.jawapan, kotak: kotak } }));
           keJawapan(kotak);
+        } else if (batal && baki > 0 && h.cuba <= cfg.ulang.maks_s && bersih(medan.value) === domain) {
+          tungguGiliran(domain, h.cuba, baki - 1);
         } else {
           tunjuk(h.mesej, "ralat");
         }
@@ -341,15 +375,17 @@
         location.assign(cfg.ke);
         return;
       }
-      jalan(domain);
+      jalan(domain, cfg.ulang.kali);
     });
 
     if (!cfg.ke) {
+      medan.addEventListener("input", lepasGiliran);
+      batal.addEventListener("click", function () { lepasGiliran(); medan.focus(); });
       var dibawa;
       try { dibawa = sessionStorage.getItem(SIMPAN); sessionStorage.removeItem(SIMPAN); } catch { dibawa = null; }
       if (dibawa) {
         medan.value = dibawa;
-        jalan(dibawa);
+        jalan(dibawa, cfg.ulang.kali);
       }
     }
   }

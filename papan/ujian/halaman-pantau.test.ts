@@ -1,7 +1,6 @@
 // The watch on the published pages (ADR-0027): the offer's data on the check page, the page a link opens, the counts on
 // the dashboard, and the parts of the browser script that work without a document.
 import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import lalai from "../../cli/lalai.json" with { type: "json" };
 import type { KonfigPantauHalaman } from "../src/halaman-pantau.ts";
@@ -9,6 +8,7 @@ import type { KonfigSemakHalaman } from "../src/halaman-semak.ts";
 import { janaHalaman, muatKamusPapan } from "../src/jana.ts";
 import type { Sumber } from "../src/model.ts";
 import type { DataPantau } from "../src/pantau.ts";
+import { cipta, jalankan, stor, type Nod } from "./dom-olok.ts";
 
 const baca = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
 const CONTOH = JSON.parse(readFileSync(new URL("../../contoh/papan-sumber.json", import.meta.url), "utf8")) as Sumber;
@@ -106,24 +106,8 @@ describe("browser script", () => {
     tawar: (doc: object, cfg: object, hasil: object) => { ringkas: Nod; penuh: Nod };
     tanya: (cfg: object, badan: object, ambil: unknown) => Promise<{ ok: boolean; tiada: boolean; mesej: string }>;
   }
-  /** As much of an element as the offer touches. */
-  class Nod {
-    anak: Nod[] = [];
-    disabled = false;
-    className = "";
-    textContent = "";
-    atribut: Record<string, string> = {};
-    tekan: () => void = () => undefined;
-    nama: string;
-    constructor(nama: string) { this.nama = nama; }
-    appendChild(n: Nod) { this.anak.push(n); }
-    setAttribute(k: string, v: string) { this.atribut[k] = v; }
-    addEventListener(_: string, f: () => void) { this.tekan = f; }
-    cari(nama: string): Nod[] { return this.anak.flatMap((a) => (a.nama === nama ? [a] : a.cari(nama))); }
-  }
-  const doc = { createElement: (n: string) => new Nod(n) };
   const ctx: { TabirPantau?: Klien; TabirSemak?: { keJawapan: (kotak: object) => void }; fetch?: unknown; localStorage?: object; location?: object } = {};
-  runInNewContext(baca("semak.js") + baca("pantau.js"), ctx);
+  jalankan(["semak.js", "pantau.js"], ctx);
   const k = ctx.TabirPantau!;
 
   it("draws one fold a day up to today, and marks the days something changed", () => {
@@ -139,12 +123,12 @@ describe("browser script", () => {
     let jawab: (r: object) => void = () => undefined;
     const simpan: Record<string, string> = {};
     const pergi: string[] = [];
-    ctx.localStorage = { getItem: (n: string) => simpan[n] ?? null, setItem: (n: string, v: string) => { simpan[n] = v; } };
+    ctx.localStorage = stor(simpan);
     ctx.location = { assign: (u: string) => pergi.push(u) };
     ctx.fetch = (_: string, i: { body: string }) => { badan.push(i.body); return new Promise((r) => { jawab = r; }); };
     const balas = async (ok: boolean, isi: object) => { jawab({ ok, json: () => Promise.resolve(isi) }); await new Promise((r) => setTimeout(r, 0)); };
 
-    const { ringkas, penuh } = k.tawar(doc, cfg, { domain: "shop.example.com" });
+    const { ringkas, penuh } = k.tawar(cipta, cfg, { domain: "shop.example.com" });
     const [atas, bawah] = [ringkas.cari("button")[0]!, penuh.cari("button")[0]!];
     const status = (n: Nod) => n.cari("p").find((p) => p.atribut.role === "status")!;
     for (const [ditekan, sebelah, lain] of [[atas, ringkas, penuh], [bawah, penuh, ringkas]] as const) {
@@ -161,7 +145,7 @@ describe("browser script", () => {
     await balas(true, { kunci: "b".repeat(32) });
     expect(pergi).toEqual([`watch/#${"b".repeat(32)}`]);
     // Now this browser has its one watch: both places lead back to it and neither asks for another.
-    const ada = k.tawar(doc, cfg, { domain: "other.example.com" });
+    const ada = k.tawar(cipta, cfg, { domain: "other.example.com" });
     for (const n of [ada.ringkas, ada.penuh]) {
       expect(n.cari("button")).toEqual([]);
       expect(n.cari("a").map((a) => a.atribut.href)).toEqual(["watch/"]);
@@ -189,9 +173,11 @@ describe("browser script", () => {
     expect(await k.tanya(cfg, badan(), () => Promise.reject(new TypeError("offline")))).toMatchObject({ ok: false, tiada: false });
   });
 
-  it("never puts a page key in a request address or the domain in this browser's storage", () => {
+  it("never puts a page key in a request address or the domain in storage that outlives the tab", () => {
     const s = baca("pantau.js");
     expect(s).not.toMatch(/URLSearchParams|location\.search|innerHTML|\?kunci=/);
-    expect(s.match(/setItem\([^)]*\)/g)).toEqual(["setItem(SIMPAN, k)"]);
+    expect(s.match(/setItem\([^)]*\)/g)).toEqual(["setItem(SIMPAN, k)", "setItem(BAWA, JSON.stringify({ domain: domain, masa: jawapan.masa, semakan: jawapan.semakan })"]);
+    expect(s).toContain("localStorage.setItem(SIMPAN, k)");
+    expect(s).toContain("sessionStorage.setItem(BAWA,");
   });
 });

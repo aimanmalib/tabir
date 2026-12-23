@@ -2,7 +2,7 @@
 """Browser walk of the domain watch, with no Terminal 3 call (needs Python Playwright with Chromium and WebKit).
 
 Serves the pages and the service locally (scripts/pantau-olok.ts), then in each browser and language: check a made-up
-domain, see the answer and Watch without scrolling, press it, read the waiting page, an answer with changes, a failed read, stop, and open the dead link again.
+domain, wait out one refusal (Cancel it once, then let it send itself), see the answer and Watch without scrolling, press it, read that answer on the waiting page, an answer with changes, a failed read, stop, and open the dead link again.
 At every step: no horizontal scroll, no control wider or shorter than it should be, no console error, no key or domain
 in any request address.
 Usage: scripts/semak-pantau-pelayar.py [screenshot folder]. Exit 0 = all good. Not part of the CI gate.
@@ -52,8 +52,8 @@ def jalan(enjin: str, lebar: int, bahasa: str, tema: str, url: str, gambar: Path
         pg = ctx.new_page()
         alamat: list[str] = []
         pg.on("request", lambda r: alamat.append(r.url))
-        # The one refusal this walk asks for shows as a failed resource; everything else counts.
-        pg.on("console", lambda m: salah.append(f"{nama}: console {m.text}") if m.type == "error" and "404" not in m.text else None)
+        # The refusals this walk asks for show as failed resources; everything else counts.
+        pg.on("console", lambda m: salah.append(f"{nama}: console {m.text}") if m.type == "error" and not re.search("404|503", m.text) else None)
         pg.on("pageerror", lambda e: salah.append(f"{nama}: page error {e}"))
 
         def langkah(apa: str, penuh: bool = True) -> None:
@@ -63,7 +63,16 @@ def jalan(enjin: str, lebar: int, bahasa: str, tema: str, url: str, gambar: Path
 
         pg.goto(akar + "check/")
         pg.fill("#semak-domain", DOMAIN)
+        sibuk = {"kod": "sibuk", "mesej": "busy", "cuba_semula": 4}
+        pg.route("**/check/api", lambda r: r.fulfill(status=503, headers={"Retry-After": "4"}, json=sibuk), times=2)
         pg.click("#semak-borang button")
+        expect(pg.locator("#semak-batal")).to_be_visible()
+        langkah("giliran", penuh=False)
+        pg.click("#semak-batal")
+        expect(pg.locator("#semak-batal")).to_be_hidden()
+        expect(pg.locator("#semak-domain")).to_be_focused()
+        pg.click("#semak-borang button")  # refused once more, then it sends itself
+        expect(pg.locator("#semak-batal")).to_be_visible()
         tawar = pg.locator(".tawar-pantau button")
         expect(tawar).to_be_visible()
         letak = pg.evaluate(LETAK)
@@ -75,12 +84,16 @@ def jalan(enjin: str, lebar: int, bahasa: str, tema: str, url: str, gambar: Path
         pg.wait_for_url(re.compile(r"/check/watch/#[0-9a-f]{32}$"))
         kunci = pg.url.split("#")[1]
         expect(pg.locator(".hasil-nama")).to_have_text(DOMAIN)
+        expect(pg.locator(".pantau-asal")).to_be_visible()
+        expect(pg.locator(".hasil-baris")).to_have_count(6)
         langkah("tunggu")
         for jenis in ("tenang", "gagal", "ubah"):
             ctx.request.post(url + "__hasil", data=json.dumps({"kunci": kunci, "jenis": jenis}))
             pg.reload()
             expect(pg.locator(".berubah")).to_be_visible()
             langkah(jenis)
+            if pg.locator(".pantau-asal").count() or pg.evaluate("sessionStorage.length"):
+                salah.append(f"{nama} {jenis}: the check's answer is still kept beside the agent's own")
         # This browser has its one watch: the check page points back to it.
         pg.goto(akar + "check/")
         pg.fill("#semak-domain", DOMAIN)

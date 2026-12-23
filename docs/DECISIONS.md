@@ -33,5 +33,6 @@ Each design decision is recorded as a short file in [`decisions/`](decisions/); 
 | [0027](decisions/0027-a-watch-is-opened-by-a-key-in-its-link.md) | A watch is opened by a key in its link | accepted | 2026-12-22 |
 | [0028](decisions/0028-one-agent-serves-all-our-own-watch-tests.md) | One agent serves all our own watch tests | accepted | 2026-12-22 |
 | [0029](decisions/0029-checks-go-on-beside-a-watcher-run.md) | Checks go on beside a watcher run, one a minute | accepted | 2026-12-23 |
+| [0030](decisions/0030-the-two-waits-of-a-visitor-show-something.md) | The two waits of a visitor show something | accepted | 2026-12-23 |
 
 A new decision adds a file in `decisions/` and a row here.

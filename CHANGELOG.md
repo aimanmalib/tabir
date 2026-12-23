@@ -12,6 +12,8 @@ All notable changes to this project are documented here. The format follows
 - "Watch this domain" under an answer of the public check, and the private page its link opens at `/check/watch/`: the
   newest answers, what changed and when, and Stop, which deletes the domain at once (ADR-0027). Hidden until the service
   is deployed (`pantau.papar`).
+- A check told to wait counts down to its turn and sends itself again, with Cancel beside it, and the page of a new watch
+  shows the answer of the visitor's own check until its agent has read the domain (ADR-0030).
 
 ## [0.2.0] - 2026-12-22
 

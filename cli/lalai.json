@@ -102,6 +102,7 @@
       "sehari": 500,
       "masa_ms": 30000
     },
+    "ulang": { "kali": 2, "maks_s": 180 },
     "laluan": {
       "fail": "{state}/semak/PENGAWAL",
       "maks_ms": 2700000,

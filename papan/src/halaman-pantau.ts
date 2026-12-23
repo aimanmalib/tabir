@@ -13,7 +13,7 @@ export type KonfigPantauHalaman = Pick<KonfigPantau, "aktif" | "papar" | "selang
 
 const KUNCI_TAWAR = ["butang", "butang_sibuk", "tawar_tajuk", "tawar_ayat", "tawar_simpan", "tawar_ada", "tawar_buka", "ringkas", "ringkas_ada"] as const;
 const KUNCI_LAMAN = [
-  "membuka", "tiada_kunci", "tunggu", "simpan", "seterusnya", "dijeda", "habis", "gagal_baca", "dihenti", "salin", "disalin",
+  "membuka", "tiada_kunci", "tunggu", "asal", "asal_ejen", "simpan", "seterusnya", "dijeda", "habis", "gagal_baca", "dihenti", "salin", "disalin",
   "salin_gagal", "tirai", "tirai_satu", "tirai_tiada", "ubah_tajuk", "ubah_tiada",
 ] as const;
 /** How often an open watch page asks for news. */

@@ -266,6 +266,8 @@ button.butang:disabled { cursor: progress; opacity: .75; text-decoration: none; 
 .semak-status { display: flex; align-items: center; gap: .6rem; margin: .75rem 0 0; max-width: 52ch; font-size: .95rem; }
 .semak-status:empty { display: none; }
 .semak-status.ralat { color: var(--kesumba); }
+#semak-batal { margin-top: .75rem; }
+#semak-batal[hidden] { display: none; }
 /* While the agent is away: one pixel steps across its desk, in the public agent's colour. */
 .semak-status.sedang::before {
   content: ""; flex: none; width: 1.5rem; height: .5rem;
@@ -325,6 +327,7 @@ button.butang:disabled { cursor: progress; opacity: .75; text-decoration: none; 
   .wira-pantau .wira-lukisan { order: 1; padding-bottom: 2rem; }
 }
 .pantau-hasil { padding-bottom: 2.5rem; }
+.pantau-asal { max-width: 64ch; margin: 1.5rem 0 0; font-weight: 600; }
 .pantau-nota { max-width: 64ch; margin: 1.5rem 0 0; font-weight: 600; color: var(--kunyit); }
 /* The days of the watch as folds of the curtain: drawn so far, still to come, and those with a change. */
 .tirai-hari { margin: 2rem 0 0; max-width: 52rem; }

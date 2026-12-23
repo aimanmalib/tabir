@@ -18,7 +18,8 @@ One form, one job: type a domain, get plain sentences back. On the dashboard it 
 the page's one primary button; it hands the name to `/check/` through the tab's session storage (never the address)
 and the check page asks the service. The field and its button are a single slot outlined in ink, the same idea as the
 contract's slot in the curtain. While the agent works, one pixel in the public agent's umber steps along the status
-line. The answer is one flat panel: the name in monospace, the time and DNS questions asked, then one row per part
+line. Told to come back in a while, the page counts down to the visitor's turn, sends the same name again by itself
+(twice at most) and offers Cancel, outlined, under the line. The answer is one flat panel: the name in monospace, the time and DNS questions asked, then one row per part
 (web addresses, mail, SPF, `DMARC`, CAA, `DNSSEC`) with a drawn mark (tick, dash, exclamation, dots) whose colour
 follows the state, and each address tagged Cloudflare or visible. Below: visitor checks, visitors and our own tests as
 figures, and the newest visitor checks as log number and time (rebuilt hourly). Between the answer and the counts, one
@@ -37,7 +38,7 @@ changed, in this order: the days of the watch as folds of the curtain (indigo up
 changed, pale for the days to come) with the same facts in a sentence, the newest answer in the check page's own panel,
 and the list of changes. Copy the link is the primary button because the link cannot be recovered; Stop is outlined and
 asks once more in place, in madder. In one column the answer comes before the pixel world. States with their own
-sentence: waiting for the agent, last read failed, paused by us, out of credits, stopped, unknown link. On the dashboard
+sentence: waiting for the agent (with the answer of the visitor's own check already in the panel, labelled as such), last read failed, paused by us, out of credits, stopped, unknown link. On the dashboard
 the counts are other people's only; while there are none, a sentence stands there instead of zeros.
 
 ## Concept: the veil, lived in
