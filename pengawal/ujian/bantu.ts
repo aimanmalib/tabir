@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { penterjemah } from "../../cli/src/bahasa.ts";
-import { KreditRalat, type BacaInput, type CfRespons } from "../../cli/src/klien.ts";
+import { KreditRalat, TabirRalat, type BacaInput, type CfRespons } from "../../cli/src/klien.ts";
 import { muat } from "../../cli/src/konfig.ts";
 import { folderFikstur, OlokKlien } from "../../cli/src/olok.ts";
 import { larian } from "../src/jalan.ts";
@@ -33,6 +33,8 @@ export class Dunia {
   bakiDibaca = 0;
   /** cf-baca calls the watcher's agent can still pay for; null = unlimited. */
   kreditEjen: number | null = null;
+  /** cf-baca attempts (counted from 1 in each run) that Terminal 3 refuses for its per-minute limit. */
+  had429: (cubaan: number) => boolean = () => false;
   /** Calls a top-up pays for (sets kreditEjen on isiDana). */
   kreditSelepasIsi = 1000;
   /** Amounts the watcher topped its agent up with. */
@@ -84,8 +86,10 @@ export class Dunia {
     const k = muat(this.env);
     const olok = new OlokKlien(this.fikstur, () => this.kini);
     const kira = () => this.panggilan++;
+    let cubaan = 0;
     const klien = Object.assign(Object.create(olok) as OlokKlien, {
       cfBaca: (agen: string, input: BacaInput) => {
+        if (this.had429(++cubaan)) return Promise.reject(new TabirRalat("ralat.t3", { mesej: "HTTP 429" }));
         if (this.kreditEjen !== null) {
           if (this.kreditEjen <= 0) return Promise.reject(new KreditRalat(agen, 0.25, 0.1));
           this.kreditEjen--;

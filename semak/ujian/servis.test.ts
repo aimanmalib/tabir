@@ -1,5 +1,5 @@
 // The service over real HTTP with a fake Terminal 3 client.
-import { chmodSync, existsSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { muatKamus } from "../../cli/src/bahasa.ts";
@@ -159,27 +159,6 @@ describe("stops", () => {
     expect(s.dipanggil).toEqual([]);
     rmSync(s.k.semak.henti_fail);
     expect((await s.tanya("example.com")).status).toBe(200);
-  });
-
-  it("gives way while the watcher's mark is fresh, and ignores the mark of a dead run", async () => {
-    await buka();
-    const { fail, maks_ms, cuba_ms } = s.k.semak.laluan;
-    const cap = (ms: number) => { writeFileSync(fail, ""); utimesSync(fail, ms / 1000, ms / 1000); };
-    cap(MULA - maks_ms + 1000);
-    const r = await s.tanya("example.com");
-    expect([r.status, r.isi.kod, r.cuba]).toEqual([503, "pengawal", String(cuba_ms / 1000)]);
-    expect(s.dipanggil).toEqual([]);
-    cap(MULA - maks_ms - 1000);
-    expect((await s.tanya("example.com")).status).toBe(200);
-  });
-
-  it("keeps the minutes before a watcher run clear", async () => {
-    await buka();
-    s.k.semak.laluan.minit = [[43, 45]];
-    for (const [minit, kod] of [[42, undefined], [43, "pengawal"], [45, "pengawal"], [46, undefined]] as const) {
-      s.kini = Date.UTC(2026, 11, 22, 12, minit, 30);
-      expect((await s.tanya("example.com")).isi.kod, String(minit)).toBe(kod);
-    }
   });
 
   it.each([

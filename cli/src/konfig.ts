@@ -38,7 +38,7 @@ export interface Konfig {
   rahsia: { cincangan_fail: string; awalan_baca: string; awalan_purge: string };
   periksa: { laluan: string[]; abai: string[]; had_bait: number; corak: string[] };
   jadual: { dns_minit: number; tetapan_jam: number; toleransi_minit: number };
-  pengawal: { agen: string; jeda_ms: number; dasar_fail: string; gagal_berturut: number; akaun_dari_meterai: boolean; isi_sendiri: boolean; isi_tunggu_ms: number; isi_maks: number };
+  pengawal: { agen: string; jeda_ms: number; dasar_fail: string; gagal_berturut: number; akaun_dari_meterai: boolean; isi_sendiri: boolean; isi_tunggu_ms: number; isi_maks: number; had_tunggu_ms: number; had_maks: number };
   notify: { arahan: string; had_ms: number };
   /**
    * Public dashboard: window in days, output folder (empty = papan/keluaran), repository link, most log rows read,
@@ -86,10 +86,10 @@ export interface KonfigSemak {
   had: { serentak: number; jeda_ms: number; sejam_pelawat: number; sehari: number; masa_ms: number };
   /**
    * Giving way to the watcher, which shares the tenant's per-minute limit: the file it leaves while it runs, the age at
-   * which that file is taken for a dead run, how long a visitor is told to wait, and the minutes of the hour (UTC,
-   * inclusive) kept clear just before a run.
+   * which that file is taken for a dead run, and the minutes of the hour (UTC, inclusive) just before a run that count as
+   * part of it. In that time checks start `jeda_ms` apart; 0 = none is made, and a visitor is told to wait `cuba_ms`.
    */
-  laluan: { fail: string; maks_ms: number; cuba_ms: number; minit: [number, number][] };
+  laluan: { fail: string; maks_ms: number; jeda_ms: number; cuba_ms: number; minit: [number, number][] };
   /** The HTTP service: port, largest body (a form post, and an MCP message, which carries more around the name), longest time to send a request, how long a signed test mark lasts, and the addresses our own proxy may have. */
   servis: { port: number; had_bait: number; had_bait_mcp: number; baca_ms: number; ujian_ms: number; proksi: string[] };
   /** Cloudflare's published address ranges and the day they were copied. */

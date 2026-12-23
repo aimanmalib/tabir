@@ -1,12 +1,14 @@
 // One watcher run: list zones per account, read every DNS page, normalise,
 // compare with the baseline, record and hand each change to `siasat`, then
 // move the baseline. Settings (minimum TLS) on their own, slower schedule.
-// A failure marks the run failed; there is no retry loop.
+// A failure marks the run failed. Two refusals are tried again, both capped in
+// the config: an agent out of credit (ADR-0014) and the per-minute limit (ADR-0029).
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { penterjemah, pilihBahasa, type Terjemah } from "../../cli/src/bahasa.ts";
 import { semuaHalaman, zon } from "../../cli/src/cf.ts";
 import { KontrakRalat, KreditRalat, TabirRalat, type T3Klien } from "../../cli/src/klien.ts";
+import { klienHadMinit } from "../../cli/src/had-minit.ts";
 import { muat, type Konfig } from "../../cli/src/konfig.ts";
 import type { Konteks } from "../../cli/src/konteks.ts";
 import { OlokKlien } from "../../cli/src/olok.ts";
@@ -118,15 +120,22 @@ export async function larian(o: PilihanLarian): Promise<Larian> {
   }
 
   const agen = k.pengawal.agen;
+  const asli = klienHadMinit(o.klien, {
+    maks: k.pengawal.had_maks, tunggu: () => o.tidur(k.pengawal.had_tunggu_ms),
+    dicatat: (kali) => {
+      l.had_minit = kali;
+      o.tulis(t("pengawal.had_minit", { kali, saat: Math.round(k.pengawal.had_tunggu_ms / 1000) }));
+    },
+  });
   const klien = k.pengawal.isi_sendiri
-    ? klienIsiSendiri(o.klien, {
+    ? klienIsiSendiri(asli, {
       isi: k.dana.isi, maks: k.pengawal.isi_maks, baki, henti_baki: k.dana.henti_baki, tunggu: () => o.tidur(k.pengawal.isi_tunggu_ms),
       dicatat: (i) => {
         l.isi = i;
         o.tulis(t("pengawal.isi_sendiri", { agen, jumlah: k.dana.isi, perlu: i.perlu }));
       },
     })
-    : o.klien;
+    : asli;
   const kx: Konteks = {
     k, t, klien, json: true, env: o.env, agenBendera: agen, tulis: o.tulis,
     bacaRahsia: () => Promise.reject(new Error("no secret input in the watcher")), sekarang: o.sekarang,
@@ -229,7 +238,7 @@ export async function larian(o: PilihanLarian): Promise<Larian> {
 }
 
 /**
- * Run `kerja` with a mark in place, so the public check (ADR-0024) gives way:
+ * Run `kerja` with a mark in place, so the public check (ADR-0029) slows down:
  * both draw on the tenant's one per-minute limit. The mark is a courtesy: if it
  * cannot be written the watcher runs all the same.
  */

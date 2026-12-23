@@ -105,6 +105,7 @@
     "laluan": {
       "fail": "{state}/semak/PENGAWAL",
       "maks_ms": 2700000,
+      "jeda_ms": 60000,
       "cuba_ms": 180000,
       "minit": [[43, 45]]
     },
@@ -184,7 +185,9 @@
     "akaun_dari_meterai": true,
     "isi_sendiri": true,
     "isi_tunggu_ms": 10000,
-    "isi_maks": 3
+    "isi_maks": 3,
+    "had_tunggu_ms": 60000,
+    "had_maks": 3
   },
   "papan": {
     "hari": 14,

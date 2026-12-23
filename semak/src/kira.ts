@@ -80,6 +80,14 @@ export class Kira {
     this.h.semakan++;
   }
 
+  /** Take one check back: Terminal 3 refused it before it ran, so nothing was spent. */
+  batalSemakan(): void {
+    this.pusing();
+    if (this.h.semakan === 0) return; // counted before midnight
+    tulis(this.failHari, { ...this.h, semakan: this.h.semakan - 1 });
+    this.h.semakan--;
+  }
+
   pantauHariIni(kunci: string): number {
     return this.h.pantau?.[this.cincang(kunci)] ?? 0;
   }

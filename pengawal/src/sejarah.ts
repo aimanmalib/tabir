@@ -58,6 +58,8 @@ export interface Larian {
   baki?: number;
   /** The watcher topped its own agent up during this run (pengawal.isi_sendiri). */
   isi?: { jumlah: number; perlu: number; kali?: number };
+  /** Reads made again after Terminal 3's per-minute limit refused them (pengawal.had_maks). */
+  had_minit?: number;
   zon: number;
   rekod: number;
   perubahan: number;
