@@ -46,6 +46,8 @@ export interface Konfig {
    */
   papan: {
     hari: number; keluaran: string; pautan_repo: string; had_log: number; url_awam: string;
+    /** Public Ed25519 key (base64) of the MCP Registry login for this address; "" = no proof file is served. */
+    mcp_registry_kunci: string;
     /** Day the repository is planned to open (YYYY-MM-DD), shown until it has; "" = no date on the page. */
     repo_dibuka: string;
     kos_baca: { kredit: number | null; diukur: string };

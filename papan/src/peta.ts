@@ -1,5 +1,5 @@
-// Two files for programs that read the site: sitemap.xml for search engines and llms.txt for language models. Both need
-// the public address from the config. The watch page is in neither: it means nothing without its private link.
+// Files for programs that read the site: sitemap.xml for search engines and llms.txt for language models, which need
+// the public address from the config, and the proof the MCP Registry reads before it lists a server under this address. The watch page is in neither: it means nothing without its private link.
 import type { Terjemah } from "../../cli/src/bahasa.ts";
 import { esc } from "./carta.ts";
 import { semakDibuka, type KonfigSemakHalaman } from "./halaman-semak.ts";
@@ -19,6 +19,15 @@ export function binaPeta(halaman: { fail: string; html: string }[], url: string)
 ${baris.join("\n")}
 </urlset>
 `;
+}
+
+/** Where the MCP Registry looks for the proof (its "HTTP authentication"). */
+export const BUKTI_MCP_FAIL = ".well-known/mcp-registry-auth";
+
+/** The proof line for a public Ed25519 key: 32 bytes in base64. Anything else is refused before a page is written. */
+export function binaBuktiMcp(kunci: string): string {
+  if (!/^[A-Za-z0-9+/]{43}=$/.test(kunci)) throw new Error("papan.mcp_registry_kunci: a public Ed25519 key, 32 bytes in base64");
+  return `v=MCPv1; k=ed25519; p=${kunci}\n`;
 }
 
 /** Name of the tool at /check/mcp (`ALAT` in semak/src/mcp.ts; a test keeps the two equal). */

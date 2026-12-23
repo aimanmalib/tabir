@@ -13,7 +13,7 @@ import { binaJalankan } from "./jalankan.ts";
 import { kumpul, namaZon, type DataPapan, type Sumber } from "./model.ts";
 import { nilaiPemilikan } from "./pemilikan.ts";
 import { binaSumber } from "./sumber.ts";
-import { binaLlms, binaPeta } from "./peta.ts";
+import { binaBuktiMcp, binaLlms, binaPeta, BUKTI_MCP_FAIL } from "./peta.ts";
 
 const AKAR = fileURLToPath(new URL("..", import.meta.url));
 /** The large share cards: drawn once by scripts/tangkap-kad.py into brand/, published under these names. */
@@ -48,7 +48,7 @@ export interface FailSiap {
 }
 
 type KonfigPapan = {
-  papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "repo_dibuka" | "kos_baca" | "video" | "pemilikan" | "alat_baris">>;
+  papan: Pick<Konfig["papan"], "hari" | "pautan_repo"> & Partial<Pick<Konfig["papan"], "url_awam" | "mcp_registry_kunci" | "repo_dibuka" | "kos_baca" | "video" | "pemilikan" | "alat_baris">>;
   operator?: Pick<Konfig["operator"], "kredit"> & Partial<Pick<Konfig["operator"], "tuntut">>;
   /** The public domain check; absent = the hero has no form and the check page says it is closed. */
   semak?: KonfigSemakHalaman;
@@ -174,7 +174,7 @@ function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: H
 
 /**
  * Every file of the published folder: the dashboard, run, check and watch pages, the counts as data.json, the icon, the share images, robots.txt and,
- * with a public address, llms.txt and sitemap.xml.
+ * with a public address, llms.txt and sitemap.xml; with a registry key, its proof file.
  * Throws before anything is returned if a zone, host or IP would leak.
  */
 export function janaKeluaran(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): FailSiap[] {
@@ -188,6 +188,7 @@ export function janaKeluaran(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): Fa
     { fail: "sitemap.xml", isi: binaPeta(halaman, url) },
   ] : [];
   for (const f of teksMesin) semakHalaman(tanpaUrl(f.isi, url), zon, f.fail);
+  const kunciMcp = (k.papan.mcp_registry_kunci ?? "").trim();
   const brand = join(AKAR, "..", "brand");
   return [
     { fail: "favicon.svg", isi: readFileSync(join(brand, "logo.svg")) },
@@ -196,6 +197,7 @@ export function janaKeluaran(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): Fa
     ...Object.values(KAD_SEMAK).map((x) => ({ fail: x.fail, isi: bacaKad(x.brand) })),
     { fail: "robots.txt", isi: `User-agent: *\nAllow: /\n${url ? `\nSitemap: ${url}sitemap.xml\n` : ""}` },
     ...teksMesin,
+    ...(kunciMcp ? [{ fail: BUKTI_MCP_FAIL, isi: binaBuktiMcp(kunciMcp) }] : []),
     { fail: "data.json", isi: json },
     ...halaman.map((h) => ({ fail: h.fail, isi: h.html })),
   ];
@@ -204,6 +206,7 @@ export function janaKeluaran(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): Fa
 /**
  * Write the folder: every file goes to a scratch folder inside `keluar` first, then each is renamed into place
  * (pages last), so a reader never sees a half-written file and the folder itself keeps its identity for a bind mount.
+ * A registry proof the build no longer has is removed: a key is trusted for as long as its proof is served.
  */
 export function tulis(fail: FailSiap[], keluar: string): void {
   const sementara = join(keluar, `.baru-${process.pid}`);
@@ -219,6 +222,7 @@ export function tulis(fail: FailSiap[], keluar: string): void {
       mkdirSync(dirname(p), { recursive: true });
       renameSync(join(sementara, f.fail), p);
     }
+    if (!fail.some((f) => f.fail === BUKTI_MCP_FAIL)) rmSync(join(keluar, BUKTI_MCP_FAIL), { force: true });
   } finally {
     rmSync(sementara, { recursive: true, force: true });
   }

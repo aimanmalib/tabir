@@ -1,6 +1,6 @@
 // The published folder: pages, data.json, icon, share image and robots.txt, written atomically;
 // share-card meta tags; the identity, credit and self-check lines; and no live page without Terminal 3 data.
-import { existsSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -71,6 +71,18 @@ describe("published folder", () => {
     expect(statSync(keluar).ino).toBe(sebelum);
     expect(readdirSync(keluar).sort()).toEqual(["check", "data.json", "favicon.svg", "index.html", "kad-semak-en.png", "kad-semak-ms.png", "kad.png", "ms", "og.png", "robots.txt", "run"]);
     expect(readdirSync(join(keluar, "ms")).sort()).toEqual(["check", "index.html", "run"]);
+  });
+
+  it("carries the MCP Registry proof only while a public key is set, and takes the served copy away with the key", () => {
+    const kunci = Buffer.alloc(32, 7).toString("base64");
+    const dengan = (mcp_registry_kunci: string) => janaKeluaran(sumber(), { papan: { ...konfig().papan, mcp_registry_kunci } });
+    const keluar = join(tmp, "bukti");
+    const fail = join(keluar, ".well-known", "mcp-registry-auth");
+    tulis(dengan(kunci), keluar);
+    expect(readFileSync(fail, "utf8")).toBe(`v=MCPv1; k=ed25519; p=${kunci}\n`);
+    tulis(dengan(""), keluar);
+    expect(existsSync(fail)).toBe(false);
+    for (const salah of ["07".repeat(32), Buffer.alloc(48, 7).toString("base64"), `${kunci}\nv=MCPv1`]) expect(() => dengan(salah), salah).toThrow("mcp_registry_kunci");
   });
 });
 
