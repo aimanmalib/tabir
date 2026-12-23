@@ -5,7 +5,7 @@
 <p align="center"><img src="https://img.shields.io/badge/lesen-MIT-181818" alt="Lesen MIT"> <img src="https://img.shields.io/badge/berjalan%20di-Terminal%203%20TEE-ff2f00" alt="Berjalan di Terminal 3 TEE"> <img src="https://img.shields.io/badge/node-%E2%89%A5%2022.18-181818" alt="Node 22.18 atau lebih baharu"></p>
 
 <p align="center"><b>Cloudflare untuk ejen AI, dengan token dimeterai dalam kontrak Terminal 3.</b> · <i>Cloudflare for AI agents, with the token sealed in a Terminal 3 contract.</i><br>
-<a href="https://youtu.be/KePbfSdxL6o"><b>▶︎ Video demo, 71 s</b></a> · <a href="https://tabir.sasateguh.com/ms/check/">Semak satu domain</a> · <a href="#pantau-satu-domain">Pantau satu domain</a> · <a href="https://tabir.sasateguh.com/">Papan langsung</a> · <a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#cuba-tanpa-talian">Demo tanpa talian</a> · <a href="#batasan">Batasan</a> · <a href="README.md">English</a><br>
+<a href="https://youtu.be/koF5rEQDe6s"><b>▶︎ Video demo, 71 s</b></a> · <a href="https://tabir.sasateguh.com/ms/check/">Semak satu domain</a> · <a href="#pantau-satu-domain">Pantau satu domain</a> · <a href="https://tabir.sasateguh.com/">Papan langsung</a> · <a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#cuba-tanpa-talian">Demo tanpa talian</a> · <a href="#batasan">Batasan</a> · <a href="README.md">English</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://github.com/sasateguh">Sasa Teguh</a></p>
 
 Pada 23 Disember 2026 jam 15:07 UTC, papan langsung memaparkan 15,986 panggilan kontrak testnet daripada 4 DID ejen, 89 zon Cloudflare dibaca daripada 3 akaun yang dimeterai, dan 652,000 kredit dipindah kepada ejen pengawal.

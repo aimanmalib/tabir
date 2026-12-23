@@ -37,6 +37,16 @@ describe("404 page", () => {
     }
   });
 
+  it("sets its lines a finger apart, so a wrapped link never lies over the other one", () => {
+    const css = readFileSync(join(AKAR, "papan", "src", "gaya.css"), "utf8");
+    const baris = /\.wira-tiada \.wira-sub \{ line-height: ([\d.]+)rem; \}/.exec(css);
+    const lapik = /\.wira-tiada \.wira-sub a \{ padding-block: ([\d.]+)rem; \}/.exec(css);
+    const huruf = /\.wira-sub \{ font-size: ([\d.]+)rem;/.exec(css);
+    expect(Number(baris?.[1])).toBeGreaterThanOrEqual(2.75);
+    // A box may reach into the space between two lines, never as far as the words of the next one.
+    expect(Number(lapik?.[1])).toBeLessThan(Number(baris?.[1]) - Number(huruf?.[1]) * 1.3);
+  });
+
   it("stays out of search results and the sitemap", () => {
     for (const f of ["404.html", "ms/404.html"]) expect(m[f]).toContain('<meta name="robots" content="noindex">');
     expect(m["sitemap.xml"]).not.toContain("404");
