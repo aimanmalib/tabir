@@ -6,6 +6,7 @@ import lalai from "../../cli/lalai.json" with { type: "json" };
 import type { KonfigPantauHalaman } from "../src/halaman-pantau.ts";
 import type { KonfigSemakHalaman } from "../src/halaman-semak.ts";
 import { janaKeluaran } from "../src/jana.ts";
+import { PapanBocor } from "../src/kawal.ts";
 import type { Sumber } from "../src/model.ts";
 import { cipta, jalankan, Nod, stor } from "./dom-olok.ts";
 
@@ -53,6 +54,13 @@ describe("what Share sends", () => {
     expect(k.teks).not.toMatch(/#|watch\/|\{/);
     expect(k.teks.match(/https:/g)).toHaveLength(1);
     expect(k.wa_url).toBe(`https://wa.me/?text=${encodeURIComponent(k.teks)}`);
+  });
+
+  it("does not trip the zone guard when the public address sits in a watched zone, and exempts nothing else", () => {
+    const dalam = (zon: string) => ({ ...CONTOH, sejarah: [...(CONTOH.sejarah ?? []), { masa: "2026-11-16T15:00:00Z", larian: "r", zon_id: "e".repeat(32), zon, selepas: { id: "2" } }] }) as Sumber;
+    const k = { papan: { hari: 14, pautan_repo: "https://github.com/example/tabir", url_awam: URL_AWAM }, semak: { ...lalai.semak, aktif: true, mcp_papar: true } as KonfigSemakHalaman, pantau: PANTAU };
+    expect(janaKeluaran(dalam("example.test"), k).length).toBeGreaterThan(10);
+    expect(() => janaKeluaran(dalam("wa.me"), k)).toThrow(PapanBocor);
   });
 
   it("is not offered without a public address, nor on the dashboard's form", () => {

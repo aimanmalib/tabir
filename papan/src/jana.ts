@@ -64,6 +64,9 @@ export function urlAwam(k: KonfigPapan): string {
   return u.endsWith("/") ? u : `${u}/`;
 }
 
+/** Text without the public address, plain and as the Share link carries it: what is left is checked for zone names. */
+const tanpaUrl = (teks: string, url: string) => (url ? teks.replaceAll(url, "").replaceAll(encodeURIComponent(url), "") : teks);
+
 /** A page claims live Terminal 3 numbers unless it is the sample; without agents or an activity log it has none. */
 export class TiadaDataT3 extends Error {
   constructor() {
@@ -164,7 +167,7 @@ function binaSemua(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): { halaman: H
     pantau.push({ fail: fail.replace("index.html", "check/watch/index.html"), html: jaga });
   }
   // The public address is the owner's own choice and may sit in a watched zone; everything else is checked.
-  for (const h of [...halaman, ...jalan, ...semak, ...pantau]) semakHalaman(url ? h.html.replaceAll(url, "") : h.html, zon, h.fail);
+  for (const h of [...halaman, ...jalan, ...semak, ...pantau]) semakHalaman(tanpaUrl(h.html, url), zon, h.fail);
   // Dashboards first, then the run, check and watch pages.
   return { halaman: [...halaman, ...jalan, ...semak, ...pantau], data, zon };
 }
@@ -184,7 +187,7 @@ export function janaKeluaran(s: Sumber, k: KonfigPapan, p: PilihanBina = {}): Fa
     { fail: "llms.txt", isi: binaLlms(dariKamus(en, en), url, k.semak) },
     { fail: "sitemap.xml", isi: binaPeta(halaman, url) },
   ] : [];
-  for (const f of teksMesin) semakHalaman(f.isi.replaceAll(url, ""), zon, f.fail);
+  for (const f of teksMesin) semakHalaman(tanpaUrl(f.isi, url), zon, f.fail);
   const brand = join(AKAR, "..", "brand");
   return [
     { fail: "favicon.svg", isi: readFileSync(join(brand, "logo.svg")) },
