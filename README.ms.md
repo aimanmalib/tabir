@@ -50,7 +50,8 @@ SPF, `DMARC`, CAA dan `DNSSEC`.
 - **Pelawat dan ujian kami sendiri dikira berasingan**, melalui label yang kontrak letak pada setiap panggilan. Pada
   2026-12-22 12:14 UTC, hari pertamanya, log ada 0 semakan pelawat dan 3 ujian kami. Halaman semakan memaparkan kiraan semasa.
 - **Had:** 10 semakan sejam bagi setiap pelawat dan 500 sehari kesemuanya, satu demi satu. Semasa pengawal berjalan setiap
-  jam, biasanya 8 hingga 17 minit, pelawat diminta datang semula kerana kedua-duanya berkongsi satu had kadar Terminal 3.
+  jam, biasanya 8 hingga 17 minit, satu semakan boleh bermula setiap minit kerana kedua-duanya berkongsi satu had kadar
+  Terminal 3 ([ADR-0029](docs/decisions/0029-checks-go-on-beside-a-watcher-run.md)).
 - **Ia tidak boleh mencapai token Cloudflare.** `tabir-semak` tiada import storan, dan ejennya tiada geran pada `tabir-cf`
   ([ADR-0023](docs/decisions/0023-public-domain-check-has-its-own-contract.md), [ADR-0024](docs/decisions/0024-public-check-service-keeps-counts-not-names.md)).
 

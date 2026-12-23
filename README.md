@@ -51,7 +51,8 @@ and `DNSSEC`.
 - **Visitors and our own tests are counted apart**, by a label the contract puts on each call. At 2026-12-22 12:14 UTC, on its first
   day, the log held 0 checks by visitors and 3 tests of ours. The check page shows the current count.
 - **Limits:** 10 checks an hour for each visitor and 500 a day in all, one at a time. While the hourly watcher runs, usually
-  8 to 17 minutes, visitors are asked to come back, because both share one Terminal 3 rate limit.
+  8 to 17 minutes, one check a minute can start, because both share one Terminal 3 rate limit
+  ([ADR-0029](docs/decisions/0029-checks-go-on-beside-a-watcher-run.md)).
 - **It cannot reach a Cloudflare token.** `tabir-semak` has no storage import, and its agent has no grant on `tabir-cf`
   ([ADR-0023](docs/decisions/0023-public-domain-check-has-its-own-contract.md), [ADR-0024](docs/decisions/0024-public-check-service-keeps-counts-not-names.md)).
 
