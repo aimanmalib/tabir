@@ -8,7 +8,7 @@
 <a href="https://youtu.be/KePbfSdxL6o"><b>▶︎ Video demo, 71 s</b></a> · <a href="https://tabir.sasateguh.com/ms/check/">Semak satu domain</a> · <a href="#pantau-satu-domain">Pantau satu domain</a> · <a href="https://tabir.sasateguh.com/">Papan langsung</a> · <a href="#juri-dalam-2-minit">Juri dalam 2 minit</a> · <a href="#cuba-tanpa-talian">Demo tanpa talian</a> · <a href="#batasan">Batasan</a> · <a href="README.md">English</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://github.com/sasateguh">Sasa Teguh</a></p>
 
-Pada 23 Disember 2026 jam 14:07 UTC, papan langsung memaparkan 15,803 panggilan kontrak testnet daripada 4 DID ejen, 89 zon Cloudflare dibaca daripada 3 akaun yang dimeterai, dan 642,000 kredit dipindah kepada ejen pengawal.
+Pada 23 Disember 2026 jam 15:07 UTC, papan langsung memaparkan 15,986 panggilan kontrak testnet daripada 4 DID ejen, 89 zon Cloudflare dibaca daripada 3 akaun yang dimeterai, dan 652,000 kredit dipindah kepada ejen pengawal.
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Papan langsung Tabir di desktop, 23 Disember 2026"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Papan langsung Tabir di iPhone, 23 Disember 2026"></p>
 
@@ -53,7 +53,7 @@ Rekod ketat yang boleh menyekat e-mel hanya ditunjuk kepada domain yang tidak me
   101 kredit, dan kami yang membayarnya.
 - **Nama itu tidak disimpan.** Kami tidak menyimpan atau melognya, dan log Terminal 3 merekod panggilan itu tanpa namanya.
 - **Semakan dari luar dan ujian kami sendiri dikira berasingan**, melalui label yang kontrak letak pada setiap panggilan. Pada
-  2026-12-23 14:07 UTC, log ada 5 semakan dari luar dan 12 ujian kami. Semakan dari halaman dan semakan oleh ejen AI melalui MCP
+  2026-12-23 15:07 UTC, log ada 5 semakan dari luar dan 12 ujian kami. Semakan dari halaman dan semakan oleh ejen AI melalui MCP
   juga ada kiraan berasingan mulai 23 Disember 2026 ([ADR-0033](docs/decisions/0033-page-checks-and-mcp-checks-are-counted-apart.md)). Halaman semakan memaparkan angka semasa.
 - **Had:** 10 semakan sejam bagi setiap pelawat dan 500 sehari kesemuanya, satu demi satu. Semasa pengawal berjalan setiap
   jam, biasanya 8 hingga 17 minit, satu semakan boleh bermula setiap minit kerana kedua-duanya berkongsi satu had kadar
@@ -88,18 +88,18 @@ hingga 30 hari, dan satu halaman peribadi memaparkan jawapan terbaharu serta apa
 - **Had:** 40 domain pada satu masa, satu bagi setiap pelayar, tiga permintaan sehari dari satu alamat. Ejen pantauan menunggu
   semasa pengawal berjalan setiap jam; semakan tidak perlu menunggu ([ADR-0029](docs/decisions/0029-checks-go-on-beside-a-watcher-run.md)).
 - **Ujian kami diasingkan.** Semuanya memakai satu ejen yang sama, jadi ujian tidak menambah DID ([ADR-0028](docs/decisions/0028-one-agent-serves-all-our-own-watch-tests.md)).
-  Pada 2026-12-23 14:07 UTC ada 0 permintaan daripada orang lain dan 4 ujian kami.
+  Pada 2026-12-23 15:07 UTC ada 0 permintaan daripada orang lain dan 4 ujian kami.
 
 ## Traksi
 
-Daripada [papan langsung](https://tabir.sasateguh.com/) pada 2026-12-23 14:07 UTC. Ia dibina semula setiap jam daripada log
+Daripada [papan langsung](https://tabir.sasateguh.com/) pada 2026-12-23 15:07 UTC. Ia dibina semula setiap jam daripada log
 aktiviti Terminal 3. Empat yang pertama membuat kerja operasi sebenar pada zon pengendali sendiri. Ejen kelima menjawab
 [semakan domain](#semak-satu-domain) awam. Setiap [domain yang dipantau](#pantau-satu-domain) menambah satu lagi. Tiada apa
 dijalankan untuk menaikkan kiraan.
 
 | Ejen | DID | Panggilan, 14 hari lalu | Anggaran kredit | Kredit dipindah |
 |---|---|---:|---:|---:|
-| pengawal | `did:t3n:01f1be…08d4` | 15,767 | 646,447 | 642,000 dalam 81 isian |
+| pengawal | `did:t3n:01f1be…08d4` | 15,950 | 653,950 | 652,000 dalam 82 isian |
 | siasat | `did:t3n:928e82…4640` | 13 | 533 | tidak direkod |
 | interaktif | `did:t3n:d520b3…779c` | 6 | 246 | tidak direkod |
 | deploy | `did:t3n:23af86…e2aa` | 0 | 0 | tidak direkod |
@@ -110,10 +110,10 @@ Anggaran kredit = panggilan × kos yang diukur: 41 bagi satu bacaan (17 Disember
 Daripada 17 semakan awam, 5 dari luar dan 12 ujian kami sendiri.
 
 - **Panggilan sehari, empat yang pertama:** 118 pada 17 Dis, 4,378 pada 18 Dis, 2,464 pada 19 Dis, 2,465 pada 20 Dis,
-  2,463 pada 21 Dis, 2,463 pada 22 Dis, dan 1,435 pada 23 Dis hingga 14:07 UTC.
+  2,463 pada 21 Dis, 2,463 pada 22 Dis, dan 1,618 pada 23 Dis hingga 15:07 UTC.
 - **Kenapa carta bermula 17 Disember:** pengawal mula hidup pada hari itu. Hingga 18 Disember ia menjeda dirinya 29 kali
   dan tidak memanggil; sementara menunggu, penyewa memegang paling banyak 12,307 kredit.
-- **Panggilan ditolak, 115 semuanya.** 53: kredit ejen habis di tengah larian, ia diisi, dan cubaan semula berjaya.
+- **Panggilan ditolak, 116 semuanya.** 54: kredit ejen habis di tengah larian, ia diisi, dan cubaan semula berjaya.
   56: 28 larian awal ditolak dua kali. Pada 18 Disember, 27 daripadanya ditolak sekali semasa ejen kosong dan sekali lagi
   bila isian 4,000 kredit habis selepas 98 bacaan. Larian pertama, pada 17 Disember, mencuba semula dalam saat yang sama
   dengan isiannya. 18 Disember lebih tinggi atas sebab yang sama: 27 larian itu dicuba semula setiap 15 minit sehingga

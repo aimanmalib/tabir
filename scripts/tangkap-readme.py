@@ -39,8 +39,8 @@ def main() -> int:
                 ctx = pelayar.new_context(color_scheme=tema, **pilihan)
                 pg = ctx.new_page()
                 pg.goto(URL or HALAMAN.as_uri())
-                pg.wait_for_load_state("networkidle")
-                pg.wait_for_timeout(1500)
+                # goto waits for "load". "networkidle" may never come in Chromium although every request has finished.
+                pg.wait_for_timeout(2000)
                 hasil = pg.evaluate(SEMAK)
                 for k, v in hasil.items():
                     if not v:
