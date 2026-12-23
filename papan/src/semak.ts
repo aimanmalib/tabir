@@ -21,6 +21,13 @@ export interface DataSemak {
   semakan: number;
   /** Visitors, counted once per UTC day; on no day more than that day's checks. */
   pelawat: number;
+  /** `semakan` by door (ADR-0033): the page, and AI agents over MCP. */
+  web: number;
+  mcp: number;
+  /** The rest of `semakan`, from before the two doors were counted apart. */
+  sebelum: number;
+  /** Last day (UTC) with a check in `sebelum`; null when there is none. */
+  sebelum_hingga: string | null;
   /** Our own tests, never part of `semakan`. */
   ujian: number;
   /** Receipts: the newest visitor checks, by log number and time only. */
@@ -43,8 +50,8 @@ export function bacaDidAwam(k: KonfigSemakPapan): string | null {
   return /^did:t3n:[0-9a-f]{40}$/.test(did) ? did : null;
 }
 
-/** Visitors per day from the public service. No file yet, or an unreadable one, counts nobody. */
-function bacaPelawat(fail: string): Record<string, unknown> {
+/** Counts the public service keeps in a file. No file yet, or an unreadable one, counts nothing. */
+function bacaKiraan(fail: string): Record<string, unknown> {
   try {
     const v: unknown = JSON.parse(readFileSync(fail, "utf8"));
     return v && typeof v === "object" ? (v as Record<string, unknown>) : {};
@@ -71,16 +78,24 @@ export function kiraSemak(entri: Aktiviti[], did: string, k: KonfigSemakPapan, b
     const h = iso(e.timestamp_ms).slice(0, 10);
     sehari.set(h, (sehari.get(h) ?? 0) + 1);
   }
-  const direkod = bacaPelawat(s.pelawat_fail);
-  let pelawat = 0;
+  const direkod = bacaKiraan(s.pelawat_fail);
+  const pintu = (bacaKiraan(s.saluran_fail).hari ?? {}) as Record<string, { web?: unknown; mcp?: unknown } | undefined>;
+  const bulat = (x: unknown) => (typeof x === "number" && Number.isInteger(x) && x > 0 ? x : 0);
+  let [pelawat, web, mcp] = [0, 0, 0];
+  let sebelum_hingga: string | null = null;
   for (const [h, n] of sehari) {
-    const p = direkod[h];
-    if (typeof p === "number" && Number.isInteger(p) && p > 0) pelawat += Math.min(p, n);
+    pelawat += Math.min(bulat(direkod[h]), n);
+    // The log decides how many checks a day had; the service's file only says which door they used.
+    const w = Math.min(bulat(pintu[h]?.web), n);
+    const m = Math.min(bulat(pintu[h]?.mcp), n - w);
+    web += w;
+    mcp += m;
+    if (w + m < n && (!sebelum_hingga || h > sebelum_hingga)) sebelum_hingga = h;
   }
   return {
     data: {
       mula: iso(Math.min(...[...luar, ...ujian].map((e) => e.timestamp_ms))).slice(0, 10),
-      semakan: luar.length, pelawat, ujian: ujian.length,
+      semakan: luar.length, pelawat, web, mcp, sebelum: luar.length - web - mcp, sebelum_hingga, ujian: ujian.length,
       baris: luar.slice(0, s.papar_baris).map((e) => ({ seq_no: e.seq_no, masa: iso(e.timestamp_ms) })),
       kos: { kredit: s.kos.kredit, diukur: s.kos.diukur },
     },

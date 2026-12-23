@@ -5,7 +5,7 @@ import { pendekDid } from "../../cli/src/konteks.ts";
 import { kumpulAlat, type DataAlat, type SumberAlat } from "./alat.ts";
 import { EJEN_AWAM, type DataSemak, type SumberSemak } from "./semak.ts";
 import type { DataPantau } from "./pantau.ts";
-import { nilaiPemilikan, type Pemilikan } from "./pemilikan.ts";
+import { kiraRekod, nilaiPemilikan, type Pemilikan, type ZonDibaca } from "./pemilikan.ts";
 
 export const KEPUTUSAN = ["dijangka", "perlu_semak", "mencurigakan", "belum"] as const;
 export type Keputusan = (typeof KEPUTUSAN)[number];
@@ -54,7 +54,7 @@ export interface Sumber {
    */
   operator?: { did: string[]; panggilan: number };
   /** Zone ids the watcher read in its last complete DNS run (P8a). Absent in older files and the sample. */
-  zonDibaca?: string[] | null;
+  zonDibaca?: ZonDibaca[] | null;
   /** One zone's records from the watcher's newest run and its call on the log (the tool frame). Absent in older files. */
   alat?: SumberAlat | null;
   /** The public domain check, counted from the log. Absent before it is set up. */
@@ -101,6 +101,9 @@ export interface DataPapan {
   /** Activity log versus Terminal 3's own count; null when the count was not read. */
   semakan: { dari: string; hingga: string; t3: number; log: number; sepadan: boolean } | null;
   zon: number | null;
+  /** Zones that hold DNS records today, and those records; null while the last run's baselines are incomplete. */
+  zon_berekod: number | null;
+  rekod: number | null;
   akaun: number | null;
   larianTerakhir: { masa: string; status: StatusLarian } | null;
   perubahan: (Record<Keputusan, number> & { jumlah: number }) | null;
@@ -250,6 +253,7 @@ export function kumpul(
   const zonAkhir = lengkap.reduce<(typeof larian)[number] | undefined>((a, l) => (!a || l.masa > a.masa ? l : a), undefined);
 
   const isi = kiraIsi(s, hari, indeks);
+  const rekod = kiraRekod(s.zonDibaca, zonAkhir?.zon ?? null);
   const dinafikan = dinafikanSehari ? dinafikanSehari.reduce((a, b) => a + b, 0) : null;
 
   return {
@@ -279,6 +283,8 @@ export function kumpul(
       }
       : null,
     zon: zonAkhir ? zonAkhir.zon : null,
+    zon_berekod: rekod?.zon_berekod ?? null,
+    rekod: rekod?.rekod ?? null,
     akaun: s.akaun,
     larianTerakhir: akhir ? { masa: akhir.masa, status: akhir.status } : null,
     // The watcher writes the history file only when it finds a change: no file after a run that compared = none found.
@@ -302,7 +308,7 @@ export function kumpul(
       did: (s.operator?.did ?? []).map(pendekDid),
       panggilan: s.operator && s.operator.panggilan > 0 ? s.operator.panggilan : null,
     },
-    pemilikan: nilaiPemilikan(s.zonDibaca, pemilikan).kiraan,
+    pemilikan: nilaiPemilikan(s.zonDibaca?.map((z) => z.id), pemilikan).kiraan,
     alat: kumpulAlat(s.alat, alatBaris),
     semak: s.semak?.data ?? null,
     pantau: s.pantau ?? null,

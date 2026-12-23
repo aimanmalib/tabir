@@ -48,8 +48,9 @@ SPF, `DMARC`, CAA dan `DNSSEC`.
 - **Tanpa akaun, tiada apa perlu dipasang.** Setiap semakan ialah satu panggilan kontrak sebenar, kira-kira
   101 kredit, dan kami yang membayarnya.
 - **Nama itu tidak disimpan.** Kami tidak menyimpan atau melognya, dan log Terminal 3 merekod panggilan itu tanpa namanya.
-- **Pelawat dan ujian kami sendiri dikira berasingan**, melalui label yang kontrak letak pada setiap panggilan. Pada
-  2026-12-23 10:07 UTC, log ada 5 semakan oleh 4 pelawat, dikira sehari demi sehari, dan 9 ujian kami. Halaman semakan memaparkan kiraan semasa.
+- **Semakan dari luar dan ujian kami sendiri dikira berasingan**, melalui label yang kontrak letak pada setiap panggilan. Pada
+  2026-12-23 10:07 UTC, log ada 5 semakan dari luar dan 9 ujian kami. Semakan dari halaman dan semakan oleh ejen AI melalui MCP
+  juga ada kiraan berasingan mulai 23 Disember 2026 ([ADR-0033](docs/decisions/0033-page-checks-and-mcp-checks-are-counted-apart.md)). Halaman semakan memaparkan angka semasa.
 - **Had:** 10 semakan sejam bagi setiap pelawat dan 500 sehari kesemuanya, satu demi satu. Semasa pengawal berjalan setiap
   jam, biasanya 8 hingga 17 minit, satu semakan boleh bermula setiap minit kerana kedua-duanya berkongsi satu had kadar
   Terminal 3 ([ADR-0029](docs/decisions/0029-checks-go-on-beside-a-watcher-run.md)).
@@ -102,7 +103,7 @@ dijalankan untuk menaikkan kiraan.
 
 Anggaran kredit = panggilan × kos yang diukur: 41 bagi satu bacaan (17 Disember) dan 101 bagi satu semakan awam
 (22 Disember). Kredit dipindah = isian yang direkod log larian pengawal, dan satu pindahan kepada ejen semakan awam.
-Daripada 14 semakan awam, 5 daripada pelawat dan 9 ujian kami sendiri.
+Daripada 14 semakan awam, 5 dari luar dan 9 ujian kami sendiri.
 
 - **Panggilan sehari, empat yang pertama:** 118 pada 17 Dis, 4,378 pada 18 Dis, 2,464 pada 19 Dis, 2,465 pada 20 Dis,
   2,463 pada 21 Dis, 2,463 pada 22 Dis, dan 1,061 pada 23 Dis hingga 10:07 UTC.

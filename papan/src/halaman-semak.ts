@@ -79,17 +79,25 @@ export function borangSemak(o: Pick<PilihanSemakHalaman, "bahasa" | "t" | "akar"
   <script type="application/json" id="semak-data">${jsonSkrip(data)}</script>`;
 }
 
+/** Checks from outside, in one sentence. They are checks and not people, so no number of visitors is given (ADR-0033). */
+const ayatKiraan = (o: Pick<PilihanSemakHalaman, "bahasa" | "t">, n: number): string =>
+  o.t(n === 1 ? "semak.kiraan_luar_satu" : "semak.kiraan_luar", { n: n.toLocaleString(LOKAL[o.bahasa]) });
+
+/** "22 to 23 December", or one day: from the day the check opened (or its first one) to the last check not counted by door. */
+function julatHari(o: Pick<PilihanSemakHalaman, "bahasa" | "t">, dari: string, hingga: string): string {
+  const tulis = (h: string, bulan: boolean) =>
+    new Intl.DateTimeFormat(LOKAL[o.bahasa], { day: "numeric", ...(bulan ? { month: "long" } : {}), timeZone: "UTC" }).format(new Date(h));
+  if (dari >= hingga) return tulis(hingga, true);
+  return o.t("semak.julat", { dari: tulis(dari, dari.slice(0, 7) !== hingga.slice(0, 7)), hingga: tulis(hingga, true) });
+}
+
 /** The hero's invitation on the dashboard: one sentence, the form, and the counts so far. Empty while the check is off. */
 export function wiraSemak(d: DataPapan, o: PilihanSemakHalaman): string {
   const s = o.semak;
   if (!semakDibuka(s)) return "";
   const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
-  const nombor = (n: number) => n.toLocaleString(LOKAL[o.bahasa]);
-  // One check, one visitor and a visitor file that cannot be read each have their own sentence.
-  const [n, m] = [d.semak?.semakan ?? 0, d.semak?.pelawat ?? 0];
-  const ayat = m === 0 ? "semak.wira_semakan" : m > 1 ? "semak.wira_kiraan" : n === 1 ? "semak.wira_kiraan_pertama" : "semak.wira_kiraan_satu";
-  const kiraan = d.semak && n > 0
-    ? `<p class="wira-cuba-kiraan"><a href="check/#kiraan">${t(ayat, { n: nombor(n), m: nombor(m) })}</a></p>` : "";
+  const n = d.semak?.semakan ?? 0;
+  const kiraan = n > 0 ? `<p class="wira-cuba-kiraan"><a href="check/#kiraan">${esc(ayatKiraan(o, n))}</a></p>` : "";
   return `<div class="wira-cuba">
   <p class="wira-cuba-ayat">${t("semak.wira_ayat")}</p>
   ${borangSemak(o, s, "check/")}
@@ -129,8 +137,6 @@ export const ayatUjian = (o: Pick<PilihanSemakHalaman, "bahasa" | "t">, n: numbe
 export function binaSemak(d: DataPapan, o: PilihanSemakHalaman): string {
   const t = (k: string, n?: Record<string, string | number>) => esc(o.t(k, n));
   const nombor = (n: number) => n.toLocaleString(LOKAL[o.bahasa]);
-  const labelHari = (h: string) =>
-    new Intl.DateTimeFormat(LOKAL[o.bahasa], { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(h));
   const masa = (iso: string) => o.t("masa.utc", { masa: iso.slice(0, 16).replace("T", " ") });
   const s = o.semak;
   const buka = semakDibuka(s);
@@ -145,12 +151,15 @@ export function binaSemak(d: DataPapan, o: PilihanSemakHalaman): string {
   const ds = d.semak;
   const fakta = !ds || ds.semakan === 0
     ? `<p>${buka ? `${ayatDibuka(o, s.dibuka)}${t("semak.kiraan_buka")}` : t("semak.kiraan_tiada")}${ayatUjian(o, ds?.ujian ?? 0)}</p>`
-    : `<dl class="grid-fakta kiraan-semak">${[
-    ["semak.kiraan_semakan", ds.semakan, t("semak.kiraan_mula", { hari: labelHari(ds.mula) }), "utama"],
-    ...(ds.pelawat > 0 ? [["semak.kiraan_pelawat", ds.pelawat, t("semak.kiraan_pelawat_nota"), "utama"]] : []),
-    ["semak.kiraan_ujian", ds.ujian, t("semak.kiraan_ujian_nota"), "ujian"],
-  ].map(([k, n, nota, kelas]) =>
-    `<div class="fakta ${kelas}"><dt>${t(String(k))}</dt><dd class="angka">${nombor(Number(n))}</dd><dd class="nota">${nota}</dd></div>`).join("")}</dl>`;
+    : `<p>${esc(ayatKiraan(o, ds.semakan))}</p>
+  <dl class="grid-fakta kiraan-semak">${([
+    [t("semak.kiraan_web"), ds.web, "", "utama"],
+    [t("semak.kiraan_mcp"), ds.mcp, "", "utama"],
+    ...(ds.sebelum > 0 && ds.sebelum_hingga
+      ? [[t("semak.kiraan_sebelum", { julat: julatHari(o, s?.dibuka || ds.mula, ds.sebelum_hingga) }), ds.sebelum, "", "utama"]] : []),
+    [t("semak.kiraan_ujian"), ds.ujian, t("semak.kiraan_ujian_nota"), "ujian"],
+  ] as [string, number, string, string][]).map(([label, n, nota, kelas]) =>
+    `<div class="fakta ${kelas}"><dt>${label}</dt><dd class="angka">${nombor(n)}</dd>${nota ? `<dd class="nota">${nota}</dd>` : ""}</div>`).join("")}</dl>`;
 
   const baris = ds?.baris ?? [];
   const resit = baris.length === 0

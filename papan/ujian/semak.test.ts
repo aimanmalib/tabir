@@ -126,6 +126,17 @@ describe("the public check's agent", () => {
     expect((await data()).semak?.pelawat).toBe(0);
   });
 
+  it("splits the checks by door, never past that day's checks in the log, and leaves the rest as counted before", async () => {
+    expect((await data()).semak).toMatchObject({ web: 0, mcp: 0, sebelum: 3, sebelum_hingga: "2026-11-16" });
+    const fail = (hari: unknown) => tulis(k.semak.saluran_fail, JSON.stringify({ mula: "2026-11-15", hari, ujian: { web: 9, mcp: 9 } }));
+    fail({ "2026-11-15": { web: 0, mcp: 1 }, "2026-11-16": { web: 1, mcp: 0 } });
+    expect((await data()).semak).toMatchObject({ semakan: 3, web: 1, mcp: 1, sebelum: 1, sebelum_hingga: "2026-11-15" });
+    fail({ "2026-11-15": { web: 1, mcp: 5 }, "2026-11-16": { web: 7, mcp: 7 }, "2026-11-01": { web: 4, mcp: 4 } });
+    expect((await data()).semak).toMatchObject({ semakan: 3, web: 2, mcp: 1, sebelum: 0, sebelum_hingga: null });
+    tulis(k.semak.saluran_fail, "{");
+    expect((await data()).semak).toMatchObject({ web: 0, mcp: 0, sebelum: 3 });
+  });
+
   it("has no counts while the agent has made no check", async () => {
     const d = await data([baca(1, SEKARANG - 1000)]);
     expect(d.semak).toBeNull();
@@ -158,7 +169,7 @@ describe("the public check's agent", () => {
     const s = await binaSumber(new Palsu(LOG), k, SEKARANG);
     const json = JSON.parse(String(janaKeluaran(s, k).find((f) => f.fail === "data.json")?.isi)) as DataPapan;
     expect(json.semak).toEqual({
-      mula: "2026-11-15", semakan: 3, pelawat: 0, ujian: 1,
+      mula: "2026-11-15", semakan: 3, pelawat: 0, web: 0, mcp: 0, sebelum: 3, sebelum_hingga: "2026-11-16", ujian: 1,
       baris: [9, 3, 2].map((n) => ({ seq_no: n, masa: expect.any(String) as string })), kos: { kredit: 100, diukur: "2026-11-15" },
     });
   });

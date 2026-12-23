@@ -272,7 +272,7 @@ export async function jalanProses(
     }
     tulis(fail, keluar);
     // A present but unusable owner list hides the line; say why instead of dropping it silently.
-    const am = nilaiPemilikan(s.zonDibaca, k.papan.pemilikan).amaran;
+    const am = nilaiPemilikan(s.zonDibaca?.map((z) => z.id), k.papan.pemilikan).amaran;
     if (am) process.stderr.write(`${t(`jana.pemilikan_${am.jenis}`, am.jenis === "bentuk" ? { medan: am.medan } : am.jenis === "luar" ? { n: am.n } : {})}\n`);
     process.stdout.write(`${fail.map((h) => join(keluar, h.fail)).join("\n")}\n`);
     if (s.semakan && (s.semakan.terpotong || s.semakan.t3 !== s.semakan.log)) {

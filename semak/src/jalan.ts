@@ -30,7 +30,7 @@ export function bina(
   k: Konfig, klien: Pick<T3Klien, "semakDomain">, log: (baris: string) => void, sekarang: () => number = Date.now,
 ): Server {
   const s = k.semak;
-  const kira = new Kira(s.hari_fail, s.pelawat_fail, sekarang);
+  const kira = new Kira(s.hari_fail, s.pelawat_fail, s.saluran_fail, sekarang);
   return pelayan({
     penyemak: new Penyemak({ k: s, kira, panggil: (i) => klien.semakDomain(i), sekarang }),
     pantau: new LaciPantau({ k: k.pantau, kira, sekarang }), had_pantau: k.pantau.had_ip_sehari,

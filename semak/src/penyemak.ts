@@ -5,7 +5,7 @@ import { existsSync, statSync } from "node:fs";
 import { KontrakRalat, KreditRalat, type SemakInput, type SemakRespons } from "../../cli/src/klien.ts";
 import { kenaHadMinit } from "../../cli/src/had-minit.ts";
 import type { KonfigSemak } from "../../cli/src/konfig.ts";
-import type { Kira } from "./kira.ts";
+import type { Kira, Saluran } from "./kira.ts";
 import { namaDomain } from "./nama.ts";
 
 /** Why a check was not made. Each has a sentence `servis.<kod>` in the language files. */
@@ -35,6 +35,8 @@ export interface Permintaan {
   /** Visitor key (address, or the /64 of an IPv6 one). Hashed before it is kept. */
   pelawat: string;
   sumber: SemakInput["sumber"];
+  /** The door the check came through, for the count only. */
+  saluran: Saluran;
   /** Aborted when the visitor leaves; a check still waiting is then never sent. */
   isyarat?: AbortSignal;
 }
@@ -210,7 +212,11 @@ export class Penyemak {
         this.o.kira.batalSemakan();
       };
       const r = await Promise.race([
-        this.o.panggil({ domain, sumber: p.sumber }),
+        this.o.panggil({ domain, sumber: p.sumber }).then((jawapan) => {
+          // Counted here, so a call that lands after its visitor stopped waiting is counted like the log counts it.
+          this.o.kira.tambahSaluran(p.saluran, p.sumber === "ujian", masa);
+          return jawapan;
+        }),
         new Promise<never>((_, tolak) => {
           had = setTimeout(() => tolak(new Ditolak("lambat")), this.o.k.had.masa_ms);
         }),

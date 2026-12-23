@@ -167,6 +167,52 @@ describe("limits shared with the page", () => {
   });
 });
 
+describe("the two doors are counted apart (ADR-0033)", () => {
+  const saluran = () => JSON.parse(readFileSync(s.k.semak.saluran_fail, "utf8")) as object;
+  const HARI = "2026-12-22";
+  const kosong = { web: 0, mcp: 0 };
+
+  it("puts one page check and one MCP check in their own columns, and says the door in the log line", async () => {
+    await buka();
+    expect(saluran()).toEqual({ mula: HARI, hari: {}, ujian: kosong });
+    await s.tanya("a.example", { ip: "192.0.2.1" });
+    expect(saluran()).toEqual({ mula: HARI, hari: { [HARI]: { web: 1, mcp: 0 } }, ujian: kosong });
+    await semak(await sambung("192.0.2.2"), "a.example");
+    expect(saluran()).toEqual({ mula: HARI, hari: { [HARI]: { web: 1, mcp: 1 } }, ujian: kosong });
+    expect(s.log.map((b) => JSON.parse(b) as { hasil: string }).filter((b) => b.hasil === "ok")).toMatchObject([{ hasil: "ok", saluran: "web" }, { hasil: "ok", saluran: "mcp" }]);
+  });
+
+  it("keeps our own tests in columns of their own", async () => {
+    await buka();
+    await s.tanya("a.example", { token: token() });
+    await semak(await sambung("192.0.2.2", token()), "a.example");
+    expect(saluran()).toEqual({ mula: HARI, hari: {}, ujian: { web: 1, mcp: 1 } });
+  });
+
+  it("counts no failed call, and does count one that lands after its visitor was told to stop waiting", async () => {
+    await buka({ masa_ms: 30 });
+    s.jawab = async () => { throw new Error("x"); };
+    await s.tanya("a.example", { ip: "192.0.2.1" });
+    expect(saluran()).toMatchObject({ hari: {} });
+    let siap = () => {};
+    s.jawab = () => new Promise((r) => { siap = () => r(JAWAPAN); });
+    expect((await s.tanya("a.example", { ip: "192.0.2.2" })).status).toBe(503);
+    s.kini += 24 * 3_600_000; // it lands the next day, and still belongs to the day it was sent
+    siap();
+    await vi.waitFor(() => expect(saluran()).toMatchObject({ hari: { [HARI]: { web: 1, mcp: 0 } } }));
+  });
+
+  it("keeps the first day and the counts over a restart", async () => {
+    await buka();
+    await s.tanya("a.example");
+    await s.tutup();
+    s.kini += 24 * 3_600_000;
+    await s.buka();
+    await s.tanya("a.example");
+    expect(saluran()).toEqual({ mula: HARI, hari: { [HARI]: { web: 1, mcp: 0 }, "2026-12-23": { web: 1, mcp: 0 } }, ujian: kosong });
+  });
+});
+
 describe("what it keeps to itself", () => {
   it("counts a check with our mark as a test, and refuses a wrong mark", async () => {
     await buka();

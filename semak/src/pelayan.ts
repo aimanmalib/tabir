@@ -4,6 +4,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { Bahasa, Terjemah } from "../../cli/src/bahasa.ts";
 import type { KonfigSemak } from "../../cli/src/konfig.ts";
+import type { Saluran } from "./kira.ts";
 import { alamatPelawat, kunciAlamat, type Julat } from "./pelawat.ts";
 import { Ditolak, sebabRalat, type Jawapan, type Penyemak, type Permintaan, type Sebab } from "./penyemak.ts";
 import { ujianSah } from "./ujian.ts";
@@ -73,6 +74,8 @@ export async function badan(req: IncomingMessage, had: number): Promise<unknown>
 /** Who asked, as both doors know it. */
 export interface Pemanggil {
   pelawat: string;
+  /** The door they used. */
+  saluran: Saluran;
   /** Value of the test header, if one was sent. */
   tanda: string | string[] | undefined;
   /** Aborted when the caller leaves. */
@@ -95,8 +98,8 @@ export function tolak(o: PilihanPelayan, e: unknown, bahasa: Bahasa): Hasil & { 
 }
 
 /** One log line: no name, no address. */
-function catat(o: PilihanPelayan, mula: number, hasil: string, sumber: Sumber): void {
-  o.log(JSON.stringify({ masa: new Date(mula).toISOString(), hasil, sumber, ms: o.sekarang() - mula }));
+function catat(o: PilihanPelayan, mula: number, hasil: string, sumber: Sumber, saluran: Saluran): void {
+  o.log(JSON.stringify({ masa: new Date(mula).toISOString(), hasil, sumber, saluran, ms: o.sekarang() - mula }));
 }
 
 /** Ours when the test header is right, a visitor's without one, refused when it is wrong. */
@@ -116,22 +119,22 @@ export async function semakSatu(o: PilihanPelayan, domain: unknown, p: Pemanggil
   let hasil: Hasil;
   try {
     sumber = sumberSah(o, p, domain, mula);
-    hasil = { ok: true, jawapan: await o.penyemak.semak({ domain, pelawat: p.pelawat, sumber, isyarat: p.isyarat }) };
+    hasil = { ok: true, jawapan: await o.penyemak.semak({ domain, pelawat: p.pelawat, sumber, saluran: p.saluran, isyarat: p.isyarat }) };
   } catch (e) {
     hasil = tolak(o, e, bahasa);
   }
-  catat(o, mula, p.isyarat.aborted ? "pergi" : hasil.ok ? "ok" : hasil.kod, sumber);
+  catat(o, mula, p.isyarat.aborted ? "pergi" : hasil.ok ? "ok" : hasil.kod, sumber, p.saluran);
   return hasil;
 }
 
 /** The caller behind one request, with a signal that fires if they leave before the answer. */
-export function pemanggil(o: PilihanPelayan, req: IncomingMessage, res: ServerResponse): Pemanggil {
+export function pemanggil(o: PilihanPelayan, req: IncomingMessage, res: ServerResponse, saluran: Saluran): Pemanggil {
   const pergi = new AbortController();
   res.once("close", () => {
     if (!res.writableFinished) pergi.abort();
   });
   return {
-    pelawat: kunciAlamat(alamatPelawat(req.socket.remoteAddress, req.headers, o)),
+    pelawat: kunciAlamat(alamatPelawat(req.socket.remoteAddress, req.headers, o)), saluran,
     tanda: req.headers[KEPALA_UJIAN], isyarat: pergi.signal,
   };
 }
@@ -155,7 +158,7 @@ export function pelayan(o: PilihanPelayan): Server {
     });
 
   /** Method and body checks, the same for both doors; a request refused here is logged as a visitor's. */
-  const terima = async (req: IncomingMessage, res: ServerResponse, had: number, lepas: (isi: unknown) => Promise<void>) => {
+  const terima = async (req: IncomingMessage, res: ServerResponse, saluran: Saluran, had: number, lepas: (isi: unknown) => Promise<void>) => {
     const mula = o.sekarang();
     let isi: unknown;
     try {
@@ -165,15 +168,15 @@ export function pelayan(o: PilihanPelayan): Server {
     } catch (e) {
       const h = tolak(o, e, "en");
       jawabTolak(req, res, h);
-      catat(o, mula, h.kod, "awam");
+      catat(o, mula, h.kod, "awam", saluran);
       return;
     }
     await lepas(isi);
   };
 
   const api = async (req: IncomingMessage, res: ServerResponse) => {
-    const p = pemanggil(o, req, res);
-    await terima(req, res, o.k.servis.had_bait, async (isi) => {
+    const p = pemanggil(o, req, res, "web");
+    await terima(req, res, p.saluran, o.k.servis.had_bait, async (isi) => {
       const { domain, bahasa } = isi as Record<string, unknown>;
       const h = await semakSatu(o, domain, p, bahasa === "ms" ? "ms" : "en");
       if (h.ok) jawab(res, 200, h.jawapan);
@@ -183,8 +186,8 @@ export function pelayan(o: PilihanPelayan): Server {
 
   /** The three actions of a watch. The log line names the action only: no key, no domain. */
   const pantau = async (req: IncomingMessage, res: ServerResponse) => {
-    const p = pemanggil(o, req, res);
-    await terima(req, res, o.k.servis.had_bait, async (isi) => {
+    const p = pemanggil(o, req, res, "web");
+    await terima(req, res, p.saluran, o.k.servis.had_bait, async (isi) => {
       const mula = o.sekarang();
       const { tindakan, domain, kunci, bahasa } = isi as Record<string, unknown>;
       let sumber: Sumber = "awam";
@@ -204,13 +207,13 @@ export function pelayan(o: PilihanPelayan): Server {
         jawabTolak(req, res, h);
         hasil = h.kod;
       }
-      catat(o, mula, hasil, sumber);
+      catat(o, mula, hasil, sumber, p.saluran);
     });
   };
 
   const mcp = async (req: IncomingMessage, res: ServerResponse) => {
-    const p = pemanggil(o, req, res);
-    await terima(req, res, o.k.servis.had_bait_mcp, async (isi) => {
+    const p = pemanggil(o, req, res, "mcp");
+    await terima(req, res, p.saluran, o.k.servis.had_bait_mcp, async (isi) => {
       try {
         await layanMcp(o, req, res, isi, p);
       } catch (e) {

@@ -27,7 +27,7 @@ function data(): DataPapan {
     pindahan: null,
     mula: null,
     semakan: null,
-    zon: 7,
+    zon: 7, zon_berekod: null, rekod: null,
     akaun: 2,
     larianTerakhir: null,
     perubahan: null,

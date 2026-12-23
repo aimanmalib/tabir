@@ -89,6 +89,7 @@
     "did_fail": "{state}/did-awam.txt",
     "pelawat_fail": "{state}/semak/pelawat.json",
     "hari_fail": "{state}/semak/hari.json",
+    "saluran_fail": "{state}/semak/saluran.json",
     "henti_fail": "{state}/semak/HENTI",
     "token_fail": "{state}/semak/ujian.token",
     "hos": [

@@ -47,7 +47,7 @@ function sumber(semak: Sumber["semak"] = undefined): Sumber {
 }
 const DATA_SEMAK = {
   data: {
-    mula: "2026-11-15", semakan: 12, pelawat: 5, ujian: 3,
+    mula: "2026-11-15", semakan: 12, pelawat: 5, web: 7, mcp: 3, sebelum: 2, sebelum_hingga: "2026-11-15", ujian: 3,
     baris: [{ seq_no: 9041, masa: "2026-11-16T16:01:00Z" }, { seq_no: 8990, masa: "2026-11-16T09:12:00Z" }],
     kos: { kredit: 101, diukur: "2026-11-15" },
   },
@@ -101,7 +101,7 @@ describe("check pages", () => {
     expect(wira).toContain("Try it yourself: Tabir's public agent checks any domain's DNS through Terminal 3");
     expect(wira).toContain('<button type="submit" class="butang">Check domain</button>');
     expect(wira).toContain('<p class="tanpa-js"><a class="butang" href="check/">Check a domain</a></p>');
-    expect(wira).toContain("12 checks by 5 visitors so far");
+    expect(wira).toContain("12 checks from outside so far, by people and by AI agents");
   });
 
   it("has no form and no script while the check is switched off or not configured", () => {
@@ -139,11 +139,13 @@ describe("check pages", () => {
     expect(lalai.semak.mcp_papar).toBe(true);
   });
 
-  it("shows visitor counts apart from our tests, and receipts as a log number and a time only", () => {
+  it("shows page checks, MCP checks and our tests apart, and receipts as a log number and a time only", () => {
     const html = muka(SEMAK)["check/index.html"]!;
     const kiraan = html.slice(html.indexOf('id="kiraan"'));
-    expect(kiraan).toMatch(/Checks by visitors<\/dt><dd class="angka">12</);
-    expect(kiraan).toMatch(/Visitors<\/dt><dd class="angka">5</);
+    expect(kiraan).toMatch(/From this page<\/dt><dd class="angka">7</);
+    expect(kiraan).toMatch(/From AI agents over MCP<\/dt><dd class="angka">3</);
+    expect(kiraan).toContain("<p>12 checks from outside so far, by people and by AI agents.");
+    expect(kiraan).not.toContain("isitors<");
     expect(kiraan).toMatch(/Our own tests<\/dt><dd class="angka">3</);
     const resit = /<ol class="resit">(.*?)<\/ol>/.exec(kiraan)?.[1] ?? "";
     expect(resit.match(/<li /g)).toHaveLength(2);
@@ -153,8 +155,8 @@ describe("check pages", () => {
 
   it("says when it opened while there is no visitor to count, never a zero, and gives our tests apart", () => {
     const m = muka({ ...SEMAK, dibuka: "2026-11-15" }, sumber({ ...DATA_SEMAK, data: { ...DATA_SEMAK.data, semakan: 0, pelawat: 0, baris: [] } }));
-    for (const [f, ayat] of [["check/index.html", "Open since 15 Nov. Checks and visitors are counted here from the first one. We ran 3 tests of our own"],
-      ["ms/check/index.html", "Dibuka sejak 15 Nov. Semakan dan pelawat dikira di sini bermula dengan yang pertama. Kami menjalankan 3 ujian sendiri"]] as const) {
+    for (const [f, ayat] of [["check/index.html", "Open since 15 Nov. Checks are counted here from the first one. We ran 3 tests of our own"],
+      ["ms/check/index.html", "Dibuka sejak 15 Nov. Semakan dikira di sini bermula dengan yang pertama. Kami menjalankan 3 ujian sendiri"]] as const) {
       const kiraan = m[f]!.slice(m[f]!.indexOf('id="kiraan"'));
       expect(kiraan).toContain(ayat);
       expect(kiraan).not.toContain('class="angka"');
@@ -163,19 +165,29 @@ describe("check pages", () => {
 
   it("says nothing about a date without one, or while the check is closed", () => {
     const m = muka(SEMAK, sumber());
-    expect(m["check/index.html"]).toContain("<p>Checks and visitors are counted here from the first one.</p>");
+    expect(m["check/index.html"]).toContain("<p>Checks are counted here from the first one.</p>");
     expect(muka({ ...SEMAK, aktif: false, dibuka: "2026-11-15" }, sumber())["check/index.html"]).toMatch(/<p>No check has been made yet\.<\/p>/);
-    expect(m["index.html"]).not.toContain("so far, each one");
+    expect(m["index.html"]).not.toContain("from outside so far");
   });
 
-  it("says one check and one visitor in the singular in the hero, and no visitor count when there is none to read", () => {
-    const wira = (semakan: number, pelawat: number) =>
-      /check\/#kiraan">([^<]*)</.exec(muka(SEMAK, sumber({ ...DATA_SEMAK, data: { ...DATA_SEMAK.data, semakan, pelawat } }))["index.html"]!)?.[1];
-    expect(wira(1, 1)).toBe("1 check by 1 visitor so far. It is in the Terminal 3 log.");
-    expect(wira(3, 1)).toBe("3 checks by 1 visitor so far, each one in the Terminal 3 log.");
-    expect(wira(3, 2)).toBe("3 checks by 2 visitors so far, each one in the Terminal 3 log.");
-    expect(wira(3, 0)).toBe("Checks by visitors so far: 3. Each one is in the Terminal 3 log.");
-    expect(wira(0, 0)).toBeUndefined();
+  it("gives the checks so far in the hero as checks, one in the singular, and never as a number of people", () => {
+    const wira = (semakan: number, f = "index.html") =>
+      /check\/#kiraan">([^<]*)</.exec(muka(SEMAK, sumber({ ...DATA_SEMAK, data: { ...DATA_SEMAK.data, semakan } }))[f]!)?.[1];
+    expect(wira(1)).toBe("1 check from outside so far. It is in the Terminal 3 log.");
+    expect(wira(3)).toBe("3 checks from outside so far, by people and by AI agents. Each one is in the Terminal 3 log.");
+    expect(wira(3, "ms/index.html")).toBe("3 semakan dari luar setakat ini, oleh orang dan oleh ejen AI. Setiap satu ada dalam log Terminal 3.");
+    expect(wira(0)).toBeUndefined();
+  });
+
+  it("names the days of the checks from before the doors were counted apart, and drops the line without any", () => {
+    const label = (dibuka: string, sebelum: number, sebelum_hingga: string | null, f = "check/index.html") =>
+      /<dt>([^<]*(?:counted apart|dikira berasingan))<\/dt><dd class="angka">(\d+)</.exec(
+        muka({ ...SEMAK, dibuka }, sumber({ ...DATA_SEMAK, data: { ...DATA_SEMAK.data, sebelum, sebelum_hingga } }))[f]!)?.slice(1);
+    expect(label("2026-12-22", 5, "2026-12-23")).toEqual(["22 to 23 December, before the two were counted apart", "5"]);
+    expect(label("2026-12-22", 5, "2026-12-23", "ms/check/index.html")).toEqual(["22 hingga 23 Disember, sebelum kedua-duanya dikira berasingan", "5"]);
+    expect(label("2026-11-30", 5, "2026-12-02")?.[0]).toBe("30 November to 2 December, before the two were counted apart");
+    expect(label("2026-12-23", 5, "2026-12-23")?.[0]).toBe("23 December, before the two were counted apart");
+    expect(label("2026-12-22", 0, null)).toBeUndefined();
   });
 
   it("takes the example name, limits and ranges from the config, never from the language files", () => {

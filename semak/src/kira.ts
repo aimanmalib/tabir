@@ -1,6 +1,7 @@
 // Counts that must survive a restart: checks made, visitors and watches asked for today.
-// Two files in one folder: `hari.json` (private to the service, replaced each
-// day) and the visitors-per-day file the dashboard reads (counts only).
+// Three files in one folder: `hari.json` (private to the service, replaced each
+// day), and two the dashboard reads, counts only: visitors per day, and checks
+// per day by the door they came through (ADR-0033).
 import { createHmac, randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -16,6 +17,19 @@ interface Hari {
   pelawat: string[];
   /** Watches asked for today, by salted hash. Absent = none. */
   pantau?: Record<string, number>;
+}
+
+/** The door a check came through: the page, or the MCP address for agents. */
+export type Saluran = "web" | "mcp";
+type IkutSaluran = Record<Saluran, number>;
+
+interface FailSaluran {
+  /** UTC day the two doors were first counted apart. */
+  mula: string;
+  /** Checks from outside, by UTC day. */
+  hari: Record<string, IkutSaluran>;
+  /** Our own tests, over all days. */
+  ujian: IkutSaluran;
 }
 
 function baca<T>(fail: string): T | null {
@@ -37,19 +51,22 @@ export class Kira {
   private h: Hari;
   private readonly failHari: string;
   private readonly failPelawat: string;
+  private readonly failSaluran: string;
   private readonly sekarang: () => number;
 
   /** Throws when the folder cannot be used: without a stored count there is no daily limit. */
-  constructor(failHari: string, failPelawat: string, sekarang: () => number) {
+  constructor(failHari: string, failPelawat: string, failSaluran: string, sekarang: () => number) {
     this.failHari = failHari;
     this.failPelawat = failPelawat;
+    this.failSaluran = failSaluran;
     this.sekarang = sekarang;
-    for (const f of [failHari, failPelawat]) mkdirSync(dirname(f), { recursive: true, mode: 0o700 });
+    for (const f of [failHari, failPelawat, failSaluran]) mkdirSync(dirname(f), { recursive: true, mode: 0o700 });
     const lama = baca<Partial<Hari>>(failHari);
     this.h = lama && typeof lama.hari === "string" && typeof lama.garam === "string" && Number.isInteger(lama.semakan) && Array.isArray(lama.pelawat)
       ? (lama as Hari) : this.kosong();
     this.pusing();
     tulis(failHari, this.h);
+    if (!baca<unknown>(failSaluran)) tulis(failSaluran, { mula: this.hariIni(), hari: {}, ujian: { web: 0, mcp: 0 } } satisfies FailSaluran);
   }
 
   private hariIni = () => new Date(this.sekarang()).toISOString().slice(0, 10);
@@ -98,6 +115,15 @@ export class Kira {
     const pantau = { ...this.h.pantau, [c]: (this.h.pantau?.[c] ?? 0) + 1 };
     tulis(this.failHari, { ...this.h, pantau });
     this.h.pantau = pantau;
+  }
+
+  /** Count one check that Terminal 3 ran, by its door, on the day it was sent. */
+  tambahSaluran(saluran: Saluran, ujian: boolean, masa: number): void {
+    const f = baca<FailSaluran>(this.failSaluran)!;
+    const hari = new Date(masa).toISOString().slice(0, 10);
+    const kiraan = ujian ? f.ujian : (f.hari[hari] ??= { web: 0, mcp: 0 });
+    kiraan[saluran]++;
+    tulis(this.failSaluran, f);
   }
 
   /** Count a visitor whose check was answered, once a day. */

@@ -50,8 +50,9 @@ and `DNSSEC`.
 
 - **No account and nothing to install.** Each check is one real contract call, about 101 credits, paid by us.
 - **The name is not kept.** It is not stored or logged by us, and Terminal 3's log records the call without it.
-- **Visitors and our own tests are counted apart**, by a label the contract puts on each call. At 2026-12-23 10:07 UTC the log held
-  5 checks by 4 visitors, counted per day, and 9 tests of ours. The check page shows the current count.
+- **Checks from outside and our own tests are counted apart**, by a label the contract puts on each call. At 2026-12-23 10:07 UTC the log held
+  5 checks from outside and 9 tests of ours. Checks from the page and checks by AI agents over MCP also have separate counts,
+  from 23 December 2026 on ([ADR-0033](docs/decisions/0033-page-checks-and-mcp-checks-are-counted-apart.md)). The check page shows the current numbers.
 - **Limits:** 10 checks an hour for each visitor and 500 a day in all, one at a time. While the hourly watcher runs, usually
   8 to 17 minutes, one check a minute can start, because both share one Terminal 3 rate limit
   ([ADR-0029](docs/decisions/0029-checks-go-on-beside-a-watcher-run.md)).
@@ -102,7 +103,7 @@ activity log. The first four do real ops work on the operator's own zones. The f
 
 Estimated credits = calls × the measured cost: 41 for one read (17 December) and 101 for one public check
 (22 December). Credits moved = the top-ups the watcher's run log records, and the one transfer to the public check's agent.
-Of the 14 public checks, 5 came from visitors and 9 are our own tests.
+Of the 14 public checks, 5 came from outside and 9 are our own tests.
 
 - **Calls per day, first four:** 118 on 17 Dec, 4,378 on 18 Dec, 2,464 on 19 Dec, 2,465 on 20 Dec, 2,463 on 21 Dec,
   2,463 on 22 Dec, and 1,061 on 23 Dec by 10:07 UTC.

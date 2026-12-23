@@ -53,20 +53,32 @@ export function nilaiPemilikan(dibaca: string[] | null | undefined, c: unknown):
   return { kiraan, amaran: null };
 }
 
+/** One zone of the last complete DNS run: its id and how many records it holds. Never its name. */
+export interface ZonDibaca {
+  id: string;
+  rekod: number;
+}
+
+/** Zones that hold DNS records and the records in them, or null when the baselines do not cover every zone (`zon`). */
+export function kiraRekod(dibaca: ZonDibaca[] | null | undefined, zon: number | null): { zon_berekod: number; rekod: number } | null {
+  if (!dibaca || dibaca.length === 0 || dibaca.length !== zon) return null;
+  return { zon_berekod: dibaca.filter((z) => z.rekod > 0).length, rekod: dibaca.reduce((j, z) => j + z.rekod, 0) };
+}
+
 /**
- * Zone ids the watcher read in its last complete DNS run: baselines (asas/<id>.json) stamped with that run's id
- * (pengawal.json `dns_terakhir`). Null before the first complete run. Only the id is kept, never the zone name.
+ * Zones the watcher read in its last complete DNS run: baselines (asas/<id>.json) stamped with that run's id
+ * (pengawal.json `dns_terakhir`). Null before the first complete run. The zone name is not kept.
  */
-export function zonDibaca(state: string): string[] | null {
+export function zonDibaca(state: string): ZonDibaca[] | null {
   const failState = join(state, "pengawal.json");
   const folder = join(state, "asas");
   if (!existsSync(failState) || !existsSync(folder)) return null;
   const akhir = (JSON.parse(readFileSync(failState, "utf8")) as { dns_terakhir?: unknown }).dns_terakhir;
   if (typeof akhir !== "string" || !akhir) return null;
-  const id: string[] = [];
+  const zon: ZonDibaca[] = [];
   for (const f of readdirSync(folder).filter((x) => x.endsWith(".json")).sort()) {
-    const a = JSON.parse(readFileSync(join(folder, f), "utf8")) as { zon_id?: unknown; dikemas?: unknown };
-    if (a.dikemas === akhir && typeof a.zon_id === "string" && ID_ZON.test(a.zon_id)) id.push(a.zon_id);
+    const a = JSON.parse(readFileSync(join(folder, f), "utf8")) as { zon_id?: unknown; dikemas?: unknown; rekod?: unknown };
+    if (a.dikemas === akhir && typeof a.zon_id === "string" && ID_ZON.test(a.zon_id)) zon.push({ id: a.zon_id, rekod: Array.isArray(a.rekod) ? a.rekod.length : 0 });
   }
-  return id;
+  return zon;
 }

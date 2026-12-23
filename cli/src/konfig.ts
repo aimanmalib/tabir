@@ -77,6 +77,8 @@ export interface KonfigSemak {
   pelawat_fail: string;
   /** The service's own count for today: checks, and salted visitor hashes that go with the day. */
   hari_fail: string;
+  /** Checks per UTC day by the door they came through, page or MCP, written by the public service: counts only. */
+  saluran_fail: string;
   /** Off switch: while this file exists no check is made. */
   henti_fail: string;
   /** Token our own tests send, so they are counted as `ujian`. */
@@ -236,7 +238,7 @@ export function muat(env: NodeJS.ProcessEnv = process.env): Konfig {
   if (k.t3.wasm) k.t3.wasm = kembang(k.t3.wasm, f, env);
   if (k.semak.wasm) k.semak.wasm = kembang(k.semak.wasm, f, env);
   k.semak.did_fail = kembang(k.semak.did_fail, f, env);
-  for (const n of ["pelawat_fail", "hari_fail", "henti_fail", "token_fail"] as const) k.semak[n] = kembang(k.semak[n], f, env);
+  for (const n of ["pelawat_fail", "hari_fail", "saluran_fail", "henti_fail", "token_fail"] as const) k.semak[n] = kembang(k.semak[n], f, env);
   k.semak.laluan.fail = kembang(k.semak.laluan.fail, f, env);
   for (const n of ["folder", "kunci_folder", "state", "henti_fail"] as const) k.pantau[n] = kembang(k.pantau[n], f, env);
   for (const n of ["token_fail", "henti_fail"] as const) if (k.pantau.telegram[n]) k.pantau.telegram[n] = kembang(k.pantau.telegram[n], f, env);

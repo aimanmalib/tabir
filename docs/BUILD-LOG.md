@@ -83,3 +83,4 @@ One line per working session, newest last. Decisions with lasting effect live in
 - 2026-12-23: a Terminal 3 organiser agreed, in the developer group, to one call for testers, and asked how the public check uses Terminal 3. The answer and the call are written as one message and wait to be sent. No outside person had opened a watch by the build of 13:07 UTC.
 - 2026-12-23: the call for testers was sent in the Terminal 3 developer group at 13:20 UTC.
 - 2026-12-23: a watch can send its messages to a Telegram chat: one when something changes, one when it ends. The code is ready and tested against a fake Telegram. It is off, and the pages do not mention it, because there is no bot yet.
+- 2026-12-23: checks from the page and checks by AI agents over MCP are counted apart (ADR-0033), and the pages and READMEs no longer give a number of visitors. The dashboard says how many of the watched zones hold DNS records.

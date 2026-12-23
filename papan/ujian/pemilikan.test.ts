@@ -6,12 +6,12 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { janaHalaman, janaKeluaran } from "../src/jana.ts";
 import { kumpul, type Sumber } from "../src/model.ts";
-import { nilaiPemilikan, zonDibaca } from "../src/pemilikan.ts";
+import { kiraRekod, nilaiPemilikan, zonDibaca } from "../src/pemilikan.ts";
 
 const CONTOH = new URL("../../contoh/papan-sumber.json", import.meta.url);
 const id = (c: string) => c.repeat(32);
 const [A, B, C, D] = [id("a"), id("b"), id("c"), id("d")];
-const sumber = (zonDibaca?: string[] | null): Sumber => ({ ...(JSON.parse(readFileSync(CONTOH, "utf8")) as Sumber), zonDibaca });
+const sumber = (id?: string[], rekod = 0): Sumber => ({ ...(JSON.parse(readFileSync(CONTOH, "utf8")) as Sumber), zonDibaca: id?.map((z) => ({ id: z, rekod })) });
 const konfig = (pemilikan?: unknown) => ({ papan: { hari: 14, pautan_repo: "https://github.com/example/tabir", ...(pemilikan === undefined ? {} : { pemilikan }) } });
 const SENARAI = { sumber: "owner-list.json klien[]", zon: { [A]: "sendiri", [B]: "sendiri", [C]: "klien" } };
 const muka = (s: Sumber, k: ReturnType<typeof konfig>) => {
@@ -83,21 +83,45 @@ describe("zones by owner", () => {
   });
 });
 
+describe("zones that hold records", () => {
+  const z = (...n: number[]) => n.map((rekod, i) => ({ id: id("0123456789abcdef"[i]!), rekod }));
+
+  it("are counted only when the baselines cover every zone of the last run", () => {
+    expect(kiraRekod(z(3, 0, 2), 3)).toEqual({ zon_berekod: 2, rekod: 5 });
+    expect(kiraRekod(z(3, 0), 3)).toBeNull(); // halfway through a run
+    for (const [d, n] of [[null, 3], [[], 0], [z(1), null]] as const) expect(kiraRekod(d as null, n)).toBeNull();
+  });
+
+  it("get one sentence under the zones, in both languages, and two integers in data.json", () => {
+    const asal = sumber();
+    const n = kumpul(asal, 14).zon!;
+    const s = (berisi: number): Sumber => ({ ...asal, zonDibaca: Array.from({ length: n }, (_, i) => ({ id: i.toString(16).padStart(32, "0"), rekod: i < berisi ? 4 : 0 })) });
+    const [en, ms] = muka(s(2), konfig());
+    expect(en).toContain("2 hold DNS records today. The rest have none yet, so any new record is a change.");
+    expect(ms).toContain("2 mempunyai rekod DNS hari ini. Yang lain belum ada, jadi sebarang rekod baharu ialah perubahan.");
+    expect(muka(s(n), konfig())[0]).toContain("All of them hold DNS records today.");
+    for (const tiada of [s(0), asal]) expect(muka(tiada, konfig())[0]).not.toContain("DNS records today");
+    const json = String(janaKeluaran(s(2), konfig()).find((f) => f.fail === "data.json")?.isi);
+    expect(JSON.parse(json)).toMatchObject({ zon: n, zon_berekod: 2, rekod: 8 });
+    expect(json).not.toContain("0".repeat(31));
+  });
+});
+
 describe("zones the watcher read", () => {
   let dir = "";
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
-  const asas = (zon_id: string, dikemas: string) =>
-    writeFileSync(join(dir, "asas", `${zon_id}.json`), JSON.stringify({ zon_id, zon: "kedai.example", akaun: "utama", dikemas, rekod: [] }));
+  const asas = (zon_id: string, dikemas: string, rekod: object[] = []) =>
+    writeFileSync(join(dir, "asas", `${zon_id}.json`), JSON.stringify({ zon_id, zon: "kedai.example", akaun: "utama", dikemas, rekod }));
 
-  it("are the baselines stamped with the last complete DNS run, ids only", () => {
+  it("are the baselines stamped with the last complete DNS run, ids and record counts only", () => {
     dir = mkdtempSync(join(tmpdir(), "tabir-pemilikan-"));
     expect(zonDibaca(dir)).toBeNull();
     mkdirSync(join(dir, "asas"));
     asas(A, "2026-12-21T10:00:00.000Z");
-    asas(B, "2026-12-21T10:00:00.000Z");
+    asas(B, "2026-12-21T10:00:00.000Z", [{ nama: "www.kedai.example" }, { nama: "kedai.example" }]);
     asas(C, "2026-12-01T10:00:00.000Z"); // a zone no longer listed keeps its old baseline
     expect(zonDibaca(dir)).toBeNull(); // no complete run recorded yet
     writeFileSync(join(dir, "pengawal.json"), JSON.stringify({ dns_terakhir: "2026-12-21T10:00:00.000Z" }));
-    expect(zonDibaca(dir)).toEqual([A, B]);
+    expect(zonDibaca(dir)).toEqual([{ id: A, rekod: 0 }, { id: B, rekod: 2 }]);
   });
 });
