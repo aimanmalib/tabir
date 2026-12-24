@@ -7,8 +7,8 @@ without holding a token, and every number comes from the Terminal 3 audit log, n
 ## Audience and job
 
 - **Readers:** reviewers, and operators who run more than one Cloudflare account and are wary of handing agents a token.
-- **Job:** show the claim (no token on disk), then the evidence (calls per agent per day, denied calls, changes found
-  and how they were judged), then the method (how often agents run and why).
+- **Job:** show the claim (no copy of the sealed token on disk), then the evidence (calls per agent per day, denied calls,
+  changes found and how they were judged), then the method (how often agents run and why).
 - **Not a console.** Nothing is clickable except the language switch, the theme switch, the disclosures (data table,
   questions), the video (its poster and button are one link), the repository link and the public domain check (below).
 
@@ -111,7 +111,7 @@ are written in the file, because the same file is also the icon and the logo.
 ```
  [T] tabir                                 [EN | BM] [theme]
  ┌──────────────────────────────────────────────────────────┐
- │ Zero Cloudflare tokens on disk.          checked <time>  │
+ │ No copy of the sealed token on disk.     checked <time>  │
  │ who it is for, what the agent does, how many agents      │
  │  agents ──────┤ ║║║ sealed ║║║ ├────── Cloudflare        │
  │  one read: agent ⇄ Terminal 3 contract ⇄ Cloudflare      │

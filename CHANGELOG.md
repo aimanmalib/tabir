@@ -21,6 +21,8 @@ All notable changes to this project are documented here. The format follows
   stands under it.
 - On a phone the dashboard shows the domain field and its button on the first screen, the tool frame shows every column,
   and every link and button is at least 44px high.
+- The dashboard's first line claims only what the scan covers: no copy of the sealed token in Tabir's config, state and log
+  folders. Both READMEs now say that a separate deploy tool still writes DNS with its own token.
 
 ### Fixed
 

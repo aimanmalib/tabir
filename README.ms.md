@@ -142,9 +142,9 @@ bertukar menjadi proksi, memaparkan log aktiviti dan penggunaan setiap ejen, men
 
 Ejen operasi kami (pengawal berjadual, ejen siasat dan sesi pengekodan interaktif) perlu melihat rekod DNS dan tetapan zon
 merentas beberapa akaun Cloudflare. Memberi mereka token API bermakna token itu masuk ke dalam konteks model. Satu suntikan
-prompt sudah cukup untuk membaca atau mengubah DNS setiap perniagaan yang akaun itu layani. Jadi hari ini ejen tidak diberi
-token langsung, dan tiada siapa menyemak peraturan postur bertulis (nama mana kekal DNS-sahaja, mana yang diproksi, TLS
-minimum 1.2) antara semakan manual.
+prompt boleh membaca atau mengubah DNS setiap perniagaan yang dilayan akaun itu. Tanpa token ejen tidak boleh membaca, dan
+tiada siapa menyemak peraturan postur bertulis (nama mana kekal DNS sahaja, mana yang diproksi, TLS minimum 1.2) antara
+semakan manual.
 
 Tabir menutup jurang itu tanpa memberi ejen sebarang token.
 
@@ -248,6 +248,8 @@ kerana setiap larian membelanjakan kredit sebenar.
 - **Testnet sahaja.** Kontrak dan ejen berjalan di testnet Terminal 3. Tiada apa di sini pernah dijalankan di mainnet.
 - **Cloudflare sahaja, baca sahaja.** Tiada tulisan DNS, tetapan atau firewall. Satu-satunya tulisan, purge cache berskop,
   sudah dibina dan diuji tetapi kekal mati sehingga pemilik memeterai token Cache Purge yang berasingan.
+- **Penulisan masih di luar.** Rekod DNS masih dicipta oleh alat deploy berasingan di pelayan yang sama, dengan tokennya
+  sendiri. Tabir memerhati apa yang alat itu ubah. Ia belum menggantikannya.
 - **Baki ejen tidak boleh dibaca.** Terminal 3 tiada panggilan untuk membaca baki DID lain, jadi baki dijejak mengikut apa
   yang telah diisi. `tabir dana --agen <nama>` mengisi satu ejen. Bila bacaan ditolak kerana kredit, pengawal mengisi ejennya
   sendiri dari penyewa, hingga tiga kali dalam satu larian, dan berhenti seketika tanpa panggilan bila penyewa tidak mampu

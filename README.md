@@ -141,9 +141,9 @@ log and usage per agent, scans for tokens and builds the dashboard into `demo/ke
 
 Our operations agents (a scheduled guard, a triage agent and interactive coding sessions) need to see DNS records and zone
 settings across several Cloudflare accounts. Handing them an API token puts that token in a model's context. A single prompt
-injection could then read or change DNS for every business those accounts serve. So today the agents get no token at all,
-and nobody checks the written posture rules (which names stay DNS-only, which are proxied, minimum TLS 1.2) between manual
-reviews.
+injection could then read or change DNS for every business those accounts serve. Without a token the agents
+cannot read, and then nobody checks the written posture rules (which names stay DNS-only, which are proxied, minimum TLS 1.2)
+between manual reviews.
 
 Tabir closes that gap without giving the agents a secret.
 
@@ -242,6 +242,8 @@ run spends real credits.
 - **Testnet only.** The contract and agents run on Terminal 3 testnet. Nothing here has been run on mainnet.
 - **Cloudflare only, read only.** No DNS, settings or firewall writes. The one write, a scoped cache purge, is built and
   tested but stays off until the owner seals a separate Cache Purge token.
+- **Writes stay outside.** DNS records are still created by a separate deploy tool on the same server, with its own token.
+  Tabir watches what that tool changes. It does not replace it yet.
 - **Agent balances are not readable.** Terminal 3 has no call that reads another DID's balance, so balances are tracked
   by what was funded. `tabir dana --agen <name>` tops one agent up. When a read is refused for credit, the watcher tops its own
   agent up from the tenant, up to three times in one run, and pauses, with no calls, when the tenant cannot cover it
